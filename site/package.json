@@ -31,32 +31,32 @@
   },
   "dependencies": {
     "drizzle-orm": "0.45.4",
-    "maplibre-gl": "6.18.0",
+    "maplibre-gl": "6.20.0",
     "next": "16.4.6",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "three": "0.187.0"
   },
   "devDependencies": {
-    "@cloudflare/vite-plugin": "1.69.1",
-    "@cloudflare/workers-types": "5.20261113.1",
+    "@cloudflare/vite-plugin": "1.70.2",
+    "@cloudflare/workers-types": "5.20261127.1",
     "@tailwindcss/postcss": "4.3.5",
     "@types/geojson": "7946.0.16",
-    "@types/node": "26.6.6",
-    "@types/react": "19.3.0",
+    "@types/node": "26.6.11",
+    "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "@types/three": "0.187.0",
     "@vitejs/plugin-react": "6.3.0",
     "@vitejs/plugin-rsc": "0.5.39",
     "drizzle-kit": "0.31.11",
-    "eslint": "10.14.0",
+    "eslint": "10.15.0",
     "eslint-config-next": "16.4.6",
     "react-server-dom-webpack": "19.3.1",
     "tailwindcss": "4.3.5",
-    "typescript": "6.0.3",
-    "vinext": "1.4.5",
-    "vite": "8.3.8",
-    "wrangler": "4.161.0"
+    "typescript": "7.0.2",
+    "vinext": "1.4.7",
+    "vite": "8.4.0",
+    "wrangler": "4.168.0"
   },
   "type": "module"
 }
