@@ -2,11 +2,6 @@
 
 import Link from "next/link";
 import { AboutEssay } from "./AboutEssay";
-import { FloodTimeline } from "./FloodTimeline";
-import { FloodFeedComparison } from "./FloodFeedComparison";
-import { FloodDepthHonesty } from "./FloodDepthHonesty";
-import { FloodCommunityLayer } from "./FloodCommunityLayer";
-import { FloodLessonsLedger } from "./FloodLessonsLedger";
 
 type Stat = {
   value: string;
@@ -282,25 +277,6 @@ export function AboutClient() {
             number, not a more precise one we made up.
           </p>
         </section>
-
-        <details className="numbers-disclosure numbers-flood-disclosure" id="flood-edition">
-          <summary>
-            <span className="numbers-disclosure-copy">
-              <small>Flood Edition Retrospective</small>
-              <strong>The city that learned from water.</strong>
-            </span>
-            <span className="numbers-disclosure-action">
-              Read the Flood Edition Retrospective <b aria-hidden="true">+</b>
-            </span>
-          </summary>
-          <div className="numbers-flood" aria-label="Flood Edition Retrospective">
-            <FloodTimeline />
-            <FloodFeedComparison />
-            <FloodDepthHonesty />
-            <FloodCommunityLayer />
-            <FloodLessonsLedger />
-          </div>
-        </details>
 
         <details className="numbers-disclosure numbers-essay-disclosure" id="essay">
           <summary>
