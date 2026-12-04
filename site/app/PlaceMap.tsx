@@ -10,7 +10,7 @@ import "maplibre-gl/dist/maplibre-gl.css";
 
 const STYLE = "https://tiles.openfreemap.org/styles/positron";
 const MAP_FONT = ["Noto Sans Regular"]; // the only stack OpenFreeMap serves
-const SEAL = "#8c2f23";
+const SEAL = "#8b5e4b";
 const INK = "#14140f";
 const PAPER = "#f4f2ec";
 const GEOMETRY_URL = "/heritage-walk-geometry.json";

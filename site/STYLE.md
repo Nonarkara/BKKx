@@ -19,7 +19,7 @@ Heaviest visual: the 3D map iframe (≥60% first screen, map-first product)
 Glance exit: headline + CityGlance instruments sit on the map's right edge
 Intentional voids: left column quarter chips keep blank photo slots as
                    placeholder initials; never invent filler cards
-Accents (≤2): --signal (#c9ff38) for hover/active state; --seal (#8c2f23)
+Accents (≤2): --signal (#c9ff38) for hover/active state; --seal (#8b5e4b, Pantone 2025 Mocha Mousse)
               for heritage register accents. --signal is the live signal,
               one job only.
 Scale step: masthead wordmark ~25px vs body ~13px (real step, not 16→20px)
@@ -72,7 +72,7 @@ numeral.
 | Ground | `--paper` (#f1efe8) | quiet near-mono ground, Editorial |
 | Ink | `--ink` (#11120f) | primary text, rules |
 | Signal | `--signal` (#c9ff38) | live signal, active state, one job |
-| Seal | `--seal` (#8c2f23) | heritage register accent, oxide |
+| Seal | `--seal` (#8b5e4b) | key accent: Pantone 2025 Mocha Mousse, dark for text; #a47864 for fills |
 | Quiet | `rgba(17,18,15,0.62)` | secondary text, source lines |
 
 No decorative gradients, gradient text, or glass blur. No rainbow.

@@ -16,7 +16,7 @@ import { dataUrl } from "../data/data-url";
 
 const STYLE = "https://tiles.openfreemap.org/styles/positron";
 const DATA = dataUrl("/data/sukhumvit71-corridor.geojson");
-const SEAL = "#8c2f23";
+const SEAL = "#8b5e4b";
 const INK = "#14140f";
 const PAPER = "#f4f2ec";
 const MAP_FONT = ["Noto Sans Regular"];

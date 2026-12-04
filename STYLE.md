@@ -14,7 +14,7 @@ Everything here was chosen on purpose. Agents and reviewers read this before any
 - Ground: #f1efe8 (warm paper) — Editorial register surfaces
 - Ink: #11120f — primary text, rules
 - Signal: #c9ff38 (lime) — live signal, active state, Console register ONLY
-- Seal: #8c2f23 (oxide red) — heritage register accent, gazetted status
+- Seal: #8b5e4b (Pantone 2025 Mocha Mousse, text-safe dark; #a47864 for fills) — the one Editorial key colour, replaced oxide #8c2f23 by owner ruling 2026-12-05
 - Quiet: rgba(17,18,15,0.62) — secondary text, source lines
 - Console ground: #0f1110 (near-black) — /atlas/*, /flood, /warroom, /worlds
 
@@ -46,7 +46,7 @@ Everything here was chosen on purpose. Agents and reviewers read this before any
 - marker "Dr Non's own handwriting": appears in credits, never a font
 
 ## Allow
-- rule cream-terracotta: warm paper #f1efe8 and seal #8c2f23 are the house colours
+- rule cream-terracotta: warm paper #f1efe8 and Mocha Mousse seal #8b5e4b are the house colours
 - rule glass: backdrop-filter on atlas header is deliberate glass chrome for Console register
 - rule shadow-everything: elevation shadows on map controls, not decoration — ≤3 distinct shadows
 - rule eyebrow-caps: register eyebrows are the micro-typography system (11px, tracked, uppercase)

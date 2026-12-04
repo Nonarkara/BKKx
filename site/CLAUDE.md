@@ -6,7 +6,7 @@
 - Do not commit Minecraft world binaries into the website bundle. Link GitHub Release assets.
 - Use `#c9ff38` only for signals, selected state and primary actions — and
   only on the dark Console surfaces (`/worlds`, `/atlas/*`). The Editorial
-  register surfaces use one accent, the oxide seal `#8c2f23`.
+  register surfaces use one accent, Pantone 2025 Mocha Mousse (`#8b5e4b` for text, `#a47864` for fills; owner, 2026-12-05).
 - **BKKx 1.0.0** also exposes the Dao × Palette tokens in `:root` —
   `--palette-rail-blue`, `--palette-paper-*`, `--palette-seal[-deep]`,
   `--palette-gold`, `--palette-jade`, `--palette-signal-yellow`. The

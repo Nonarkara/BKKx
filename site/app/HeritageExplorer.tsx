@@ -23,7 +23,7 @@ const REGISTER_URL = "/heritage-register.json";
 // Editorial palette. One accent — gazetted monuments carry it, everything
 // awaiting a decision is ink at reduced weight. Absence of the accent is the
 // information, which is why a second hue is not needed.
-const SEAL = "#8c2f23";
+const SEAL = "#8b5e4b";
 const MUTED_INK = "#8a8578";
 const PAPER = "#f4f2ec";
 

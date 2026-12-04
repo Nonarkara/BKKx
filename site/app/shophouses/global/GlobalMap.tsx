@@ -159,7 +159,7 @@ export function GlobalMap() {
 
         {/* Migration routes — drawn from origin to town, curved.
            Stroke style signals the protection tier of the destination. */}
-        <g fill="none" stroke="#8c2f23" strokeWidth={1.1} opacity={0.75}>
+        <g fill="none" stroke="#8b5e4b" strokeWidth={1.1} opacity={0.75}>
           {MIGRATION_ROUTES.map((r) => {
             const from = ORIGIN_PORTS.find((o) => o.id === r.from);
             const to = TOWNS.find((t) => t.id === r.to);
@@ -191,7 +191,7 @@ export function GlobalMap() {
                   width={10}
                   height={10}
                   fill="#fffdf5"
-                  stroke="#8c2f23"
+                  stroke="#8b5e4b"
                   strokeWidth={1.6}
                 />
                 <text

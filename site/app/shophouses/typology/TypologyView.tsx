@@ -26,7 +26,7 @@ import { InstagramEmbed } from "./InstagramEmbed";
 // returns an API-key watermark. OpenStreetMap's standard tiles still draw
 // the city; the page attributes them.
 const TILES = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
-const SEAL = "#a83332";
+const SEAL = "#8b5e4b";
 const INK = "#15140f";
 
 type LeafletMap = {
