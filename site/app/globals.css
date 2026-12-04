@@ -9234,3 +9234,847 @@ small { font-size: var(--text-micro); }
 /* Leaflet zoom glyphs defaulted to 22px and rounded corners (house: 14/11 scale, radius 0). */
 .leaflet-bar, .leaflet-bar a { border-radius: 0 !important; box-shadow: none !important; }
 .leaflet-bar a { font-size: var(--text-body) !important; }
+
+/* =========================================================================
+   Flood Edition Retrospective — /about#flood-edition
+   Editorial register (warm paper, Mocha Mousse accent).
+   Compact disclosure panels; symbols over prose; honest envelope on all numbers.
+   ========================================================================= */
+
+.flood-timeline,
+.flood-feed-comparison,
+.flood-depth-honesty,
+.flood-community-layer,
+.flood-lessons-ledger {
+  margin-bottom: calc(var(--page-unit) * 2);
+}
+
+.flood-timeline-header,
+.flood-feed-comparison header {
+  margin-bottom: var(--page-unit);
+}
+
+.flood-timeline-header .numbers-section-eyebrow,
+.flood-feed-comparison .numbers-section-eyebrow {
+  color: var(--accent-editorial);
+}
+
+/* ---- Flood Timeline ---- */
+
+.flood-timeline-track {
+  display: flex;
+  gap: var(--page-unit);
+  overflow-x: auto;
+  padding-bottom: var(--page-unit);
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+}
+
+.flood-timeline-card {
+  flex: 0 0 clamp(280px, 40vw, 360px);
+  scroll-snap-align: start;
+  background: var(--paper-strong);
+  border: 1px solid var(--ink);
+  padding: var(--page-unit);
+  display: flex;
+  flex-direction: column;
+  gap: var(--cap);
+}
+
+.flood-timeline-card.flood-timeline-severity-moderate {
+  border-left: 4px solid var(--accent-editorial);
+}
+
+.flood-timeline-card.flood-timeline-severity-severe {
+  border-left: 4px solid var(--pantone-2025-dark);
+}
+
+.flood-timeline-card.flood-timeline-severity-extreme {
+  border-left: 4px solid var(--seal);
+}
+
+.flood-timeline-date {
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  color: var(--quiet);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.flood-timeline-event-title {
+  font-family: var(--font-display);
+  font-size: var(--text-body);
+  font-weight: 700;
+  line-height: 1.2;
+  margin: 0;
+}
+
+.flood-timeline-event-desc {
+  font-size: var(--text-body);
+  line-height: 1.5;
+  color: var(--ink);
+  margin: 0;
+  flex: 1;
+}
+
+.flood-timeline-sources {
+  display: flex;
+  gap: var(--s1);
+  font-size: var(--text-micro);
+  color: var(--quiet);
+}
+
+.flood-source-icon {
+  font-family: var(--font-display);
+  font-size: var(--text-body);
+  line-height: 1;
+}
+
+.flood-timeline-severity {
+  margin-top: auto;
+}
+
+.flood-severity-badge {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 2px 8px;
+  background: var(--ink);
+  color: var(--paper-strong);
+}
+
+.flood-timeline-map-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s1);
+  margin-top: var(--cap);
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--accent-editorial);
+  text-decoration: none;
+  border-bottom: 1px solid currentColor;
+  padding-bottom: 2px;
+}
+
+.flood-timeline-map-link:hover {
+  color: var(--pantone-2025-dark);
+}
+
+.flood-timeline-note {
+  margin-top: var(--page-unit);
+  font-size: var(--text-micro);
+  line-height: 1.5;
+  color: var(--quiet);
+  border-top: 1px solid var(--hairline);
+  padding-top: var(--cap);
+}
+
+/* ---- Flood Feed Comparison ---- */
+
+.flood-feed-comparisons {
+  display: flex;
+  flex-direction: column;
+  gap: var(--page-unit);
+}
+
+.flood-feed-comparison-card {
+  background: var(--paper-strong);
+  border: 1px solid var(--ink);
+  padding: var(--page-unit);
+}
+
+.flood-feed-comparison-header {
+  margin-bottom: var(--page-unit);
+  padding-bottom: var(--cap);
+  border-bottom: 1px solid var(--hairline);
+}
+
+.flood-feed-timestamp {
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  color: var(--quiet);
+}
+
+.flood-feed-event-title {
+  font-family: var(--font-display);
+  font-size: var(--text-body);
+  font-weight: 700;
+  margin: var(--cap) 0;
+}
+
+.flood-feed-location {
+  font-size: var(--text-body);
+  color: var(--quiet);
+  margin: 0;
+}
+
+.flood-feed-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--page-unit);
+}
+
+@media (max-width: 1024px) {
+  .flood-feed-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .flood-feed-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.flood-feed-column {
+  background: var(--paper);
+  border: 1px solid var(--hairline);
+  padding: var(--cap);
+  display: flex;
+  flex-direction: column;
+  min-height: 200px;
+}
+
+.flood-feed-column.unavailable {
+  opacity: 0.5;
+}
+
+.flood-feed-header {
+  display: flex;
+  align-items: center;
+  gap: var(--s1);
+  margin-bottom: var(--cap);
+  padding-bottom: var(--cap);
+  border-bottom: 1px solid var(--hairline);
+}
+
+.flood-feed-icon {
+  font-family: var(--font-display);
+  font-size: var(--text-display);
+  line-height: 1;
+}
+
+.flood-feed-title {
+  font-family: var(--font-body);
+  font-size: var(--text-body);
+  font-weight: 700;
+  flex: 1;
+}
+
+.flood-feed-status {
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 2px 6px;
+}
+
+.flood-feed-status.live {
+  background: #22c55e;
+  color: #fff;
+}
+
+.flood-feed-status.down {
+  background: #ef4444;
+  color: #fff;
+}
+
+.flood-feed-body {
+  flex: 1;
+  font-size: var(--text-body);
+  line-height: 1.5;
+}
+
+.flood-feed-na {
+  color: var(--quiet);
+  font-style: italic;
+}
+
+.flood-feed-snapshot-link {
+  display: inline-block;
+  margin-top: var(--cap);
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--accent-editorial);
+  text-decoration: none;
+  border-bottom: 1px solid currentColor;
+}
+
+.flood-feed-desc {
+  margin-top: var(--cap);
+  line-height: 1.5;
+}
+
+.flood-feed-note {
+  margin-top: var(--cap);
+  font-size: var(--text-micro);
+  color: var(--quiet);
+}
+
+.flood-critical {
+  color: #ef4444;
+  font-weight: 700;
+}
+
+.flood-warn {
+  color: #f59e0b;
+  font-weight: 700;
+}
+
+.flood-feed-agreement {
+  margin-top: var(--page-unit);
+  padding-top: var(--cap);
+  border-top: 1px solid var(--hairline);
+}
+
+.flood-agreement-label {
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--quiet);
+  margin-bottom: var(--cap);
+}
+
+.flood-agreement-bars {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cap);
+}
+
+.flood-agreement-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--s1);
+}
+
+.flood-agreement-feed {
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  min-width: 140px;
+  color: var(--ink);
+}
+
+.flood-agreement-meter {
+  flex: 1;
+  height: 6px;
+  background: var(--hairline);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.flood-agreement-fill {
+  height: 100%;
+  background: var(--accent-editorial);
+  border-radius: 3px;
+  transition: width 300ms ease;
+}
+
+.flood-agreement-pct {
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  font-weight: 700;
+  color: var(--accent-editorial);
+  min-width: 40px;
+  text-align: right;
+}
+
+.flood-agreement-note {
+  margin-top: var(--cap);
+  font-size: var(--text-micro);
+  line-height: 1.5;
+  color: var(--quiet);
+}
+
+/* ---- Flood Depth Honesty ---- */
+
+.flood-depth-principles {
+  display: flex;
+  flex-direction: column;
+  gap: var(--page-unit);
+}
+
+.flood-depth-card {
+  background: var(--paper-strong);
+  border: 1px solid var(--ink);
+  padding: var(--page-unit);
+}
+
+.flood-depth-card-header {
+  display: flex;
+  align-items: center;
+  gap: var(--s1);
+  margin-bottom: var(--cap);
+}
+
+.flood-depth-icon {
+  font-family: var(--font-display);
+  font-size: var(--text-display);
+  line-height: 1;
+  color: var(--accent-editorial);
+}
+
+.flood-depth-card-header h3 {
+  font-family: var(--font-display);
+  font-size: var(--text-body);
+  font-weight: 700;
+  margin: 0;
+}
+
+.flood-depth-card-body {
+  font-size: var(--text-body);
+  line-height: 1.6;
+  color: var(--ink);
+}
+
+.flood-depth-card-body p {
+  margin: 0 0 var(--cap);
+}
+
+.flood-depth-example {
+  background: var(--paper);
+  border: 1px solid var(--hairline);
+  padding: var(--cap);
+  margin: var(--cap) 0;
+}
+
+.flood-depth-example-label {
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--quiet);
+  margin-bottom: var(--s1);
+}
+
+.flood-depth-rule {
+  margin-top: var(--cap);
+  padding-top: var(--cap);
+  border-top: 1px solid var(--hairline);
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--accent-editorial);
+}
+
+.flood-depth-diagram {
+  margin: var(--page-unit) 0;
+}
+
+.flood-depth-svg {
+  width: 100%;
+  max-width: 600px;
+  height: auto;
+}
+
+.flood-depth-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: var(--page-unit) 0;
+  font-size: var(--text-body);
+}
+
+.flood-depth-table th,
+.flood-depth-table td {
+  padding: var(--cap);
+  text-align: left;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.flood-depth-table th {
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--quiet);
+}
+
+.flood-no {
+  color: #ef4444;
+  font-weight: 700;
+  text-align: center;
+}
+
+.flood-yes {
+  color: #22c55e;
+  font-weight: 700;
+  text-align: center;
+}
+
+.flood-depth-law {
+  margin-top: var(--page-unit) * 2;
+  padding: var(--page-unit);
+  background: var(--paper-strong);
+  border: 1px solid var(--ink);
+}
+
+.flood-depth-law h3 {
+  font-family: var(--font-display);
+  font-size: var(--text-body);
+  font-weight: 700;
+  margin: 0 0 var(--cap);
+}
+
+.flood-depth-law-list {
+  margin: 0;
+  padding-left: 1.5em;
+  font-size: var(--text-body);
+  line-height: 1.7;
+  color: var(--ink);
+}
+
+.flood-depth-law-list li {
+  margin-bottom: var(--cap);
+}
+
+/* ---- Flood Community Layer ---- */
+
+.flood-community-map {
+  margin-bottom: var(--page-unit);
+}
+
+.flood-community-svg {
+  width: 100%;
+  height: auto;
+  max-height: 500px;
+  background: var(--paper);
+  border: 1px solid var(--ink);
+}
+
+.flood-community-dot-group {
+  cursor: pointer;
+}
+
+.flood-community-dot-link {
+  text-decoration: none;
+}
+
+.flood-community-dot {
+  transition: r 150ms ease, stroke-width 150ms ease;
+}
+
+.flood-community-dot-link:hover .flood-community-dot {
+  r: 12;
+}
+
+.flood-community-verified-ring {
+  pointer-events: none;
+}
+
+.flood-community-map-credit {
+  margin-top: var(--cap);
+  text-align: center;
+}
+
+.flood-community-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cap);
+}
+
+.flood-community-card {
+  background: var(--paper-strong);
+  border: 1px solid var(--ink);
+  padding: var(--page-unit);
+}
+
+.flood-community-card-header {
+  display: flex;
+  align-items: center;
+  gap: var(--s1);
+  margin-bottom: var(--cap);
+  flex-wrap: wrap;
+}
+
+.flood-community-timestamp {
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  color: var(--quiet);
+}
+
+.flood-outcome-badge {
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 2px 8px;
+}
+
+.flood-outcome-resolved {
+  background: #3b82f6;
+  color: #fff;
+}
+
+.flood-outcome-ongoing {
+  background: #f59e0b;
+  color: #fff;
+}
+
+.flood-outcome-unverified {
+  background: #9ca3af;
+  color: #fff;
+}
+
+.flood-outcome-false_alarm {
+  background: #ef4444;
+  color: #fff;
+}
+
+.flood-community-title {
+  font-family: var(--font-display);
+  font-size: var(--text-body);
+  font-weight: 700;
+  margin: 0 0 var(--s1);
+}
+
+.flood-community-district {
+  font-size: var(--text-micro);
+  color: var(--quiet);
+  margin: 0 0 var(--cap);
+}
+
+.flood-community-desc {
+  font-size: var(--text-body);
+  line-height: 1.5;
+  margin: 0 0 var(--cap);
+}
+
+.flood-community-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s1);
+  align-items: center;
+}
+
+.flood-community-photo-link {
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--accent-editorial);
+  text-decoration: none;
+  border-bottom: 1px solid currentColor;
+}
+
+.flood-verified-badge {
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  font-weight: 700;
+  color: #22c55e;
+}
+
+.flood-unverified-badge {
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  font-weight: 700;
+  color: #f59e0b;
+}
+
+.flood-community-map-link {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--accent-editorial);
+  text-decoration: none;
+  border-bottom: 1px solid currentColor;
+}
+
+/* ---- Flood Lessons Ledger ---- */
+
+.flood-lessons-table-container {
+  overflow-x: auto;
+  margin-bottom: var(--page-unit);
+}
+
+.flood-lessons-table {
+  width: 100%;
+  min-width: 1000px;
+  border-collapse: collapse;
+  font-size: var(--text-micro);
+  line-height: 1.5;
+}
+
+.flood-lessons-table th {
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--quiet);
+  background: var(--paper-strong);
+  padding: var(--cap);
+  text-align: left;
+  border-bottom: 2px solid var(--ink);
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+.flood-lessons-table td {
+  padding: var(--cap);
+  border-bottom: 1px solid var(--hairline);
+  vertical-align: top;
+  color: var(--ink);
+}
+
+.flood-lesson-row:hover td {
+  background: var(--paper);
+}
+
+.flood-lesson-date {
+  white-space: nowrap;
+  font-family: var(--font-mono);
+}
+
+.flood-lesson-event {
+  min-width: 180px;
+}
+
+.flood-lesson-event strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: var(--text-body);
+  font-weight: 700;
+  margin-bottom: var(--s1);
+}
+
+.flood-lesson-event small {
+  color: var(--quiet);
+}
+
+.flood-lesson-sources {
+  min-width: 200px;
+}
+
+.flood-source-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s1);
+}
+
+.flood-source-list li {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s1);
+  font-size: var(--text-micro);
+  line-height: 1.4;
+}
+
+.flood-tier-badge {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 1px 4px;
+  white-space: nowrap;
+}
+
+.flood-tier-landmark {
+  background: #8c2f23;
+  color: #f1efe8;
+}
+
+.flood-tier-evidence {
+  background: #254f82;
+  color: #f1efe8;
+}
+
+.flood-tier-fallback {
+  background: #9ca3af;
+  color: #11120f;
+}
+
+.flood-source-name {
+  font-weight: 600;
+}
+
+.flood-source-note {
+  color: var(--quiet);
+}
+
+.flood-lesson-geometry {
+  min-width: 160px;
+}
+
+.flood-pinned-yes {
+  color: #22c55e;
+  font-weight: 700;
+}
+
+.flood-pinned-no {
+  color: var(--quiet);
+  font-style: italic;
+}
+
+.flood-lesson-lesson,
+.flood-lesson-action {
+  min-width: 200px;
+  font-size: var(--text-micro);
+  line-height: 1.5;
+}
+
+.flood-lesson-code {
+  white-space: nowrap;
+}
+
+.flood-code-ref {
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  color: var(--accent-editorial);
+  background: var(--paper);
+  padding: 1px 4px;
+  border: 1px solid var(--hairline);
+}
+
+.flood-lessons-legend {
+  margin-top: var(--page-unit);
+  padding: var(--page-unit);
+  background: var(--paper-strong);
+  border: 1px solid var(--ink);
+}
+
+.flood-lessons-legend h4 {
+  font-family: var(--font-display);
+  font-size: var(--text-body);
+  font-weight: 700;
+  margin: 0 0 var(--cap);
+}
+
+.flood-tier-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--page-unit);
+}
+
+.flood-tier-legend-item {
+  flex: 1;
+  min-width: 200px;
+  font-size: var(--text-micro);
+  line-height: 1.5;
+  padding: var(--cap);
+  background: var(--paper);
+  border: 1px solid var(--hairline);
+}

@@ -3,7 +3,7 @@
 import { createContext, useContext, useMemo, useSyncExternalStore } from "react";
 import { DICTIONARY, type DictKey } from "./dictionary";
 
-export type Locale = "en" | "th";
+export type Locale = "en" | "th" | "zh";
 
 const STORAGE_KEY = "bkkx-locale";
 
@@ -22,7 +22,9 @@ function subscribe(callback: () => void): () => void {
 
 function getSnapshot(): Locale {
   const saved = window.localStorage.getItem(STORAGE_KEY);
-  return saved === "th" ? "th" : "en";
+  if (saved === "th") return "th";
+  if (saved === "zh") return "zh";
+  return "en";
 }
 
 function getServerSnapshot(): Locale {
@@ -45,7 +47,7 @@ export function LocaleProvider({ children }: { children: React.ReactNode }) {
     () => ({
       locale,
       setLocale: writeLocale,
-      t: (key) => DICTIONARY[locale][key] ?? DICTIONARY.en[key] ?? key,
+      t: (key) => (DICTIONARY[locale] as Record<DictKey, string>)[key] ?? DICTIONARY.en[key] ?? key,
     }),
     [locale],
   );

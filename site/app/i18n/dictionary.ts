@@ -3,6 +3,29 @@
 // Long-form content that has no Thai translation falls back to English via
 // useLocale()'s t(); this dictionary must do the same for any missing key.
 
+export type DictKey = 
+  | "nav_quarters" | "nav_walks" | "nav_register" | "nav_about" | "nav_worlds" | "nav_github"
+  | "hero_eyebrow"
+  | "section_quarters_title" | "section_walks_title" | "section_register_title"
+  | "quarters_lede"
+  | "home_quarters_heading" | "home_source_label" | "home_source_github"
+  | "quarters_index_lede"
+  | "walks_index_lede"
+  | "register_mapped_lede"
+  | "by_bicycle"
+  | "filter_all" | "filter_registered" | "filter_walkable"
+  | "status_gazetted" | "status_awaiting"
+  | "walk_eyebrow" | "walk_stops" | "walk_distance" | "walk_on_foot" | "walk_mode" | "walk_mode_walking" | "walk_mode_bike"
+  | "walk_by_the_numbers" | "walk_on_register" | "walk_oldest_gazette" | "walk_walkable_minecraft" | "walk_pace" | "walk_longest_shortest"
+  | "walk_of" | "walk_stops_lower" | "walk_years_ago" | "walk_newest" | "walk_gazetted_label"
+  | "walk_from_stop" | "walk_min_walk"
+  | "walk_nearby_eyebrow" | "walk_nearby_source"
+  | "poi_legend_label" | "poi_legend_caption" | "poi_pin_label" | "poi_pins_label"
+  | "quests_heading" | "quests_lede" | "quests_address_label" | "quests_map_link"
+  | "oldtown_callout_label"
+  | "nav_global"
+  | "lang_toggle_label";
+
 export const DICTIONARY = {
   en: {
     nav_quarters: "Quarters",
@@ -141,9 +164,8 @@ export const DICTIONARY = {
 
     lang_toggle_label: "ภาษา",
   },
-} as const;
-
-export type DictKey = keyof typeof DICTIONARY.en;
+  zh: {} as Record<DictKey, string>,
+} as const satisfies Record<"en" | "th" | "zh", Record<DictKey, string>>;
 
 // Compile-time guard: adding a key to one language without the other is a
 // type error here, not a silent runtime fallback discovered by a user.
