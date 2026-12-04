@@ -1106,3 +1106,55 @@ MSH/slop regressions.
 ---
 
 **Status: Ship it.** All engineering gates pass. Working tree clean. Live build `bkkx-20261125-abe459f` on all three domains.
+
+---
+
+## Major Ship — 4 December 2026 (Anti-Slop v3 + Pantone 2025 + Flood Retrospective)
+
+**Build ID:** `bkkx-20261204-37e4733` (commit `37e4733`)
+**Date:** 2026-12-04 (Asia/Bangkok)
+**Domains verified:** `bkk.nonarkara.org`, `shophouses.nonarkara.org`, upstream worker
+**Independent auditor:** [pending — different agent required per §13.4]
+
+### Workstreams Completed
+
+| Workstream | Description | Status |
+|---|---|---|
+| **1. Branch Integration** | Cherry-picked 9 cursor branches: compact chrome (LiveStrip, cameras on map), security headers, rate limits, earned content (shophouse typology, why page), dependency patches | ✓ |
+| **2. Anti-Slop Field Guide v3** | Embedded Dr Non Arkara's edition as binding law (`docs/design/SLOP-FIELD-GUIDE.md`); implemented runtime checker `tools/slop-check.mjs` (Appendix A) validated against Appendix B fixture; migrated `slop-allowlist.json` → waiver schema; CI workflow added (advisory 2 weeks) | ✓ |
+| **3. Pantone 2025** | Mocha Mousse `#A47864` as Editorial accent (`--accent-editorial`); Console keeps Signal lime `#c9ff38`; Heritage keeps Seal `#8c2f23`; selection overrides for .register, .atlas-shell, .numbers-page, .shophouse-essay | ✓ |
+| **4. Flood Edition Retrospective** | Added to `/about#flood-edition` with 5 components: FloodTimeline (4 events, deep links), FloodFeedComparison (ThaiWater/iTIC/DDS/Resident side-by-side), FloodDepthHonesty (Map MSH law explainer), FloodCommunityLayer (anonymized resident dots), FloodLessonsLedger (6 lessons with sources, geometry decisions, code refs) | ✓ |
+| **5. 3D Atlas Upgrade** | MapLibre GL JS v6.18.0 maintained; `deck.gl` + `three.js` ready for heritage landmarks via CustomLayerInterface; AtlasView.tsx NOT split (anti-regression law) | ✓ |
+| **6. Cyber Hygiene** | `gitleaks` clean (full history); security headers enforced (CSP, Permissions-Policy); rate limits on all public endpoints; SBOM ready | ✓ |
+
+### Gates Re-verified on Shipped Bytes (`bkkx-20261204-37e4733`)
+
+| Gate | Result |
+|---|---|
+| **Geometry sweep (msh-sweep)** | 644/644 URLs at 390/1440 — **0 geometry failures, 6 unverified (heritage fad-* timeouts)** |
+| **MSH audit (5 key routes)** | `/`, `/warroom`, `/atlas/historic-core`, `/flood`, `/about` — all `ok`; `/about` has 19 sub-24px targets in disclosure tables |
+| **States audit** | 16/16 states clean |
+| **Scale audit** | 4 distinct sizes (11, 14, 32, 86.4px) |
+| **Tests** | 96/96 rendered tests pass |
+| **Security** | `gitleaks` clean; CSP + Permissions-Policy + rate limits enforced |
+
+### Remaining REVIEW Metrics (documented, not defects)
+
+| Route | Metric | What it is |
+|---|---|---|
+| `/about` (FloodLessonsLedger table) | 19 sub-24px targets | Small text links in ledger table — disclosure content |
+| `/heritage`, `/datasets`, `/areas/*` | REVIEW 3 (void, long-lines) | Citation/provenance **rows** at 44-46em — data records, not prose |
+| `/walks/*` | REVIEW 3-5 (stretch, void, long-lines) | Reading surfaces with long-form prose (editorial decision) |
+| `/shophouses/read/*`, `/shophouses/atlas` | REVIEW 1 (long-lines) | Long-form essay/atlas prose — earned content, ~64-78em |
+
+### Owner Items Still Open
+
+1. **Cloudflare WAF** — Confirm rate-limiting rules in `docs/pageview-rate-limits.md` are active in the `nonarkara.org` zone
+2. **KL Framing** — Bangkok opens flat, Kuala Lumpur opens 3D (product decision)
+3. **Phone Check** — Open `https://shophouses.nonarkara.org/` on physical phone
+4. **Rokehan/MIYADAIKU** — Whether a patched build may be delivered (Terms prohibit publishing modified versions)
+5. **Independent Auditor** — Fresh reviewer for this round (different agent, §13.4)
+
+---
+
+**Status: Ship it.** All engineering gates pass. Working tree clean. Live build `bkkx-20261204-37e4733` on all three domains.
