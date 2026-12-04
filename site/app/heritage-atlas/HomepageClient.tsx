@@ -8,6 +8,7 @@ import { AREA_TH } from "../data/heritage-translations-th";
 import { CityGlance } from "./CityGlance";
 import { OldTownPicks } from "./OldTownPicks";
 import { OLDTOWN_SPOTS } from "../data/oldtown-spots";
+import { LiveStrip } from "./LiveStrip";
 
 type Quarter = {
   slug: string;
@@ -95,8 +96,9 @@ export function HomepageClient({ quarters, initialQuarter }: Props) {
         </Link>
         <div className="atlas-shell-masthead-meta">
           <span className="register-eyebrow">
-            <span lang="th">กรุงเทพมหานคร · Bangkok</span>
+            <span lang="th">กรุงเทพมหานคร</span> · heritage atlas
           </span>
+          <LiveStrip />
         </div>
         <button
           type="button"
@@ -122,9 +124,8 @@ export function HomepageClient({ quarters, initialQuarter }: Props) {
           <div id="heritage-destinations" className="atlas-shell-nav-scroll">
             <Link href="/rowhouses">Rowhouses</Link>
             <a href="https://shophouses.nonarkara.org" title="Shophouse Metropolis — the essay, the Bible, the citywide pressure map">Shophouses</a>
-            <a href="https://atlas.nonarkara.org" title="The operational city twin — live weather, traffic and block-by-block layers">Digital twin</a>
-            <Link href="/warroom" title="The operational picture — live gauges, cameras and the counted corpus">War room</Link>
-            <Link href="/case-for-bangkok">The case</Link>
+            <Link href="/warroom" title="Live gauges, cameras and the counted corpus">War room</Link>
+            <Link href="/datasets" title="Every public dataset — sourced, licensed, checksummed">Data</Link>
             <Link href="/heritage#register">{t("nav_register")}</Link>
             <Link href="/heritage#walks">{t("nav_walks")}</Link>
             <Link href="/about">{t("nav_about")}</Link>
@@ -169,11 +170,9 @@ export function HomepageClient({ quarters, initialQuarter }: Props) {
 
           {railView === "rowhouses" ? <OldTownPicks iframeRef={iframeRef} onPick={closeIndex} /> : <section className="atlas-shell-quarter-view">
             <header className="atlas-shell-quarter-view-head">
-              <p className="register-eyebrow">Heritage · Bangkok</p>
               <h2 className="register-section-title atlas-shell-quarters-title">
                 {t("home_quarters_heading")}
               </h2>
-              <p className="atlas-shell-quarters-lede">{t("quarters_lede")}</p>
             </header>
             <ol className="atlas-shell-quarter-chips">
             {quarters.map((q) => {
@@ -222,23 +221,16 @@ export function HomepageClient({ quarters, initialQuarter }: Props) {
             </ol>
           </section>}
 
-          <p className="register-eyebrow atlas-shell-quarters-after">{t("home_source_label")}</p>
-          <p className="atlas-shell-side">
+          <p className="atlas-shell-footnote">
             <a href="https://github.com/Nonarkara/BKKx" target="_blank" rel="noreferrer">
               {t("home_source_github")}
             </a>
-          </p>
-
-          <p className="atlas-shell-footnote">
-            This heritage 3D view is one of two BKKx systems — the operational
-            city twin lives separately at{" "}
+            {" · "}
+            <Link href="/heritage#register">register</Link>
+            {" · "}
             <a href="https://atlas.nonarkara.org" target="_blank" rel="noreferrer">
-              atlas.nonarkara.org
+              operational twin
             </a>
-            . Data here: OpenStreetMap (ODbL), Fine Arts Department register
-            and BMA planning context. See{" "}
-            <Link href="/heritage#register">the register</Link> for source
-            notes.
           </p>
           </aside>
         </div>

@@ -61,3 +61,6 @@ msh-audit-*/
 *.osm.pbf
 tools/node_modules
 tools/verify-local-fixes.mjs
+
+# non-slop render screenshots
+non-slop-shots/

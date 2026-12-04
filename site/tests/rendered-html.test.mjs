@@ -340,6 +340,7 @@ test("limits Old Town context layers to Historic Core", async () => {
   assert.match(html, /Public transport/);
   assert.match(html, /Map key/);
   assert.match(html, /Candidates\s*\(/);
+  assert.match(html, /Live cams/);
   assert.match(html, /orientation only/i);
 });
 
@@ -414,6 +415,10 @@ test("serves the 3D map heritage atlas as the front door", async () => {
   assert.doesNotMatch(html, /Walk Ratchathewi/);
   assert.doesNotMatch(html, /Walk Old Town/);
   assert.doesNotMatch(html, />The worlds</);
+  // Compact live strip: clock + war-room cams, not a three-line tagline.
+  assert.match(html, /atlas-live-strip/);
+  assert.match(html, /href="\/warroom"/);
+  assert.match(html, /href="\/datasets"/);
   // Editorial register chrome (the shell) is here, the actual
   // register moved to /heritage.
   assert.match(html, /block by block/);
@@ -425,7 +430,7 @@ test("heritage navigation exposes all destinations behind its phone disclosure",
   const html = await response.text();
   assert.match(html, /aria-controls="heritage-destinations"/);
   assert.match(html, /id="heritage-destinations"/);
-  for (const destination of ["/rowhouses", "https://shophouses.nonarkara.org", "https://atlas.nonarkara.org", "/warroom", "/case-for-bangkok", "/heritage#register", "/heritage#walks", "/about"]) {
+  for (const destination of ["/rowhouses", "https://shophouses.nonarkara.org", "/warroom", "/datasets", "/heritage#register", "/heritage#walks", "/about"]) {
     assert.ok(html.includes(`href="${destination}"`), `missing destination ${destination}`);
   }
 });
@@ -1904,7 +1909,7 @@ test("curated cameras render as facades and never leak to Google on load", async
   const html = await (await render("/warroom")).text();
 
   // Every supplied stream is present
-  assert.equal(CURATED_CAMERAS.length, 10, "ten curated public streams are registered");
+  assert.equal(CURATED_CAMERAS.length, 13, "thirteen curated public streams are registered");
   // A camera whose operator does not licence embedding is linked, not taken
   for (const c of CURATED_CAMERAS) {
     if (c.kind === "link") {
@@ -2292,7 +2297,7 @@ test("the spine's unjoined footprints are reported as a join miss, not as missin
 test("a placeholder-located camera never reaches the atlas map layer", async () => {
   const { CURATED_CAMERAS, isLocated } = await import("../app/data/cctv-cameras.ts");
 
-  // The rule the whole camera layer rests on. Three streams share one
+  // The rule the whole camera layer rests on. Four streams share one
   // nominal Bangkok coordinate so their war-room tiles are not pinless;
   // plotting that would put pins where no camera is.
   const placeholders = CURATED_CAMERAS.filter((c) => c.precision === "placeholder");

@@ -809,10 +809,11 @@ button {
   display: grid;
   grid-template-columns: auto 1fr auto;
   align-items: center;
-  gap: 24px;
-  padding: 18px clamp(20px, 3vw, 48px);
-  background: var(--ink);
+  gap: 16px;
+  padding: 8px clamp(12px, 2vw, 28px);
+  background: rgba(17, 18, 15, 0.88);
   border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(8px);
 }
 
 .atlas-header-meta {
@@ -1266,13 +1267,13 @@ button {
 .atlas-embed-tools a {
   display: inline-flex;
   align-items: center;
-  min-height: 34px;
-  padding: 0 10px;
+  min-height: 28px;
+  padding: 0 8px;
   border: 0;
   border-right: 1px solid rgba(255, 255, 255, 0.15);
   background: transparent;
   color: inherit;
-  font: 700 var(--text-micro)/1 var(--font-mono);
+  font: 700 8px/1 var(--font-mono);
   letter-spacing: 0.04em;
   text-decoration: none;
   white-space: nowrap;
@@ -1296,12 +1297,12 @@ button {
 .atlas-embed-more > summary {
   display: inline-flex;
   align-items: center;
-  min-height: 34px;
-  padding: 0 10px;
+  min-height: 28px;
+  padding: 0 8px;
   cursor: pointer;
   list-style: none;
   color: inherit;
-  font: 700 var(--text-micro)/1 var(--font-mono);
+  font: 700 8px/1 var(--font-mono);
   letter-spacing: .04em;
   white-space: nowrap;
 }
@@ -4066,10 +4067,10 @@ button {
 .atlas-shell-oldtown {
   display: flex;
   flex-direction: column;
-  gap: 5px;
-  padding-bottom: 6px;
+  gap: 4px;
+  padding-bottom: 4px;
   border-bottom: 1px solid rgba(17, 18, 15, 0.18);
-  margin-bottom: 4px;
+  margin-bottom: 0;
 }
 
 .atlas-shell-oldtown-heading {
@@ -4081,23 +4082,23 @@ button {
 
 .atlas-shell-oldtown-heading .register-eyebrow { margin-bottom: 3px; }
 .atlas-shell-oldtown-heading > strong {
-  font: 700 var(--text-body)/1 var(--font-display);
+  font: 700 18px/1 var(--font-mono);
   color: var(--seal, #8c2f23);
 }
 
 .atlas-shell-oldtown-title {
   margin: 0;
   font-family: var(--font-display);
-  font-size: var(--text-body);
+  font-size: 15px;
   line-height: 1.1;
   letter-spacing: -0.01em;
 }
 
 .atlas-shell-oldtown-lede {
-  margin: 0 0 4px 0;
+  margin: 0 0 2px 0;
   font-family: var(--font-body);
-  font-size: var(--text-micro);
-  line-height: 1.45;
+  font-size: 10.5px;
+  line-height: 1.35;
   color: rgba(17, 18, 15, 0.65);
 }
 
@@ -4107,7 +4108,7 @@ button {
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 0;
+  gap: 4px;
 }
 
 .atlas-shell-oldtown-cards li {
@@ -4116,19 +4117,18 @@ button {
 
 .atlas-shell-oldtown-cards button {
   display: grid;
-  grid-template-columns: 64px minmax(0, 1fr);
+  grid-template-columns: 48px minmax(0, 1fr);
   align-items: start;
-  column-gap: 12px;
+  column-gap: 8px;
   width: 100%;
   text-align: left;
-  background: transparent;
-  border: 0;
-  border-radius: 0;
-  padding: 12px 0;
+  background: var(--paper-strong);
+  border: 1px solid rgba(17, 18, 15, 0.15);
+  border-radius: 3px;
+  padding: 6px 8px;
   font-family: var(--font-body);
   color: var(--ink);
   cursor: pointer;
-  transition: all 120ms ease;
 }
 
 .atlas-shell-oldtown-cards button:hover {
@@ -4144,8 +4144,8 @@ button {
 
 .atlas-shell-oldtown-photo {
   display: block;
-  width: 64px;
-  height: 52px;
+  width: 44px;
+  height: 44px;
   background-color: rgba(17, 18, 15, 0.08);
   background-size: cover;
   background-position: center;
