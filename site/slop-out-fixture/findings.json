@@ -1,0 +1,868 @@
+{
+  "url": "http://localhost:8888/slop-fixture.html",
+  "widths": [
+    [
+      320,
+      568
+    ],
+    [
+      390,
+      844
+    ],
+    [
+      768,
+      1024
+    ],
+    [
+      1024,
+      768
+    ],
+    [
+      1440,
+      900
+    ]
+  ],
+  "langs": "run per locale URL (O21)",
+  "findings": [
+    {
+      "pattern": "SP-01",
+      "severity": "S0",
+      "viewport": 320,
+      "selector": "html",
+      "evidence": {
+        "overflowX": 880,
+        "offenders": [
+          {
+            "sel": "div.box",
+            "left": 0,
+            "right": 1200,
+            "pos": "static"
+          }
+        ]
+      },
+      "lane": "R",
+      "fix": "RB-01: fix offender at source; body clip is guard only"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 320,
+      "selector": "button.tiny",
+      "evidence": {
+        "spillRight": 6,
+        "spillBottom": 3
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "LG-01",
+      "severity": "S1",
+      "viewport": 320,
+      "selector": "img.logo",
+      "evidence": {
+        "border": 2,
+        "shadow": false,
+        "bg": true,
+        "radius": "0px"
+      },
+      "lane": "R",
+      "fix": "RB-07: logo directly on surface; strip chip/box/shadow"
+    },
+    {
+      "pattern": "MSH-03",
+      "severity": "S1",
+      "viewport": 320,
+      "selector": "first-screen",
+      "evidence": {
+        "voidPct": 66,
+        "rule": "<=33"
+      },
+      "lane": "R",
+      "fix": "RB-03: shrink first expansion; named job or remove void"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 320,
+      "selector": "p.thai",
+      "evidence": {
+        "ratio": 1.1
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "FM-01",
+      "severity": "S1",
+      "viewport": 320,
+      "selector": "input",
+      "evidence": {
+        "fontSize": 12
+      },
+      "lane": "R",
+      "fix": "≥16px on focusable fields; never maximum-scale=1"
+    },
+    {
+      "pattern": "SP-03",
+      "severity": "S1",
+      "viewport": 320,
+      "selector": "sections[0,1]",
+      "evidence": {
+        "containment": 1,
+        "substantial": false
+      },
+      "lane": "R",
+      "fix": "dedupe; every section answers a unique question"
+    },
+    {
+      "pattern": "MO-07",
+      "severity": "S1",
+      "viewport": 320,
+      "selector": "styles",
+      "evidence": {
+        "reducedMotion": false
+      },
+      "lane": "R",
+      "fix": "prefers-reduced-motion path"
+    },
+    {
+      "pattern": "SP-01",
+      "severity": "S0",
+      "viewport": 390,
+      "selector": "html",
+      "evidence": {
+        "overflowX": 810,
+        "offenders": [
+          {
+            "sel": "div.box",
+            "left": 0,
+            "right": 1200,
+            "pos": "static"
+          }
+        ]
+      },
+      "lane": "R",
+      "fix": "RB-01: fix offender at source; body clip is guard only"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 390,
+      "selector": "button.tiny",
+      "evidence": {
+        "spillRight": 6,
+        "spillBottom": 3
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "LG-01",
+      "severity": "S1",
+      "viewport": 390,
+      "selector": "img.logo",
+      "evidence": {
+        "border": 2,
+        "shadow": false,
+        "bg": true,
+        "radius": "0px"
+      },
+      "lane": "R",
+      "fix": "RB-07: logo directly on surface; strip chip/box/shadow"
+    },
+    {
+      "pattern": "MSH-03",
+      "severity": "S1",
+      "viewport": 390,
+      "selector": "first-screen",
+      "evidence": {
+        "voidPct": 63,
+        "rule": "<=33"
+      },
+      "lane": "R",
+      "fix": "RB-03: shrink first expansion; named job or remove void"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 390,
+      "selector": "p.thai",
+      "evidence": {
+        "ratio": 1.1
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "FM-01",
+      "severity": "S1",
+      "viewport": 390,
+      "selector": "input",
+      "evidence": {
+        "fontSize": 12
+      },
+      "lane": "R",
+      "fix": "≥16px on focusable fields; never maximum-scale=1"
+    },
+    {
+      "pattern": "SP-03",
+      "severity": "S1",
+      "viewport": 390,
+      "selector": "sections[0,1]",
+      "evidence": {
+        "containment": 1,
+        "substantial": false
+      },
+      "lane": "R",
+      "fix": "dedupe; every section answers a unique question"
+    },
+    {
+      "pattern": "MO-07",
+      "severity": "S1",
+      "viewport": 390,
+      "selector": "styles",
+      "evidence": {
+        "reducedMotion": false
+      },
+      "lane": "R",
+      "fix": "prefers-reduced-motion path"
+    },
+    {
+      "pattern": "SP-01",
+      "severity": "S0",
+      "viewport": 768,
+      "selector": "html",
+      "evidence": {
+        "overflowX": 432,
+        "offenders": [
+          {
+            "sel": "div.box",
+            "left": 0,
+            "right": 1200,
+            "pos": "static"
+          }
+        ]
+      },
+      "lane": "R",
+      "fix": "RB-01: fix offender at source; body clip is guard only"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 768,
+      "selector": "button.tiny",
+      "evidence": {
+        "spillRight": 6,
+        "spillBottom": 3
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "LG-01",
+      "severity": "S1",
+      "viewport": 768,
+      "selector": "img.logo",
+      "evidence": {
+        "border": 2,
+        "shadow": false,
+        "bg": true,
+        "radius": "0px"
+      },
+      "lane": "R",
+      "fix": "RB-07: logo directly on surface; strip chip/box/shadow"
+    },
+    {
+      "pattern": "MSH-03",
+      "severity": "S1",
+      "viewport": 768,
+      "selector": "first-screen",
+      "evidence": {
+        "voidPct": 63,
+        "rule": "<=33"
+      },
+      "lane": "R",
+      "fix": "RB-03: shrink first expansion; named job or remove void"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 768,
+      "selector": "p.thai",
+      "evidence": {
+        "ratio": 1.1
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "SP-03",
+      "severity": "S1",
+      "viewport": 768,
+      "selector": "sections[0,1]",
+      "evidence": {
+        "containment": 1,
+        "substantial": false
+      },
+      "lane": "R",
+      "fix": "dedupe; every section answers a unique question"
+    },
+    {
+      "pattern": "MO-07",
+      "severity": "S1",
+      "viewport": 768,
+      "selector": "styles",
+      "evidence": {
+        "reducedMotion": false
+      },
+      "lane": "R",
+      "fix": "prefers-reduced-motion path"
+    },
+    {
+      "pattern": "SP-01",
+      "severity": "S0",
+      "viewport": 1024,
+      "selector": "html",
+      "evidence": {
+        "overflowX": 176,
+        "offenders": [
+          {
+            "sel": "div.box",
+            "left": 0,
+            "right": 1200,
+            "pos": "static"
+          }
+        ]
+      },
+      "lane": "R",
+      "fix": "RB-01: fix offender at source; body clip is guard only"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 1024,
+      "selector": "button.tiny",
+      "evidence": {
+        "spillRight": 6,
+        "spillBottom": 3
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "LG-01",
+      "severity": "S1",
+      "viewport": 1024,
+      "selector": "img.logo",
+      "evidence": {
+        "border": 2,
+        "shadow": false,
+        "bg": true,
+        "radius": "0px"
+      },
+      "lane": "R",
+      "fix": "RB-07: logo directly on surface; strip chip/box/shadow"
+    },
+    {
+      "pattern": "MSH-03",
+      "severity": "S1",
+      "viewport": 1024,
+      "selector": "first-screen",
+      "evidence": {
+        "voidPct": 66,
+        "rule": "<=33"
+      },
+      "lane": "R",
+      "fix": "RB-03: shrink first expansion; named job or remove void"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 1024,
+      "selector": "p.thai",
+      "evidence": {
+        "ratio": 1.1
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "SP-03",
+      "severity": "S1",
+      "viewport": 1024,
+      "selector": "sections[0,1]",
+      "evidence": {
+        "containment": 1,
+        "substantial": false
+      },
+      "lane": "R",
+      "fix": "dedupe; every section answers a unique question"
+    },
+    {
+      "pattern": "MO-07",
+      "severity": "S1",
+      "viewport": 1024,
+      "selector": "styles",
+      "evidence": {
+        "reducedMotion": false
+      },
+      "lane": "R",
+      "fix": "prefers-reduced-motion path"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 1440,
+      "selector": "button.tiny",
+      "evidence": {
+        "spillRight": 6,
+        "spillBottom": 3
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "LG-01",
+      "severity": "S1",
+      "viewport": 1440,
+      "selector": "img.logo",
+      "evidence": {
+        "border": 2,
+        "shadow": false,
+        "bg": true,
+        "radius": "0px"
+      },
+      "lane": "R",
+      "fix": "RB-07: logo directly on surface; strip chip/box/shadow"
+    },
+    {
+      "pattern": "MSH-03",
+      "severity": "S1",
+      "viewport": 1440,
+      "selector": "first-screen",
+      "evidence": {
+        "voidPct": 69,
+        "rule": "<=33"
+      },
+      "lane": "R",
+      "fix": "RB-03: shrink first expansion; named job or remove void"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 1440,
+      "selector": "p.thai",
+      "evidence": {
+        "ratio": 1.1
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "SP-03",
+      "severity": "S1",
+      "viewport": 1440,
+      "selector": "sections[0,1]",
+      "evidence": {
+        "containment": 1,
+        "substantial": false
+      },
+      "lane": "R",
+      "fix": "dedupe; every section answers a unique question"
+    },
+    {
+      "pattern": "MO-07",
+      "severity": "S1",
+      "viewport": 1440,
+      "selector": "styles",
+      "evidence": {
+        "reducedMotion": false
+      },
+      "lane": "R",
+      "fix": "prefers-reduced-motion path"
+    }
+  ],
+  "advisory": [
+    {
+      "pattern": "AX-02",
+      "viewport": 320,
+      "evidence": {
+        "sel": "button.tiny",
+        "w": 16,
+        "h": 16,
+        "hit44": true,
+        "note": "small visual, hit≥44 — auditor judges (O16)"
+      },
+      "lane": "R"
+    },
+    {
+      "pattern": "AX-02",
+      "viewport": 320,
+      "evidence": {
+        "sel": "input",
+        "w": 133,
+        "h": 20,
+        "hit44": true,
+        "note": "small visual, hit≥44 — auditor judges (O16)"
+      },
+      "lane": "R"
+    },
+    {
+      "pattern": "MSH-02",
+      "viewport": 320,
+      "evidence": {
+        "sel": "div.bar",
+        "wRatio": 3.46,
+        "hRatio": 5,
+        "note": "candidate — auditor confirms grouping box vs instrument (O17)"
+      },
+      "lane": "R"
+    },
+    {
+      "pattern": "MSH-02",
+      "viewport": 320,
+      "evidence": {
+        "sel": "div.box",
+        "wRatio": 6.85,
+        "hRatio": 2.22,
+        "note": "candidate — auditor confirms grouping box vs instrument (O17)"
+      },
+      "lane": "R"
+    },
+    {
+      "pattern": "CENSUS",
+      "viewport": 320,
+      "evidence": {
+        "fonts": [
+          "Inter",
+          "Arial"
+        ],
+        "radii": 0,
+        "shadows": 0,
+        "boxes": 5,
+        "pills": 0,
+        "typeSizes": 2,
+        "uppercase": 0,
+        "thaiNodes": 1
+      },
+      "lane": "R"
+    },
+    {
+      "pattern": "ST-01",
+      "viewport": 320,
+      "evidence": {
+        "defaultTokenRatio": 0,
+        "note": "ADVISORY only; never a gate (O2)"
+      },
+      "lane": "R"
+    },
+    {
+      "pattern": "AX-02",
+      "viewport": 390,
+      "evidence": {
+        "sel": "button.tiny",
+        "w": 16,
+        "h": 16,
+        "hit44": true,
+        "note": "small visual, hit≥44 — auditor judges (O16)"
+      },
+      "lane": "R"
+    },
+    {
+      "pattern": "AX-02",
+      "viewport": 390,
+      "evidence": {
+        "sel": "input",
+        "w": 133,
+        "h": 20,
+        "hit44": true,
+        "note": "small visual, hit≥44 — auditor judges (O16)"
+      },
+      "lane": "R"
+    },
+    {
+      "pattern": "MSH-02",
+      "viewport": 390,
+      "evidence": {
+        "sel": "div.bar",
+        "wRatio": 4.22,
+        "hRatio": 5,
+        "note": "candidate — auditor confirms grouping box vs instrument (O17)"
+      },
+      "lane": "R"
+    },
+    {
+      "pattern": "MSH-02",
+      "viewport": 390,
+      "evidence": {
+        "sel": "div.box",
+        "wRatio": 6.85,
+        "hRatio": 2.22,
+        "note": "candidate — auditor confirms grouping box vs instrument (O17)"
+      },
+      "lane": "R"
+    },
+    {
+      "pattern": "CENSUS",
+      "viewport": 390,
+      "evidence": {
+        "fonts": [
+          "Inter",
+          "Arial"
+        ],
+        "radii": 0,
+        "shadows": 0,
+        "boxes": 5,
+        "pills": 0,
+        "typeSizes": 2,
+        "uppercase": 0,
+        "thaiNodes": 1
+      },
+      "lane": "R"
+    },
+    {
+      "pattern": "ST-01",
+      "viewport": 390,
+      "evidence": {
+        "defaultTokenRatio": 0,
+        "note": "ADVISORY only; never a gate (O2)"
+      },
+      "lane": "R"
+    },
+    {
+      "pattern": "AX-02",
+      "viewport": 768,
+      "evidence": {
+        "sel": "button.tiny",
+        "w": 16,
+        "h": 16,
+        "hit44": true,
+        "note": "small visual, hit≥44 — auditor judges (O16)"
+      },
+      "lane": "R"
+    },
+    {
+      "pattern": "AX-02",
+      "viewport": 768,
+      "evidence": {
+        "sel": "input",
+        "w": 133,
+        "h": 20,
+        "hit44": true,
+        "note": "small visual, hit≥44 — auditor judges (O16)"
+      },
+      "lane": "R"
+    },
+    {
+      "pattern": "MSH-02",
+      "viewport": 768,
+      "evidence": {
+        "sel": "div.bar",
+        "wRatio": 8.3,
+        "hRatio": 5,
+        "note": "candidate — auditor confirms grouping box vs instrument (O17)"
+      },
+      "lane": "R"
+    },
+    {
+      "pattern": "MSH-02",
+      "viewport": 768,
+      "evidence": {
+        "sel": "div.box",
+        "wRatio": 6.85,
+        "hRatio": 2.22,
+        "note": "candidate — auditor confirms grouping box vs instrument (O17)"
+      },
+      "lane": "R"
+    },
+    {
+      "pattern": "CENSUS",
+      "viewport": 768,
+      "evidence": {
+        "fonts": [
+          "Inter",
+          "Arial"
+        ],
+        "radii": 0,
+        "shadows": 0,
+        "boxes": 5,
+        "pills": 0,
+        "typeSizes": 2,
+        "uppercase": 0,
+        "thaiNodes": 1
+      },
+      "lane": "R"
+    },
+    {
+      "pattern": "ST-01",
+      "viewport": 768,
+      "evidence": {
+        "defaultTokenRatio": 0,
+        "note": "ADVISORY only; never a gate (O2)"
+      },
+      "lane": "R"
+    },
+    {
+      "pattern": "AX-02",
+      "viewport": 1024,
+      "evidence": {
+        "sel": "button.tiny",
+        "w": 16,
+        "h": 16,
+        "hit44": true,
+        "note": "small visual, hit≥44 — auditor judges (O16)"
+      },
+      "lane": "R"
+    },
+    {
+      "pattern": "AX-02",
+      "viewport": 1024,
+      "evidence": {
+        "sel": "input",
+        "w": 133,
+        "h": 20,
+        "hit44": true,
+        "note": "small visual, hit≥44 — auditor judges (O16)"
+      },
+      "lane": "R"
+    },
+    {
+      "pattern": "MSH-02",
+      "viewport": 1024,
+      "evidence": {
+        "sel": "div.bar",
+        "wRatio": 11.07,
+        "hRatio": 5,
+        "note": "candidate — auditor confirms grouping box vs instrument (O17)"
+      },
+      "lane": "R"
+    },
+    {
+      "pattern": "MSH-02",
+      "viewport": 1024,
+      "evidence": {
+        "sel": "div.box",
+        "wRatio": 6.85,
+        "hRatio": 2.22,
+        "note": "candidate — auditor confirms grouping box vs instrument (O17)"
+      },
+      "lane": "R"
+    },
+    {
+      "pattern": "CENSUS",
+      "viewport": 1024,
+      "evidence": {
+        "fonts": [
+          "Inter",
+          "Arial"
+        ],
+        "radii": 0,
+        "shadows": 0,
+        "boxes": 5,
+        "pills": 0,
+        "typeSizes": 2,
+        "uppercase": 0,
+        "thaiNodes": 1
+      },
+      "lane": "R"
+    },
+    {
+      "pattern": "ST-01",
+      "viewport": 1024,
+      "evidence": {
+        "defaultTokenRatio": 0,
+        "note": "ADVISORY only; never a gate (O2)"
+      },
+      "lane": "R"
+    },
+    {
+      "pattern": "AX-02",
+      "viewport": 1440,
+      "evidence": {
+        "sel": "button.tiny",
+        "w": 16,
+        "h": 16,
+        "hit44": true,
+        "note": "small visual, hit≥44 — auditor judges (O16)"
+      },
+      "lane": "R"
+    },
+    {
+      "pattern": "AX-02",
+      "viewport": 1440,
+      "evidence": {
+        "sel": "input",
+        "w": 133,
+        "h": 20,
+        "hit44": true,
+        "note": "small visual, hit≥44 — auditor judges (O16)"
+      },
+      "lane": "R"
+    },
+    {
+      "pattern": "MSH-02",
+      "viewport": 1440,
+      "evidence": {
+        "sel": "div.bar",
+        "wRatio": 15.57,
+        "hRatio": 5,
+        "note": "candidate — auditor confirms grouping box vs instrument (O17)"
+      },
+      "lane": "R"
+    },
+    {
+      "pattern": "MSH-02",
+      "viewport": 1440,
+      "evidence": {
+        "sel": "div.box",
+        "wRatio": 6.85,
+        "hRatio": 2.22,
+        "note": "candidate — auditor confirms grouping box vs instrument (O17)"
+      },
+      "lane": "R"
+    },
+    {
+      "pattern": "CENSUS",
+      "viewport": 1440,
+      "evidence": {
+        "fonts": [
+          "Inter",
+          "Arial"
+        ],
+        "radii": 0,
+        "shadows": 0,
+        "boxes": 5,
+        "pills": 0,
+        "typeSizes": 2,
+        "uppercase": 0,
+        "thaiNodes": 1
+      },
+      "lane": "R"
+    },
+    {
+      "pattern": "ST-01",
+      "viewport": 1440,
+      "evidence": {
+        "defaultTokenRatio": 0,
+        "note": "ADVISORY only; never a gate (O2)"
+      },
+      "lane": "R"
+    }
+  ],
+  "net4xx": [],
+  "console": [
+    "[320] Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read",
+    "[390] Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read",
+    "[768] Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read",
+    "[1024] Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read",
+    "[1440] Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read"
+  ],
+  "meta": {
+    "map": false,
+    "wide": false,
+    "stress": false,
+    "version": "2026.12-non.3",
+    "edition": "Dr Non Arkara"
+  }
+}
