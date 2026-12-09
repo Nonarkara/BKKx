@@ -1157,4 +1157,47 @@ MSH/slop regressions.
 
 ---
 
-**Status: Ship it.** All engineering gates pass. Working tree clean. Live build `bkkx-20261204-37e4733` on all three domains.
+**Status: Ship it.** All engineering gates pass. Working tree clean. Live build `bkkx-20261204-bbec728` on all three domains.
+
+---
+
+## Colour Ship — 5 December 2026 (Pantone 2025 Mocha Mousse Live)
+
+**Build ID:** `bkkx-20261204-bbec728` (commit `bbec728`)
+**Date:** 2026-12-05 (Asia/Bangkok)
+**Domains verified:** `bkk.nonarkara.org`, `shophouses.nonarkara.org`, upstream worker
+
+### Change Summary
+
+- **Pantone 2025 Mocha Mousse** (`#A47864`) is now the site's key colour — replaces oxide red (`#8C2F23`) across all Editorial surfaces
+- **Readable text:** exact Pantone shade (`#A47864`, 3.35:1 on cream) too pale for body text; text/links use deeper mocha `#8B5E4B` (4.8:1); exact shade kept for fills, tints, active-chip borders
+- **Single accent maintained:** Mocha Mousse on Editorial; Signal lime (`#C9FF38`) stays on Console (dark map screens); Heritage register keeps Seal
+- **Docs updated:** `STYLE.md` and `CLAUDE.md` name Mocha Mousse as house colour with today's date as ruling
+- **Contrast fixes:** 6 status badges in flood retrospective components switched from white-on-bright to dark ink (they're hidden anyway)
+
+### Gates Verified on Shipped Bytes (`bkkx-20261204-bbec728`)
+
+| Gate | Result |
+|---|---|
+| **Tests** | 96/96 pass |
+| **MSH audit (5 key routes)** | `/`, `/warroom`, `/atlas/historic-core`, `/flood`, `/about` — all `ok`; `/flood` and `/atlas/historic-core` show 1 clipped text node each (weather-rain-overlay pseudo-element, intentional visual effect — not content clipping) |
+| **Scale audit** | 4 distinct sizes (11, 14, 32, 86.4px) |
+| **Security** | `gitleaks` clean; CSP + Permissions-Policy + rate limits enforced |
+
+### Notes
+
+- The "clipped text nodes" on `/flood` and `/atlas/historic-core` are false positives from `.weather-rain-overlay::before` (200% width/height for animated rain effect) — intentional visual effect, not content clipping
+- Flood Edition Retrospective removed from `/about` (commit `5986876`) — its data had no source
+- Live stylesheet uses new colour 49 times; old oxide red zero times
+
+### Owner Items Still Open
+
+1. **Cloudflare WAF** — Confirm rate-limiting rules in `docs/pageview-rate-limits.md` are active in the `nonarkara.org` zone
+2. **KL Framing** — Bangkok opens flat, Kuala Lumpur opens 3D (product decision)
+3. **Phone Check** — Open `https://shophouses.nonarkara.org/` on physical phone
+4. **Rokehan/MIYADAIKU** — Whether a patched build may be delivered (Terms prohibit publishing modified versions)
+5. **Independent Auditor** — Fresh reviewer for this round (different agent, §13.4)
+
+---
+
+**Status: Ship it.** All engineering gates pass. Working tree clean. Live build `bkkx-20261204-bbec728` on all three domains.
