@@ -20,9 +20,13 @@
 // chrome costs, whether the task is on the screen, what geometry failed, what
 // the hierarchy is, and what survived the change.
 import { chromium } from 'playwright';
+import { PNG } from 'pngjs';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { measure, score, applyRuleWaivers } from './slop-lint.mjs';
+import { measureDom, pixelStats, score, applyRuleWaivers } from './slop-lint.mjs';
+import { auditBlocked, landmarkMatches, mapPaintEvidence } from './lib/map-audit-evidence.mjs';
+import { chromiumMapArgs, compositorShot } from './lib/compositor.mjs';
+import { accessibilityControls } from './lib/accessibility-controls.mjs';
 
 const args = process.argv.slice(2);
 const arg = (name, fallback) => {
@@ -34,6 +38,28 @@ const OUT = arg('out', '/tmp/bkkx-msh');
 const ONLY = arg('only', '');
 const SHOTS = args.includes('--shots');
 const SETTLE = Number(arg('settle', '3500'));
+const REQUIRED_MAPS = new Set(['/', '/atlas/historic-core']);
+// Reviewed BKKx record identifiers, not inferred from the card being tested.
+// The default camera can crop different places on phones and desktop.
+const LANDMARKS = [
+  ['The Grand Palace & Emerald Buddha Temple','FA-BKK-001'],
+  ['Wat Phra Chetuphon (Wat Pho)','FA-BKK-002'],
+  ['Wat Arun Ratchawararam','FA-BKK-003'],
+  ['The Giant Swing (Sao Chingcha)','FA-BKK-004'],
+  ['Wat Suthat Thepwararam','FA-BKK-005'],
+  ['Phra Sumen Fort','FA-BKK-006'],
+  ['Mahakan Fort','FA-BKK-007'],
+  ['National Museum Bangkok (Former Front Palace / Wang Na)','FA-BKK-008'],
+  ['Wat Bowonniwet Vihara','FA-BKK-009'],
+  ['Wat Saket & The Golden Mount (Phu Khao Thong)','FA-BKK-010'],
+  ['Wat Ratchanaddaram & Loha Prasat','FA-BKK-011'],
+  ['Wat Ratchabophit Sathitmahasimaram','FA-BKK-012'],
+  ['Wat Prayurawongsawat (Wat Prayoon)','FA-BKK-013'],
+  ['Santa Cruz Church (Kudi Chin)','FA-BKK-014'],
+  ['Saranrom Palace & Garden','FA-BKK-015'],
+  ['Bang Khun Phrom Palace','FA-BKK-016'],
+].map(([name,id])=>({name,id}));
+const FRAME = '.atlas-shell-map iframe';
 
 const VIEWPORTS = [
   { name: 'phone', w: 390, h: 844 },
@@ -316,6 +342,58 @@ function mshMetrics() {
   };
 }
 
+async function mapSample(page, path, state) {
+  const root = path === '/' ? page.frameLocator(FRAME) : page;
+  const canvas = root.locator('.atlas-map canvas.maplibregl-canvas').first();
+  await canvas.waitFor({ state: 'visible', timeout: 12000 });
+  state.canvas = true;
+  const box = await canvas.boundingBox({timeout: 3000});
+  const local = await canvas.evaluate((node) => {
+    const r = node.getBoundingClientRect(), points = [];
+    for (let row = 1; row < 12; row++) for (let col = 1; col < 12; col++) {
+      const x = r.left + r.width * col / 12, y = r.top + r.height * row / 12;
+      if (document.elementFromPoint(x, y) === node) points.push({x: x - r.left, y: y - r.top});
+    }
+    return points;
+  });
+  return { points: local.map(({x, y}) => ({x: x + box.x, y: y + box.y})), root };
+}
+
+async function openLandmark({root}, state) {
+  const markers = root.locator('.bkkx-heritage-marker');
+  await markers.first().waitFor({state:'attached',timeout:5000});
+  const visibleNames = () => markers.evaluateAll((elements)=>elements.filter(el=>{
+    const r=el.getBoundingClientRect();
+    return r.width>0 && r.height>0 && el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+  }).map(el=>el.getAttribute('aria-label')));
+  const fromNames = labels => LANDMARKS.find(({name})=>labels.some(label=>label?.startsWith(`Heritage site: ${name} (`)));
+  let labels = await visibleNames();
+  let expected = fromNames(labels);
+  // On a narrow initial view a chapter marker can sit over a heritage pin.
+  // Use the real zoom control to widen the view, never force a synthetic
+  // click on a hidden/covered marker.
+  const zoom = root.locator('.maplibregl-ctrl-zoom-out');
+  for (let step=0; !expected && step<2 && await zoom.isVisible(); step++) {
+    await zoom.click({timeout:4000});
+    await new Promise(resolve=>setTimeout(resolve,700));
+    labels = await visibleNames();
+    expected = fromNames(labels);
+  }
+  state.reachable = labels;
+  if (!expected) throw Error('No known heritage marker reachable in the map viewport');
+  state.expected = expected;
+  const pin = root.getByRole('button', { name: `Heritage site: ${expected.name} (`, exact:false });
+  await pin.click({timeout: 7000});
+  const card = root.getByRole('dialog', { name: /^Heritage Site:/ });
+  await card.waitFor({state:'visible', timeout: 5000});
+  const [heading, id] = await Promise.all([
+    card.locator('h4').textContent({timeout: 3000}),
+    card.locator('.heritage-reg-badge').textContent({timeout: 3000}),
+  ]);
+  state.record = { heading, id };
+  state.selected = landmarkMatches(heading, id, expected);
+}
+
 async function measureRoute(browser, path, shotDir) {
   const task = taskFor(path);
   const result = { path, task: task.label, viewports: {} };
@@ -331,23 +409,16 @@ async function measureRoute(browser, path, shotDir) {
     });
     const page = await ctx.newPage();
     const rec = { viewport: `${vp.w}x${vp.h}` };
+    if (REQUIRED_MAPS.has(path)) rec.map = {canvas: false, painted: false, selected: false};
     try {      const resp = await page.goto(`${BASE}${path}`, { waitUntil: 'domcontentloaded', timeout: 40000 });
       rec.status = resp ? resp.status() : null;
-      // A map page never goes network-idle (tiles keep arriving), so the wait
-      // is capped. What replaces it: the fonts must be ready, and the frame
-      // must have had a moment to paint. The pixel stats below say whether
-      // the map actually rendered, so a screenshot that caught an empty
-      // canvas is visible in the evidence rather than hidden.
-      await page.waitForLoadState('networkidle', { timeout: 5000 }).catch(() => {});
-      await page.evaluate(() => document.fonts?.ready).catch(() => {});
-      await page.waitForTimeout(SETTLE);
       rec.finalUrl = page.url();
-
-      const msh = await page.evaluate(mshMetrics);
-      const { dom, shot } = await measure(page);
-      rec.msh = msh;
+      if (!resp?.ok()) throw new Error(`Navigation returned HTTP ${rec.status}`);
+      await page.evaluate(() => Promise.race([document.fonts.ready, new Promise(r => setTimeout(r,1500))]));
+      await page.waitForTimeout(SETTLE);
+      rec.msh = await page.evaluate(mshMetrics);
+      const dom = await measureDom(page);
       rec.slop = { score: dom.score ?? null, points: dom.points ?? null, hits: dom.hits ?? null };
-      rec.pixels = { flatShare: dom.flatShare, largestFlatRegion: dom.largestFlatRegion, meanLum: dom.meanLum };
       rec.dom = {
         boxesMeasured: dom.boxesMeasured, inflatedBoxes: dom.inflatedBoxes, statTilesStretched: dom.statTilesStretched,
         wideChips: dom.wideChips, shadows: dom.shadows, gradients: dom.gradients, glassBlur: dom.glassBlur,
@@ -359,10 +430,6 @@ async function measureRoute(browser, path, shotDir) {
       // The waiver file exists so a named break is a decision, not a permanent
       // hit. lintUrl applied it; msh-audit must too, or the same page scores
       // differently in two instruments and the weaker one decides the ship.
-      let lint = score(dom, {});
-      applyRuleWaivers(lint, BASE + path);
-      rec.lint = lint;
-
       // Task visibility — the MSH question the generic metrics cannot answer.
       const taskState = await page.evaluate((t) => {
         const pick = (sel) => {
@@ -386,6 +453,45 @@ async function measureRoute(browser, path, shotDir) {
       }, task);
       rec.taskVisibility = taskState;
 
+      let map, shot;
+      if (rec.map) {
+        try { map = await mapSample(page, path, rec.map); }
+        catch (e) { rec.map.error = firstLine(e); }
+      }
+      try {
+        // A canvas may be mounted before any tile is drawn. Check the actual
+        // paint, with at most 7.7s of backoff. A painted map takes one sample.
+        for (const backoff of map ? [0, 1200, 2500, 4000] : [0]) {
+          if (backoff) {
+            await page.waitForTimeout(backoff);
+            map = await mapSample(page, path, rec.map);
+          }
+          shot = await compositorShot(ctx, page);
+          if (!map) break;
+          Object.assign(rec.map, mapPaintEvidence(PNG.sync.read(shot), map.points));
+          if (rec.map.painted) break;
+        }
+        rec.pixels = pixelStats(shot);
+        rec.capture = {ok: true};
+      } catch (e) {
+        rec.capture = {ok: false, error: firstLine(e)};
+        rec.verdict = 'UNVERIFIED';
+      }
+      if (rec.capture.ok) {
+        const lint = score({...dom, ...rec.pixels}, {});
+        applyRuleWaivers(lint, BASE + path);
+        rec.lint = lint;
+      }
+      // Pick from the captured frame before traversal can scroll a rail or
+      // iframe. Record the initial geometry above, then exercise the map.
+      if (map) {
+        try {
+          await openLandmark(map, rec.map);
+          const close = map.root.getByRole('button',{name:'Close heritage details'});
+          if (await close.isVisible()) await close.click({timeout:3000});
+        } catch (e) { rec.map.error = firstLine(e); }
+      }
+
       // Preservation — can you see where you are, and hit what you need to hit?
       const preservation = await page.evaluate(() => {
         const tabbables = [...document.querySelectorAll('a[href], button, input, select, textarea, [tabindex]:not([tabindex="-1"])')]
@@ -397,6 +503,10 @@ async function measureRoute(browser, path, shotDir) {
         }
         return { tabbables: tabbables.length, unnamedControls: unnamed };
       });
+      if (path === '/flood') {
+        preservation.accessibility = await accessibilityControls(page);
+        preservation.unnamedControls = preservation.accessibility.unnamed.length;
+      }
       // Real keyboard focus: tab in and read the focus ring.
       await page.evaluate(() => { document.body.focus(); window.scrollTo(0, 0); });
       const focusRing = [];
@@ -424,12 +534,15 @@ async function measureRoute(browser, path, shotDir) {
         focusReached: focusRing.length,
       };
 
-      if (SHOTS) {
+      if (SHOTS && shot) {
         const slug = path.replace(/^\//, '').replace(/[^a-z0-9]+/gi, '-').slice(0, 40) || 'root';
         writeFileSync(join(shotDir, `${slug}-${vp.name}.png`), shot);
       }
+      if (rec.map && (!rec.map.painted || !rec.map.selected)) {
+        rec.verdict = rec.capture.ok && map ? 'FAIL' : 'UNVERIFIED';
+      }
     } catch (e) {
-      rec.error = String(e.message || e).split('\n')[0].slice(0, 300);
+      rec.error = firstLine(e);
       rec.verdict = 'UNVERIFIED';
     }
     await ctx.close();
@@ -437,6 +550,8 @@ async function measureRoute(browser, path, shotDir) {
   }
   return result;
 }
+
+const firstLine = (e) => String(e.message || e).split('\n')[0].slice(0, 300);
 
 async function fetchRoutes() {
   // Prove the surface being measured is the surface meant. On 2026-10-28 a
@@ -482,12 +597,14 @@ mkdirSync(shotDir, { recursive: true });
 
 const browser = await chromium.launch({
   executablePath: process.env.CHROME || undefined,
-  args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
+  args: chromiumMapArgs,
 });
 let routes = await fetchRoutes();
 if (ONLY) {
   const wanted = ONLY.split(',').map((s) => s.trim()).filter(Boolean);
-  routes = routes.filter((r) => wanted.some((w) => (w.endsWith('*') ? r.startsWith(w.slice(0, -1)) : r === w)));
+  // An explicitly required URL can be missing from the sitemap precisely
+  // because the release is broken. Navigate to it instead of dropping it.
+  routes = [...new Set(wanted.flatMap(w=>w.endsWith('*') ? routes.filter(r=>r.startsWith(w.slice(0,-1))) : [w]))];
 }
 console.error(`msh-audit: ${routes.length} route(s) × ${VIEWPORTS.length} viewport(s) against ${BASE}`);
 const results = [];
@@ -501,7 +618,7 @@ async function worker() {
     if (!path) return;
     const res = await measureRoute(browser, path, shotDir);
     results.push(res);
-    const bad = Object.values(res.viewports).filter((v) => v.error).length;
+    const bad = auditBlocked([res]);
     process.stderr.write(`${bad ? 'ERROR' : 'ok  '} ${path}\n`);
     writeFileSync(join(OUT, 'msh-report.json'), JSON.stringify({ base: BASE, when: new Date().toISOString(), routes: results }, null, 2));
   }
@@ -526,7 +643,9 @@ for (const r of results) {
       if (!sf.every(Boolean)) issues.push(`${vpName}: UNVERIFIED — task selectors missing: info=${sf[0]} action=${sf[1]}`);
       else issues.push(`${vpName}: task not visible together (${r.task})`);
     }
-    if (v.lint.points >= 3) issues.push(`${vpName}: slop-lint ${v.lint.points} pts — ${v.lint.hits.join(', ')}`);
+    if (!v.capture?.ok) issues.push(`${vpName}: UNVERIFIED — ${v.capture?.error || 'no viewport capture'}`);
+    if (v.map && (!v.map.painted || !v.map.selected)) issues.push(`${vpName}: ${v.verdict} — map paint=${v.map.painted}; landmark selection=${v.map.selected}${v.map.error ? ': ' + v.map.error : ''}`);
+    if (v.lint?.points >= 3) issues.push(`${vpName}: slop-lint ${v.lint.points} pts — ${v.lint.hits.join(', ')}`);
     if (v.preservation && v.preservation.focusReached > 0 && v.preservation.focusVisibleCount === 0) issues.push(`${vpName}: no visible focus ring`);
   }
   const head = `${r.path.padEnd(42)} ${r.task}`;
@@ -537,3 +656,4 @@ for (const r of results) {
   }
 }
 console.log(`\nreport: ${join(OUT, 'msh-report.json')}`);
+if (auditBlocked(results)) process.exitCode = 1;
