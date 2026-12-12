@@ -39,15 +39,17 @@ export function parseBulletin(raw:unknown):{date:string;fetchedAt:string|null;st
   return {date:text(b.date),fetchedAt:observationTime(b.fetchedAt),stale:b.stale===true,stations};
 }
 export type RoadRecord = {id:string;date:string|null;district:string|null;road:string|null;location:string|null;depthCm:number|null;lengthM:number|null;lanes:string|null;floodedAt:string|null;clearedAt:string|null;status:string};
+export type DdsRoadsState = 'reported' | 'previous' | 'unavailable';
 // The Worker's /api/flood/bulletin envelope around the same DDS briefing:
 // {ok,fetchedAt,data:{date,bulletinFetchedAt,stale,errors,stations,roads,rain}}.
 // Stations are mapped back onto the raw briefing shape so parseBulletin stays
 // the single validator for canal levels; roads are validated here.
-export function parseProxiedBulletin(raw:unknown):{bulletin:ReturnType<typeof parseBulletin>;roads:RoadRecord[];stale:boolean;errors:Record<string,string>;fetchedAt:string|null} {
+export function parseProxiedBulletin(raw:unknown):{bulletin:ReturnType<typeof parseBulletin>;roads:RoadRecord[];stale:boolean;errors:Record<string,string>;fetchedAt:string|null;roadsFetchedAt:string|null;roadsState:DdsRoadsState} {
   const root=obj(raw),data=obj(root.data);
   if(root.ok!==true)throw Error(text(root.reason)||'DDS briefing unavailable');
-  const bulletin=parseBulletin({source:'Bangkok DDS',bulletin:{date:data.date??null,fetchedAt:data.bulletinFetchedAt??null,stale:data.stale===true,
-    stations:(Array.isArray(data.stations)?data.stations:[]).map(v=>{const s=obj(v);return{name:s.name,levelMsl:s.level,criticalMsl:s.critical,observedAt:s.observedAt};})}});
+  if(!Array.isArray(data.stations))throw Error('DDS bulletin unavailable');
+  const bulletin=parseBulletin({source:'Bangkok DDS',bulletin:{date:data.date??null,fetchedAt:data.bulletinFetchedAt??null,stale:data.bulletinStale??data.stale,
+    stations:data.stations.map(v=>{const s=obj(v);return{name:s.name,levelMsl:s.level,criticalMsl:s.critical,observedAt:s.observedAt};})}});
   const roads:RoadRecord[]=[],seen=new Set<string>();
   if(Array.isArray(data.roads))for(const v of data.roads){
     const s=obj(v),id=text(s.id);
@@ -63,5 +65,10 @@ export function parseProxiedBulletin(raw:unknown):{bulletin:ReturnType<typeof pa
   roads.sort((a,b)=>(a.clearedAt===null?0:1)-(b.clearedAt===null?0:1)||String(b.floodedAt??'').localeCompare(String(a.floodedAt??'')));
   const errors:Record<string,string>={};
   for(const[k,v]of Object.entries(obj(data.errors)))if(typeof v==='string'&&v)errors[k]=v;
-  return {bulletin,roads,stale:data.stale===true,errors,fetchedAt:observationTime(root.fetchedAt)};
+  const roadsFetchedAt=observationTime(data.roadsFetchedAt);
+  // Older cached envelopes lack the road-specific clock. Keep their rows,
+  // but do not infer a successful road extract or a reported zero from them.
+  const roadsState:DdsRoadsState=data.roadsState==='reported'&&roadsFetchedAt&&Array.isArray(data.roads)
+    ?'reported':roads.length?'previous':'unavailable';
+  return {bulletin,roads,stale:data.stale===true,errors,fetchedAt:observationTime(root.fetchedAt),roadsFetchedAt,roadsState};
 }

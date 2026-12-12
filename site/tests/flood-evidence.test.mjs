@@ -176,6 +176,67 @@ test('proxied roads sort clearance-unknown first and never invent clearance', as
   assert.equal(j.stale, true);
   assert.throws(() => parseProxiedBulletin({ ok: false, reason: 'down' }));
 });
+test('DDS road copy keeps its own age, separately from a freshly retrieved canal bulletin', async () => {
+  const { floodBulletinResponse } = await import('../worker/flood.ts');
+  const { parseProxiedBulletin } = await import('../app/flood/context-data.ts');
+  const original = globalThis.fetch;
+  const roadTime = '2026-09-26T03:00:00Z';
+  const raw = {source:'Bangkok DDS',bulletin:{date:'2026-09-27',fetchedAt:'2026-09-27T12:00:00Z',stale:false,
+    stations:[{name:'Canal',levelMsl:0,criticalMsl:1,observedAt:'2026-09-26T01:00:00Z'}]},
+    roads:{records:[{id:'r1',depthCm:0}],fetchedAt:roadTime,stale:true}};
+  globalThis.fetch = async () => Response.json(raw);
+  try {
+    const res = await floodBulletinResponse();
+    assert.equal(res.status, 200);
+    const wire = await res.json();
+    assert.equal(wire.data.stale, true); // legacy aggregate remains conservative
+    const view = parseProxiedBulletin(wire);
+    assert.equal(view.bulletin.stale, false);
+    assert.equal(view.bulletin.stations[0].observedAt, '2026-09-26T01:00:00.000Z');
+    assert.equal(view.bulletin.stations[0].level, 0);
+    assert.equal(view.roadsFetchedAt, '2026-09-26T03:00:00.000Z');
+    assert.equal(view.roadsState, 'previous');
+    assert.equal(view.roads[0].depthCm, 0);
+  } finally { globalThis.fetch = original; }
+});
+test('DDS distinguishes a reported zero, missing road extract and total outage', async () => {
+  const { floodBulletinResponse } = await import('../worker/flood.ts');
+  const { parseProxiedBulletin } = await import('../app/flood/context-data.ts');
+  const original = globalThis.fetch;
+  const base = {source:'Bangkok DDS',bulletin:{stations:[],stale:false}};
+  const fetchedAt = '2026-09-27T12:00:00Z';
+  try {
+    for (const [roads,errors,expected] of [
+      [{records:[],fetchedAt,stale:false}, {}, 'reported'],
+      [{records:[],fetchedAt,stale:true}, {}, 'unavailable'],
+      [{records:[{}],fetchedAt}, {}, 'unavailable'],
+      [undefined, {}, 'unavailable'],
+      [{records:[],fetchedAt}, {roads:'extract failed'}, 'unavailable'],
+      [{records:[{id:'old'}],fetchedAt}, {roads:'extract failed'}, 'previous'],
+      [{records:[{id:'valid'},{id:'  '}],fetchedAt}, {}, 'previous'],
+      [{records:[]}, {}, 'unavailable'],
+    ]) {
+      globalThis.fetch = async () => Response.json({...base,roads,errors});
+      const response = await floodBulletinResponse();
+      assert.equal(response.status, 200);
+      const view = parseProxiedBulletin(await response.json());
+      assert.equal(view.roadsState, expected);
+    }
+    for (const failure of [
+      () => new Response('down',{status:502}),
+      () => new Response('not-json'),
+      () => Response.json({source:'Unexpected source'}),
+    ]) {
+      globalThis.fetch = async () => failure();
+      const response = await floodBulletinResponse();
+      assert.equal(response.status,503);
+      assert.equal(response.headers.get('cache-control'),'no-store');
+      const data = await response.json();
+      assert.equal(data.ok,false);
+      assert.equal(data.data,undefined);
+    }
+  } finally { globalThis.fetch = original; }
+});
 test('recurrence snapshot is licensed, dated and shaped', async () => {
   const { readFileSync } = await import('node:fs');
   const s = JSON.parse(readFileSync(new URL('../public/data/flood-road-recurrence.json', import.meta.url), 'utf8'));
