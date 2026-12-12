@@ -29,6 +29,27 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const SITE = join(HERE, "..");
 const TOOLS = join(SITE, "..", "tools");
 
+test("required rendered map gate rejects a flat canvas, a wrong record and an absent capture", async () => {
+  const {mapPaintEvidence, landmarkMatches, auditBlocked} = await import(join(TOOLS, "lib", "map-audit-evidence.mjs"));
+  const points = Array.from({length:32}, (_,x)=>({x,y:0}));
+  const data = new Uint8Array(128).fill(80);
+  const inspect = () => mapPaintEvidence({width:32,height:1,data},points);
+  assert.equal(inspect().painted,false,"an HTTP 200 with a real-size, flat canvas is not a map pass");
+  for (let i=0;i<32;i++) data[i*4]=(i%4)*60;
+  assert.equal(inspect().painted,true);
+  const target={name:"Landmark A",id:"FA-BKK-001"};
+  assert.equal(landmarkMatches("Landmark A","◆ FA-BKK-001",target),true);
+  assert.equal(landmarkMatches("Landmark A","◆ FA-BKK-002",target),false,"same heading is not enough");
+  const caseRecord={status:200,msh:{geometry:{}},capture:{ok:true},map:{painted:true,selected:true}};
+  const blocked = entry => auditBlocked([{viewports:{phone:entry}}]);
+  assert.equal(blocked(caseRecord),false);
+  assert.equal(blocked({...caseRecord,map:{painted:false,selected:true}}),true);
+  assert.equal(blocked({...caseRecord,map:{painted:true,selected:false}}),true);
+  assert.equal(blocked({...caseRecord,capture:{ok:false}}),true);
+  assert.equal(blocked({status:200,verdict:"UNVERIFIED"}),true);
+  assert.equal(auditBlocked([]),true);
+});
+
 // ---------------------------------------------------------------- base.mjs
 
 test("a local origin reproduces the shophouse proxy's root rewrite", async () => {

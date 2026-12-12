@@ -326,9 +326,14 @@ export function score(d, m = {}) {
 export const SLOP_THRESHOLD_POINTS = +(process.env.SLOP_THRESHOLD || 6);
 export const REVIEW_THRESHOLD_POINTS = +(process.env.REVIEW_THRESHOLD || 3);
 
-export async function measure(page) {
+export async function measureDom(page) {
   const dom = await page.evaluate(inPageMetrics, ALLOW);
       if (dom.waivers) for (const wv of dom.waivers) console.log(`  waived: ${wv.sel} (${wv.cls.slice(0, 40)}) — see tools/slop-allowlist.json`);
+  return dom;
+}
+
+export async function measure(page) {
+  const dom = await measureDom(page);
   const shot = await page.screenshot({ type: 'png' });
   return { dom: { ...dom, ...pixelStats(shot) }, shot };
 }
