@@ -1,0 +1,545 @@
+/* Typology library. Map is the field. Palette paper cards float on it.
+   Top bar is 48px. The bottom bar is 56px unless its text needs more.
+   Flat colour only. */
+
+.typo-shell {
+  height: 100dvh;
+  display: grid;
+  /* The bottom row may grow: the strip states what the map is showing, and
+     a frame that clips its own text is worse than one that takes another
+     line. The map keeps the rest. */
+  grid-template-rows: 48px minmax(0, 1fr) minmax(56px, auto);
+  background: #15140f;
+  color: #f1efe8;
+  font-family: var(--font-jost), var(--font-zh), var(--font-prompt), sans-serif;
+}
+
+.typo-top {
+  position: relative;
+  height: 48px;
+  max-height: 48px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 12px;
+  background: #15140f;
+  color: #f4ebd5;
+  overflow: hidden;
+}
+
+.typo-mark {
+  flex-shrink: 0;
+  color: #f4ebd5;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.typo-top h1 {
+  margin: 0;
+  flex-shrink: 0;
+  font-size: var(--text-body);
+  font-weight: 400;
+  letter-spacing: 0;
+  color: #d2a14e;
+  white-space: nowrap;
+}
+
+.typo-top nav {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.typo-top a {
+  color: #f4ebd5;
+  text-decoration: none;
+  font-size: var(--text-body);
+  /* 18 Nov 2026: measured 21px tall — under the WCAG 24px floor for a
+     tappable bar link. min-height keeps the 48px bar's height. */
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+}
+
+.typo-top nav a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 4px;
+  white-space: nowrap;
+}
+
+/* The gold title is the piece that collides with Essay, Why and the
+   language buttons. Below 480px it leaves the bar; the heading stays
+   in the accessibility tree. The map keeps the 48px row. */
+@media (max-width: 479px) {
+  .typo-top {
+    gap: 8px;
+    padding: 0 8px;
+  }
+
+  .typo-top h1 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .typo-top nav {
+    gap: 4px;
+  }
+}
+
+.typo-lang {
+  display: flex;
+  flex-shrink: 0;
+  gap: 4px;
+}
+
+.typo-lang button,
+.typo-card,
+.typo-detail summary {
+  font: inherit;
+  cursor: pointer;
+}
+
+.typo-lang button {
+  flex-shrink: 0;
+  min-width: 36px;
+  height: 28px;
+  padding: 0 8px;
+  border: 1px solid #f4ebd5;
+  background: transparent;
+  color: #f4ebd5;
+  white-space: nowrap;
+}
+
+.typo-lang button[aria-pressed="true"] {
+  background: #f4ebd5;
+  color: #15140f;
+}
+
+.typo-stage {
+  position: relative;
+  min-height: 0;
+}
+
+.typo-map {
+  position: absolute;
+  inset: 0;
+  background: #ecdfc1;
+  z-index: 0;
+}
+
+.typo-map.leaflet-container {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  height: 100%;
+  width: 100%;
+  background: #ecdfc1;
+  font-family: var(--font-jost), var(--font-zh), var(--font-prompt), sans-serif;
+}
+
+.typo-map .leaflet-tile {
+  max-width: none !important;
+  max-height: none !important;
+}
+
+.typo-map .leaflet-control-zoom {
+  border: 1px solid #15140f;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.typo-map .leaflet-control-zoom a {
+  width: 28px;
+  height: 28px;
+  line-height: 28px;
+  color: #15140f;
+  background: #f4ebd5;
+  border-bottom-color: #15140f;
+}
+
+.typo-map .leaflet-control-attribution {
+  background: rgba(244, 235, 213, 0.92);
+  color: #15140f;
+  font-size: var(--text-micro);
+  max-width: 46%;
+}
+
+.typo-rail {
+  position: absolute;
+  z-index: 2;
+  top: 10px;
+  left: 10px;
+  width: min(500px, calc(100% - 20px));
+  max-height: calc(100% - 20px);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow: auto;
+}
+
+.typo-intro {
+  background: #f4ebd5;
+  color: #15140f;
+  border: 1px solid #15140f;
+  padding: 8px 10px;
+  max-height: 9rem;
+  overflow: auto;
+  flex: 0 0 auto;
+}
+
+.typo-social {
+  background: #f4ebd5;
+  color: #15140f;
+  border: 1px solid #15140f;
+  padding: 8px 10px;
+  flex: 0 0 auto;
+}
+
+.typo-social h2 {
+  margin: 0 0 6px;
+  font-size: var(--text-body);
+  font-weight: 700;
+}
+
+.typo-social p,
+.typo-social li {
+  margin: 0 0 6px;
+  font-size: var(--text-body);
+  line-height: 1.4;
+}
+
+.typo-social a {
+  color: #254f82;
+}
+
+.typo-social-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: 8px;
+  margin: 8px 0 6px;
+  align-items: start;
+}
+
+.typo-social-credit {
+  margin: 0;
+  font-size: var(--text-body);
+  line-height: 1.4;
+}
+
+.typo-funfact {
+  margin: 0;
+  padding: 6px 8px;
+  border: 1px solid #15140f;
+  background: #efe4c4;
+  font-size: var(--text-micro);
+  line-height: 1.35;
+}
+
+.typo-funfact-kicker {
+  margin: 0 0 4px;
+  font-size: var(--text-micro);
+  font-weight: 700;
+  color: #254f82;
+}
+
+.typo-funfact p {
+  margin: 0;
+  font-size: var(--text-micro);
+  line-height: 1.35;
+}
+
+.typo-intro p,
+.typo-intro li {
+  margin: 0 0 6px;
+  font-size: var(--text-body);
+  line-height: 1.4;
+}
+
+.typo-intro ul {
+  margin: 0;
+  padding-left: 16px;
+}
+
+.typo-intro a {
+  color: #254f82;
+}
+
+.typo-switch {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 0 0 auto;
+  overflow: visible;
+}
+
+.typo-card {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  width: 100%;
+  padding: 6px;
+  text-align: left;
+  background: #f4ebd5;
+  color: #15140f;
+  border: 1px solid #15140f;
+}
+
+.typo-card[aria-pressed="true"] {
+  border-color: #254f82;
+  border-width: 2px;
+}
+
+.typo-card.is-featured {
+}
+
+.typo-card-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.typo-kicker {
+  color: #8b5e4b;
+  font-size: var(--text-body);
+  font-style: normal;
+}
+
+.typo-name {
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.typo-place {
+  font-size: var(--text-body);
+  color: #2c2820;
+}
+
+.typo-elev {
+  width: 72px;
+  height: 96px;
+  flex: 0 0 auto;
+  display: block;
+}
+
+.typo-elev text {
+  font-family: inherit;
+}
+
+.typo-detail {
+  background: #f4ebd5;
+  color: #15140f;
+  border: 1px solid #15140f;
+  padding: 10px 12px;
+  flex: 0 0 auto;
+}
+
+.typo-detail.is-featured {
+}
+
+.typo-pair {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);
+  gap: 8px;
+  align-items: start;
+}
+
+.typo-detail .typo-elev {
+  display: block;
+  width: 120px;
+  height: 164px;
+}
+
+.typo-embed {
+  min-width: 0;
+  margin: 0;
+}
+
+.typo-embed-frame {
+  max-height: 280px;
+  overflow: auto;
+  background: #f4ebd5;
+}
+
+.typo-embed-frame iframe {
+  max-width: 100% !important;
+}
+
+.typo-embed figcaption,
+.typo-record p,
+.typo-record li {
+  font-size: var(--text-body);
+  line-height: 1.4;
+}
+
+.typo-embed a,
+.typo-record a {
+  color: #254f82;
+}
+
+.typo-record {
+  background: #f4ebd5;
+  color: #15140f;
+  border: 1px solid #15140f;
+  padding: 8px 10px;
+  flex: 0 0 auto;
+}
+
+.typo-record h2 {
+  margin: 0 0 6px;
+  font-size: var(--text-body);
+}
+
+.typo-detail h2 {
+  margin: 0 0 6px;
+  font-size: var(--text-body);
+  line-height: 1.3;
+}
+
+.typo-detail p,
+.typo-detail li {
+  margin: 0 0 6px;
+  font-size: var(--text-body);
+  line-height: 1.45;
+}
+
+.typo-features {
+  margin: 0 0 6px;
+  padding-left: 18px;
+}
+
+.typo-open {
+  color: #6e4535;
+}
+
+.typo-sources summary {
+  font-size: var(--text-body);
+}
+
+.typo-sources ul {
+  margin: 6px 0 0;
+  padding-left: 18px;
+}
+
+.typo-sources a {
+  color: #254f82;
+}
+
+.typo-bottom {
+  min-height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 12px;
+  background: #f4ebd5;
+  color: #15140f;
+  border-top: 1px solid #15140f;
+}
+
+.typo-bottom p {
+  margin: 0;
+  min-width: 0;
+  /* The bar states how many types are here and whether they are pinned. That
+     sentence is the information; a one-line ellipsis cut it to "5 types · No
+     pin yet — a point nee", which says nothing. It wraps now, and the bar
+     grows if the wrap needs it — the strip is a frame, and a frame must not
+     clip its own content. */
+  overflow-wrap: anywhere;
+  line-height: 1.35;
+  font-size: var(--text-body);
+}
+
+.typo-bottom a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  flex: 0 0 auto;
+  color: #254f82;
+  font-size: var(--text-body);
+  white-space: nowrap;
+}
+
+.typo-card:focus-visible,
+.typo-lang button:focus-visible,
+.typo-top a:focus-visible,
+.typo-bottom a:focus-visible,
+.typo-detail summary:focus-visible,
+.typo-intro a:focus-visible,
+.typo-social a:focus-visible,
+.typo-sources a:focus-visible {
+  outline: 2px solid #d2a14e;
+  outline-offset: 2px;
+}
+
+@media (max-width: 720px) {
+  .typo-rail {
+    top: auto;
+    bottom: 8px;
+    left: 8px;
+    right: 8px;
+    width: auto;
+    max-height: 46%;
+  }
+
+  .typo-intro {
+    max-height: 7.5rem;
+    overflow: auto;
+    flex: 0 1 auto;
+  }
+
+  .typo-switch {
+    flex: 0 0 auto;
+    flex-direction: row;
+    overflow-x: auto;
+  }
+
+  .typo-card {
+    width: 132px;
+    flex: 0 0 auto;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .typo-elev {
+    width: 100%;
+    height: 64px;
+  }
+
+  .typo-pair,
+  .typo-social-pair {
+    grid-template-columns: 1fr;
+  }
+
+  .typo-detail .typo-elev {
+    display: block;
+    width: 120px;
+    height: 148px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .typo-switch,
+  .typo-detail {
+    scroll-behavior: auto;
+  }
+}

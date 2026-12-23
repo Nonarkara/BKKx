@@ -18,14 +18,16 @@ import { OLDTOWN_SPOTS, OLDTOWN_KIND_LABEL, type OldtownSpot } from "../data/old
 
 type Props = {
   iframeRef: React.RefObject<HTMLIFrameElement | null>;
+  onPick?: () => void;
 };
 
-export function OldTownPicks({ iframeRef }: Props) {
+export function OldTownPicks({ iframeRef, onPick }: Props) {
   const { t, locale } = useLocale();
   const th = locale === "th";
   const [activeSlug, setActiveSlug] = useState<string | null>(null);
 
   function flyTo(spot: OldtownSpot) {
+    onPick?.();
     setActiveSlug(spot.slug);
     const iframe = iframeRef.current;
     if (!iframe) return;
@@ -33,16 +35,24 @@ export function OldTownPicks({ iframeRef }: Props) {
     const url = `/atlas/historic-core?embed=1&at=${lng},${lat},${spot.zoom}`;
     // Use src + replace so the user can hit Back without re-firing the fly-to.
     iframe.src = url;
+    if (window.matchMedia("(max-width: 760px)").matches) {
+      iframe.parentElement?.scrollIntoView({
+        block: "start",
+        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+      });
+    }
   }
 
   return (
     <section className="atlas-shell-oldtown" aria-label="Bangkok rowhouse atlas">
-      <p className="register-eyebrow">BKKx · Bangkok rowhouse atlas</p>
-      <h2 className="register-section-title atlas-shell-oldtown-title">Bangkok rowhouse atlas</h2>
+      <header className="atlas-shell-oldtown-heading">
+        <h2 className="register-section-title atlas-shell-oldtown-title">Bangkok rowhouse atlas</h2>
+        <strong>{OLDTOWN_SPOTS.length}</strong>
+      </header>
       <p className="atlas-shell-oldtown-lede">
         {th
-          ? "แผนที่วัฒนธรรมของผืนผ้าตึกแถวกรุงเทพฯ — คัดสรรโดยมือ ทุกจุดมีที่มา"
-          : `A sourced cultural map of Bangkok's continuous shophouse fabric — ${OLDTOWN_SPOTS.length} hand-curated clusters with typology, evidence status and explorer notes.`}
+          ? "แผนที่วัฒนธรรมของผืนผ้าตึกแถว — คัดสรรโดยมือ ทุกจุดมีที่มา"
+          : "Sourced fabric, one cluster per card. Click to fly the map."}
       </p>
       <ol className="atlas-shell-oldtown-cards">
         {OLDTOWN_SPOTS.map((spot) => {
@@ -85,8 +95,8 @@ export function OldTownPicks({ iframeRef }: Props) {
                   </span>
                 </span>
               </button>
-              {/* A sibling of the card's button, not inside it: a link nested
-                  in a button is invalid HTML and unreachable by keyboard. */}
+              {/* Outside the button: a link inside a button is invalid HTML,
+                  and it rendered as a 15 px target spilling into the map. */}
               <a className="atlas-shell-oldtown-source" href={spot.sourceUrl} target="_blank" rel="noreferrer">
                 {spot.source} ↗
               </a>

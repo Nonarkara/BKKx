@@ -216,7 +216,7 @@ function CompositeBar({ score }: { score: number }) {
       : score >= 3.0
       ? "#5f5b66"
       : score >= 2.0
-      ? "#8c2f23"
+      ? "#8b5e4b"
       : "#ff6b35";
   return (
     <div className="sh-rank-score-cell" aria-label={`Composite ${score.toFixed(1)} of 5`}>

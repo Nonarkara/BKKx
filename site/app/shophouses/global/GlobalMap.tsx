@@ -109,7 +109,7 @@ export function GlobalMap() {
                 strokeWidth={0.6}
                 strokeDasharray="2 4"
               />
-              <text x={PAD_L + 4} y={y - 3} fontSize={9} fill="#5f5b66" fontFamily="ui-monospace, monospace">
+              <text x={PAD_L + 4} y={y - 3} fontSize={11} fill="#5f5b66" fontFamily="ui-monospace, monospace">
                 equator
               </text>
             </g>
@@ -142,7 +142,7 @@ export function GlobalMap() {
         {/* Country labels */}
         <g
           fontSize={11}
-          fontFamily='"IBM Plex Sans Thai", "Sao Chingcha", sans-serif'
+          fontFamily="var(--font-body)"
           fill="#5f5b66"
           fontWeight={600}
         >
@@ -161,7 +161,7 @@ export function GlobalMap() {
 
         {/* Migration routes — drawn from origin to town, curved.
            Stroke style signals the protection tier of the destination. */}
-        <g fill="none" stroke="#8c2f23" strokeWidth={1.1} opacity={0.75}>
+        <g fill="none" stroke="#8b5e4b" strokeWidth={1.1} opacity={0.75}>
           {MIGRATION_ROUTES.map((r) => {
             const from = ORIGIN_PORTS.find((o) => o.id === r.from);
             const to = TOWNS.find((t) => t.id === r.to);
@@ -193,15 +193,15 @@ export function GlobalMap() {
                   width={10}
                   height={10}
                   fill="#fffdf5"
-                  stroke="#8c2f23"
+                  stroke="#8b5e4b"
                   strokeWidth={1.6}
                 />
                 <text
                   x={x + 9}
                   y={y + 3}
-                  fontSize={10}
+                  fontSize={11}
                   fontWeight={700}
-                  fontFamily='"IBM Plex Sans Thai", "Sao Chingcha", sans-serif'
+                  fontFamily="var(--font-body)"
                   fill="#14140f"
                 >
                   {p.name}
@@ -239,9 +239,9 @@ export function GlobalMap() {
                 <text
                   x={x + 9}
                   y={y + 3}
-                  fontSize={10}
+                  fontSize={11}
                   fontWeight={isFocus ? 700 : 500}
-                  fontFamily='"IBM Plex Sans Thai", "Sao Chingcha", sans-serif'
+                  fontFamily="var(--font-body)"
                   fill={isFocus ? "#14140f" : "#5f5b66"}
                 >
                   {t.name}

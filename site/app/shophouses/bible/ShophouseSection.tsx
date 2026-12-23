@@ -23,7 +23,7 @@ const DEPTH_M = 12;
 const STOREYS = [3.5, 3, 3, 3]; // ground first
 const TOTAL_H = STOREYS.reduce((a, b) => a + b, 0);
 
-const SEAL = "#8c2f23";
+const SEAL = "#8b5e4b";
 const INK = "#14140f";
 const QUIET = "#6b6a60";
 

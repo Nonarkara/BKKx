@@ -1,0 +1,5023 @@
+{
+  "url": "http://localhost:43119",
+  "widths": [
+    [
+      320,
+      568
+    ],
+    [
+      390,
+      844
+    ],
+    [
+      768,
+      1024
+    ],
+    [
+      1024,
+      768
+    ],
+    [
+      1440,
+      900
+    ],
+    [
+      1920,
+      1080
+    ]
+  ],
+  "langs": "run per locale URL (O21)",
+  "findings": [
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 320,
+      "selector": "a>span:nth-child(1)",
+      "evidence": {
+        "spillRight": 0,
+        "spillBottom": 3
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "MP-01",
+      "severity": "S1",
+      "viewport": 320,
+      "selector": "main",
+      "evidence": {
+        "mapEl": null
+      },
+      "lane": "R",
+      "fix": "map element not found; verify selector"
+    },
+    {
+      "pattern": "TH-03",
+      "severity": "S1",
+      "viewport": 320,
+      "selector": "span>span:nth-child(1)",
+      "evidence": {
+        "letterSpacing": "1.76px"
+      },
+      "lane": "R",
+      "fix": "no tracking on Thai"
+    },
+    {
+      "pattern": "TH-03",
+      "severity": "S1",
+      "viewport": 320,
+      "selector": "button>span:nth-child(1)",
+      "evidence": {
+        "letterSpacing": "0.66px"
+      },
+      "lane": "R",
+      "fix": "no tracking on Thai"
+    },
+    {
+      "pattern": "TH-03",
+      "severity": "S1",
+      "viewport": 320,
+      "selector": "span>span:nth-child(1)",
+      "evidence": {
+        "letterSpacing": "0.99px"
+      },
+      "lane": "R",
+      "fix": "no tracking on Thai"
+    },
+    {
+      "pattern": "TH-03",
+      "severity": "S1",
+      "viewport": 320,
+      "selector": "span>span:nth-child(1)",
+      "evidence": {
+        "letterSpacing": "0.99px"
+      },
+      "lane": "R",
+      "fix": "no tracking on Thai"
+    },
+    {
+      "pattern": "TH-01",
+      "severity": "S1",
+      "viewport": 320,
+      "selector": "a>span.city-glance-sub:nth-child(3)",
+      "evidence": {
+        "text": "6/137 stations wet · heaviest "
+      },
+      "lane": "R",
+      "fix": "lang=th on block"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 320,
+      "selector": "a>span.city-glance-sub:nth-child(3)",
+      "evidence": {
+        "ratio": 1.35,
+        "role": "body"
+      },
+      "lane": "R",
+      "fix": "Thai body ≥1.5"
+    },
+    {
+      "pattern": "TH-03",
+      "severity": "S1",
+      "viewport": 320,
+      "selector": "span>span:nth-child(1)",
+      "evidence": {
+        "letterSpacing": "0.99px"
+      },
+      "lane": "R",
+      "fix": "no tracking on Thai"
+    },
+    {
+      "pattern": "TH-03",
+      "severity": "S1",
+      "viewport": 320,
+      "selector": "span>span:nth-child(1)",
+      "evidence": {
+        "letterSpacing": "0.99px"
+      },
+      "lane": "R",
+      "fix": "no tracking on Thai"
+    },
+    {
+      "pattern": "TH-03",
+      "severity": "S1",
+      "viewport": 320,
+      "selector": "span>span:nth-child(1)",
+      "evidence": {
+        "letterSpacing": "0.99px"
+      },
+      "lane": "R",
+      "fix": "no tracking on Thai"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 320,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 320,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 320,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 320,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 320,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 320,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 320,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 320,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 320,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 320,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 320,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 320,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 320,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 320,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 320,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 320,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 320,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 320,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 320,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 320,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 320,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 320,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 320,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 320,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 320,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 320,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 320,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 320,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 320,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 320,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 320,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 320,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-01",
+      "severity": "S1",
+      "viewport": 320,
+      "selector": "script",
+      "evidence": {
+        "text": "((self[Symbol.for(\"vinext.navi"
+      },
+      "lane": "R",
+      "fix": "lang=th on block"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 390,
+      "selector": "a>span:nth-child(1)",
+      "evidence": {
+        "spillRight": 0,
+        "spillBottom": 3
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "MP-01",
+      "severity": "S1",
+      "viewport": 390,
+      "selector": "main",
+      "evidence": {
+        "mapEl": null
+      },
+      "lane": "R",
+      "fix": "map element not found; verify selector"
+    },
+    {
+      "pattern": "TH-03",
+      "severity": "S1",
+      "viewport": 390,
+      "selector": "span>span:nth-child(1)",
+      "evidence": {
+        "letterSpacing": "1.76px"
+      },
+      "lane": "R",
+      "fix": "no tracking on Thai"
+    },
+    {
+      "pattern": "TH-03",
+      "severity": "S1",
+      "viewport": 390,
+      "selector": "button>span:nth-child(1)",
+      "evidence": {
+        "letterSpacing": "0.66px"
+      },
+      "lane": "R",
+      "fix": "no tracking on Thai"
+    },
+    {
+      "pattern": "TH-03",
+      "severity": "S1",
+      "viewport": 390,
+      "selector": "span>span:nth-child(1)",
+      "evidence": {
+        "letterSpacing": "0.99px"
+      },
+      "lane": "R",
+      "fix": "no tracking on Thai"
+    },
+    {
+      "pattern": "TH-03",
+      "severity": "S1",
+      "viewport": 390,
+      "selector": "span>span:nth-child(1)",
+      "evidence": {
+        "letterSpacing": "0.99px"
+      },
+      "lane": "R",
+      "fix": "no tracking on Thai"
+    },
+    {
+      "pattern": "TH-01",
+      "severity": "S1",
+      "viewport": 390,
+      "selector": "a>span.city-glance-sub:nth-child(3)",
+      "evidence": {
+        "text": "6/137 stations wet · heaviest "
+      },
+      "lane": "R",
+      "fix": "lang=th on block"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 390,
+      "selector": "a>span.city-glance-sub:nth-child(3)",
+      "evidence": {
+        "ratio": 1.35,
+        "role": "body"
+      },
+      "lane": "R",
+      "fix": "Thai body ≥1.5"
+    },
+    {
+      "pattern": "TH-03",
+      "severity": "S1",
+      "viewport": 390,
+      "selector": "span>span:nth-child(1)",
+      "evidence": {
+        "letterSpacing": "0.99px"
+      },
+      "lane": "R",
+      "fix": "no tracking on Thai"
+    },
+    {
+      "pattern": "TH-03",
+      "severity": "S1",
+      "viewport": 390,
+      "selector": "span>span:nth-child(1)",
+      "evidence": {
+        "letterSpacing": "0.99px"
+      },
+      "lane": "R",
+      "fix": "no tracking on Thai"
+    },
+    {
+      "pattern": "TH-03",
+      "severity": "S1",
+      "viewport": 390,
+      "selector": "span>span:nth-child(1)",
+      "evidence": {
+        "letterSpacing": "0.99px"
+      },
+      "lane": "R",
+      "fix": "no tracking on Thai"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 390,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 390,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 390,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 390,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 390,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 390,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 390,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 390,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 390,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 390,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 390,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 390,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 390,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 390,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 390,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 390,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 390,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 390,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 390,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 390,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 390,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 390,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 390,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 390,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 390,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 390,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 390,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 390,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 390,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 390,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 390,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 390,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-01",
+      "severity": "S1",
+      "viewport": 390,
+      "selector": "script",
+      "evidence": {
+        "text": "((self[Symbol.for(\"vinext.navi"
+      },
+      "lane": "R",
+      "fix": "lang=th on block"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 768,
+      "selector": "header>h2.register-section-title.atlas-shell-oldtown-title:nth-child(1)",
+      "evidence": {
+        "spillRight": 0,
+        "spillBottom": 3
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 768,
+      "selector": "span>span.atlas-shell-oldtown-note:nth-child(3)",
+      "evidence": {
+        "spillRight": -2,
+        "spillBottom": 61
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 768,
+      "selector": "span>span.atlas-shell-oldtown-note:nth-child(3)",
+      "evidence": {
+        "spillRight": -1,
+        "spillBottom": 61
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 768,
+      "selector": "span>span.atlas-shell-oldtown-note:nth-child(3)",
+      "evidence": {
+        "spillRight": -17,
+        "spillBottom": 61
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 768,
+      "selector": "span>span.atlas-shell-oldtown-note:nth-child(3)",
+      "evidence": {
+        "spillRight": -2,
+        "spillBottom": 61
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 768,
+      "selector": "span>span.atlas-shell-oldtown-note:nth-child(3)",
+      "evidence": {
+        "spillRight": -10,
+        "spillBottom": 61
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 768,
+      "selector": "span>span.atlas-shell-oldtown-note:nth-child(3)",
+      "evidence": {
+        "spillRight": 0,
+        "spillBottom": 107
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 768,
+      "selector": "span>span.atlas-shell-oldtown-note:nth-child(3)",
+      "evidence": {
+        "spillRight": -1,
+        "spillBottom": 77
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 768,
+      "selector": "span>span.atlas-shell-oldtown-note:nth-child(3)",
+      "evidence": {
+        "spillRight": -2,
+        "spillBottom": 77
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 768,
+      "selector": "span>span.atlas-shell-oldtown-note:nth-child(3)",
+      "evidence": {
+        "spillRight": -2,
+        "spillBottom": 92
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 768,
+      "selector": "span>span.atlas-shell-oldtown-note:nth-child(3)",
+      "evidence": {
+        "spillRight": -4,
+        "spillBottom": 46
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 768,
+      "selector": "span>span.atlas-shell-oldtown-note:nth-child(3)",
+      "evidence": {
+        "spillRight": -7,
+        "spillBottom": 61
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 768,
+      "selector": "span>span.atlas-shell-oldtown-note:nth-child(3)",
+      "evidence": {
+        "spillRight": -4,
+        "spillBottom": 61
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 768,
+      "selector": "span>span.atlas-shell-oldtown-note:nth-child(3)",
+      "evidence": {
+        "spillRight": -9,
+        "spillBottom": 46
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 768,
+      "selector": "span>span.atlas-shell-oldtown-note:nth-child(3)",
+      "evidence": {
+        "spillRight": -15,
+        "spillBottom": 61
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 768,
+      "selector": "span>span.atlas-shell-oldtown-note:nth-child(3)",
+      "evidence": {
+        "spillRight": 0,
+        "spillBottom": 77
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 768,
+      "selector": "span>span.atlas-shell-oldtown-note:nth-child(3)",
+      "evidence": {
+        "spillRight": 0,
+        "spillBottom": 61
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 768,
+      "selector": "span>span.atlas-shell-oldtown-note:nth-child(3)",
+      "evidence": {
+        "spillRight": -9,
+        "spillBottom": 77
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 768,
+      "selector": "span>span.atlas-shell-oldtown-note:nth-child(3)",
+      "evidence": {
+        "spillRight": -4,
+        "spillBottom": 61
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 768,
+      "selector": "span>span.atlas-shell-oldtown-note:nth-child(3)",
+      "evidence": {
+        "spillRight": -1,
+        "spillBottom": 61
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 768,
+      "selector": "span>span.atlas-shell-oldtown-note:nth-child(3)",
+      "evidence": {
+        "spillRight": -1,
+        "spillBottom": 77
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 768,
+      "selector": "span>span.atlas-shell-oldtown-note:nth-child(3)",
+      "evidence": {
+        "spillRight": -4,
+        "spillBottom": 107
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 768,
+      "selector": "span>span.atlas-shell-oldtown-note:nth-child(3)",
+      "evidence": {
+        "spillRight": -1,
+        "spillBottom": 92
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 768,
+      "selector": "span>span.atlas-shell-oldtown-note:nth-child(3)",
+      "evidence": {
+        "spillRight": -4,
+        "spillBottom": 107
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 768,
+      "selector": "span>span.atlas-shell-oldtown-note:nth-child(3)",
+      "evidence": {
+        "spillRight": 0,
+        "spillBottom": 107
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 768,
+      "selector": "span>span.atlas-shell-oldtown-note:nth-child(3)",
+      "evidence": {
+        "spillRight": -3,
+        "spillBottom": 92
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 768,
+      "selector": "span>span.atlas-shell-oldtown-note:nth-child(3)",
+      "evidence": {
+        "spillRight": -10,
+        "spillBottom": 77
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 768,
+      "selector": "span>span.atlas-shell-oldtown-note:nth-child(3)",
+      "evidence": {
+        "spillRight": -1,
+        "spillBottom": 92
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 768,
+      "selector": "span>span.atlas-shell-oldtown-note:nth-child(3)",
+      "evidence": {
+        "spillRight": -5,
+        "spillBottom": 92
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 768,
+      "selector": "span>span.atlas-shell-oldtown-meta:nth-child(4)",
+      "evidence": {
+        "spillRight": -32,
+        "spillBottom": 15
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 768,
+      "selector": "span>span.atlas-shell-oldtown-note:nth-child(3)",
+      "evidence": {
+        "spillRight": -1,
+        "spillBottom": 92
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 768,
+      "selector": "span>span.atlas-shell-oldtown-meta:nth-child(4)",
+      "evidence": {
+        "spillRight": -32,
+        "spillBottom": 15
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 768,
+      "selector": "span>span.atlas-shell-oldtown-note:nth-child(3)",
+      "evidence": {
+        "spillRight": 0,
+        "spillBottom": 92
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 768,
+      "selector": "span>span.atlas-shell-oldtown-meta:nth-child(4)",
+      "evidence": {
+        "spillRight": -19,
+        "spillBottom": 15
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 768,
+      "selector": "span>span.atlas-shell-oldtown-note:nth-child(3)",
+      "evidence": {
+        "spillRight": -2,
+        "spillBottom": 92
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 768,
+      "selector": "span>span.atlas-shell-oldtown-note:nth-child(3)",
+      "evidence": {
+        "spillRight": -5,
+        "spillBottom": 77
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 768,
+      "selector": "span>span.atlas-shell-oldtown-meta:nth-child(4)",
+      "evidence": {
+        "spillRight": -20,
+        "spillBottom": 15
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-13",
+      "severity": "S0",
+      "viewport": 768,
+      "selector": "li>button:nth-child(1)",
+      "evidence": {
+        "centre": [
+          140,
+          1049
+        ],
+        "top": "body"
+      },
+      "lane": "R",
+      "fix": "pointer-events:none on decoration; wire or remove; RB-02"
+    },
+    {
+      "pattern": "MP-01",
+      "severity": "S1",
+      "viewport": 768,
+      "selector": "main",
+      "evidence": {
+        "mapEl": null
+      },
+      "lane": "R",
+      "fix": "map element not found; verify selector"
+    },
+    {
+      "pattern": "TH-03",
+      "severity": "S1",
+      "viewport": 768,
+      "selector": "span>span:nth-child(1)",
+      "evidence": {
+        "letterSpacing": "1.76px"
+      },
+      "lane": "R",
+      "fix": "no tracking on Thai"
+    },
+    {
+      "pattern": "TH-03",
+      "severity": "S1",
+      "viewport": 768,
+      "selector": "button>span:nth-child(1)",
+      "evidence": {
+        "letterSpacing": "0.66px"
+      },
+      "lane": "R",
+      "fix": "no tracking on Thai"
+    },
+    {
+      "pattern": "TH-03",
+      "severity": "S1",
+      "viewport": 768,
+      "selector": "span>span:nth-child(1)",
+      "evidence": {
+        "letterSpacing": "0.99px"
+      },
+      "lane": "R",
+      "fix": "no tracking on Thai"
+    },
+    {
+      "pattern": "TH-03",
+      "severity": "S1",
+      "viewport": 768,
+      "selector": "span>span:nth-child(1)",
+      "evidence": {
+        "letterSpacing": "0.99px"
+      },
+      "lane": "R",
+      "fix": "no tracking on Thai"
+    },
+    {
+      "pattern": "TH-01",
+      "severity": "S1",
+      "viewport": 768,
+      "selector": "a>span.city-glance-sub:nth-child(3)",
+      "evidence": {
+        "text": "6/137 stations wet · heaviest "
+      },
+      "lane": "R",
+      "fix": "lang=th on block"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 768,
+      "selector": "a>span.city-glance-sub:nth-child(3)",
+      "evidence": {
+        "ratio": 1.35,
+        "role": "body"
+      },
+      "lane": "R",
+      "fix": "Thai body ≥1.5"
+    },
+    {
+      "pattern": "TH-03",
+      "severity": "S1",
+      "viewport": 768,
+      "selector": "span>span:nth-child(1)",
+      "evidence": {
+        "letterSpacing": "0.99px"
+      },
+      "lane": "R",
+      "fix": "no tracking on Thai"
+    },
+    {
+      "pattern": "TH-03",
+      "severity": "S1",
+      "viewport": 768,
+      "selector": "span>span:nth-child(1)",
+      "evidence": {
+        "letterSpacing": "0.99px"
+      },
+      "lane": "R",
+      "fix": "no tracking on Thai"
+    },
+    {
+      "pattern": "TH-03",
+      "severity": "S1",
+      "viewport": 768,
+      "selector": "span>span:nth-child(1)",
+      "evidence": {
+        "letterSpacing": "0.99px"
+      },
+      "lane": "R",
+      "fix": "no tracking on Thai"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 768,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 768,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 768,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 768,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 768,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 768,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 768,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 768,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 768,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 768,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 768,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 768,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 768,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 768,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 768,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 768,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 768,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 768,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 768,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 768,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 768,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 768,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 768,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 768,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 768,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 768,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 768,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 768,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 768,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 768,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 768,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 768,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-01",
+      "severity": "S1",
+      "viewport": 768,
+      "selector": "script",
+      "evidence": {
+        "text": "((self[Symbol.for(\"vinext.navi"
+      },
+      "lane": "R",
+      "fix": "lang=th on block"
+    },
+    {
+      "pattern": "MSH-02",
+      "severity": "S1",
+      "viewport": 768,
+      "selector": "first-screen",
+      "evidence": {
+        "boxes": 17,
+        "rule": "<=15",
+        "note": "O17 definition applied"
+      },
+      "lane": "R",
+      "fix": "subtract chrome; data cells excluded"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 1024,
+      "selector": "header>h2.register-section-title.atlas-shell-oldtown-title:nth-child(1)",
+      "evidence": {
+        "spillRight": 0,
+        "spillBottom": 3
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 1024,
+      "selector": "span>span.atlas-shell-oldtown-note:nth-child(3)",
+      "evidence": {
+        "spillRight": -2,
+        "spillBottom": 61
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 1024,
+      "selector": "span>span.atlas-shell-oldtown-note:nth-child(3)",
+      "evidence": {
+        "spillRight": -1,
+        "spillBottom": 61
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 1024,
+      "selector": "span>span.atlas-shell-oldtown-note:nth-child(3)",
+      "evidence": {
+        "spillRight": -17,
+        "spillBottom": 61
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 1024,
+      "selector": "span>span.atlas-shell-oldtown-note:nth-child(3)",
+      "evidence": {
+        "spillRight": -2,
+        "spillBottom": 61
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 1024,
+      "selector": "span>span.atlas-shell-oldtown-note:nth-child(3)",
+      "evidence": {
+        "spillRight": -10,
+        "spillBottom": 61
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 1024,
+      "selector": "span>span.atlas-shell-oldtown-note:nth-child(3)",
+      "evidence": {
+        "spillRight": 0,
+        "spillBottom": 107
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 1024,
+      "selector": "span>span.atlas-shell-oldtown-note:nth-child(3)",
+      "evidence": {
+        "spillRight": -1,
+        "spillBottom": 77
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 1024,
+      "selector": "span>span.atlas-shell-oldtown-note:nth-child(3)",
+      "evidence": {
+        "spillRight": -2,
+        "spillBottom": 77
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 1024,
+      "selector": "span>span.atlas-shell-oldtown-note:nth-child(3)",
+      "evidence": {
+        "spillRight": -2,
+        "spillBottom": 92
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 1024,
+      "selector": "span>span.atlas-shell-oldtown-note:nth-child(3)",
+      "evidence": {
+        "spillRight": -4,
+        "spillBottom": 46
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 1024,
+      "selector": "span>span.atlas-shell-oldtown-note:nth-child(3)",
+      "evidence": {
+        "spillRight": -7,
+        "spillBottom": 61
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 1024,
+      "selector": "span>span.atlas-shell-oldtown-note:nth-child(3)",
+      "evidence": {
+        "spillRight": -4,
+        "spillBottom": 61
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 1024,
+      "selector": "span>span.atlas-shell-oldtown-note:nth-child(3)",
+      "evidence": {
+        "spillRight": -9,
+        "spillBottom": 46
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 1024,
+      "selector": "span>span.atlas-shell-oldtown-note:nth-child(3)",
+      "evidence": {
+        "spillRight": -15,
+        "spillBottom": 61
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 1024,
+      "selector": "span>span.atlas-shell-oldtown-note:nth-child(3)",
+      "evidence": {
+        "spillRight": 0,
+        "spillBottom": 77
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 1024,
+      "selector": "span>span.atlas-shell-oldtown-note:nth-child(3)",
+      "evidence": {
+        "spillRight": 0,
+        "spillBottom": 61
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 1024,
+      "selector": "span>span.atlas-shell-oldtown-note:nth-child(3)",
+      "evidence": {
+        "spillRight": -9,
+        "spillBottom": 77
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 1024,
+      "selector": "span>span.atlas-shell-oldtown-note:nth-child(3)",
+      "evidence": {
+        "spillRight": -4,
+        "spillBottom": 61
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 1024,
+      "selector": "span>span.atlas-shell-oldtown-note:nth-child(3)",
+      "evidence": {
+        "spillRight": -1,
+        "spillBottom": 61
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 1024,
+      "selector": "span>span.atlas-shell-oldtown-note:nth-child(3)",
+      "evidence": {
+        "spillRight": -1,
+        "spillBottom": 77
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 1024,
+      "selector": "span>span.atlas-shell-oldtown-note:nth-child(3)",
+      "evidence": {
+        "spillRight": -4,
+        "spillBottom": 107
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 1024,
+      "selector": "span>span.atlas-shell-oldtown-note:nth-child(3)",
+      "evidence": {
+        "spillRight": -1,
+        "spillBottom": 92
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 1024,
+      "selector": "span>span.atlas-shell-oldtown-note:nth-child(3)",
+      "evidence": {
+        "spillRight": -4,
+        "spillBottom": 107
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 1024,
+      "selector": "span>span.atlas-shell-oldtown-note:nth-child(3)",
+      "evidence": {
+        "spillRight": 0,
+        "spillBottom": 107
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 1024,
+      "selector": "span>span.atlas-shell-oldtown-note:nth-child(3)",
+      "evidence": {
+        "spillRight": -3,
+        "spillBottom": 92
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 1024,
+      "selector": "span>span.atlas-shell-oldtown-note:nth-child(3)",
+      "evidence": {
+        "spillRight": -10,
+        "spillBottom": 77
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 1024,
+      "selector": "span>span.atlas-shell-oldtown-note:nth-child(3)",
+      "evidence": {
+        "spillRight": -1,
+        "spillBottom": 92
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 1024,
+      "selector": "span>span.atlas-shell-oldtown-note:nth-child(3)",
+      "evidence": {
+        "spillRight": -5,
+        "spillBottom": 92
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 1024,
+      "selector": "span>span.atlas-shell-oldtown-meta:nth-child(4)",
+      "evidence": {
+        "spillRight": -32,
+        "spillBottom": 15
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 1024,
+      "selector": "span>span.atlas-shell-oldtown-note:nth-child(3)",
+      "evidence": {
+        "spillRight": -1,
+        "spillBottom": 92
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 1024,
+      "selector": "span>span.atlas-shell-oldtown-meta:nth-child(4)",
+      "evidence": {
+        "spillRight": -32,
+        "spillBottom": 15
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 1024,
+      "selector": "span>span.atlas-shell-oldtown-note:nth-child(3)",
+      "evidence": {
+        "spillRight": 0,
+        "spillBottom": 92
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 1024,
+      "selector": "span>span.atlas-shell-oldtown-meta:nth-child(4)",
+      "evidence": {
+        "spillRight": -19,
+        "spillBottom": 15
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 1024,
+      "selector": "span>span.atlas-shell-oldtown-note:nth-child(3)",
+      "evidence": {
+        "spillRight": -2,
+        "spillBottom": 92
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 1024,
+      "selector": "span>span.atlas-shell-oldtown-note:nth-child(3)",
+      "evidence": {
+        "spillRight": -5,
+        "spillBottom": 77
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 1024,
+      "selector": "span>span.atlas-shell-oldtown-meta:nth-child(4)",
+      "evidence": {
+        "spillRight": -20,
+        "spillBottom": 15
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-13",
+      "severity": "S0",
+      "viewport": 1024,
+      "selector": "li>button:nth-child(1)",
+      "evidence": {
+        "centre": [
+          140,
+          826
+        ],
+        "top": "body"
+      },
+      "lane": "R",
+      "fix": "pointer-events:none on decoration; wire or remove; RB-02"
+    },
+    {
+      "pattern": "MP-01",
+      "severity": "S1",
+      "viewport": 1024,
+      "selector": "main",
+      "evidence": {
+        "mapEl": null
+      },
+      "lane": "R",
+      "fix": "map element not found; verify selector"
+    },
+    {
+      "pattern": "TH-03",
+      "severity": "S1",
+      "viewport": 1024,
+      "selector": "span>span:nth-child(1)",
+      "evidence": {
+        "letterSpacing": "1.76px"
+      },
+      "lane": "R",
+      "fix": "no tracking on Thai"
+    },
+    {
+      "pattern": "TH-03",
+      "severity": "S1",
+      "viewport": 1024,
+      "selector": "button>span:nth-child(1)",
+      "evidence": {
+        "letterSpacing": "0.66px"
+      },
+      "lane": "R",
+      "fix": "no tracking on Thai"
+    },
+    {
+      "pattern": "TH-03",
+      "severity": "S1",
+      "viewport": 1024,
+      "selector": "span>span:nth-child(1)",
+      "evidence": {
+        "letterSpacing": "0.99px"
+      },
+      "lane": "R",
+      "fix": "no tracking on Thai"
+    },
+    {
+      "pattern": "TH-03",
+      "severity": "S1",
+      "viewport": 1024,
+      "selector": "span>span:nth-child(1)",
+      "evidence": {
+        "letterSpacing": "0.99px"
+      },
+      "lane": "R",
+      "fix": "no tracking on Thai"
+    },
+    {
+      "pattern": "TH-01",
+      "severity": "S1",
+      "viewport": 1024,
+      "selector": "a>span.city-glance-sub:nth-child(3)",
+      "evidence": {
+        "text": "6/137 stations wet · heaviest "
+      },
+      "lane": "R",
+      "fix": "lang=th on block"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 1024,
+      "selector": "a>span.city-glance-sub:nth-child(3)",
+      "evidence": {
+        "ratio": 1.35,
+        "role": "body"
+      },
+      "lane": "R",
+      "fix": "Thai body ≥1.5"
+    },
+    {
+      "pattern": "TH-03",
+      "severity": "S1",
+      "viewport": 1024,
+      "selector": "span>span:nth-child(1)",
+      "evidence": {
+        "letterSpacing": "0.99px"
+      },
+      "lane": "R",
+      "fix": "no tracking on Thai"
+    },
+    {
+      "pattern": "TH-03",
+      "severity": "S1",
+      "viewport": 1024,
+      "selector": "span>span:nth-child(1)",
+      "evidence": {
+        "letterSpacing": "0.99px"
+      },
+      "lane": "R",
+      "fix": "no tracking on Thai"
+    },
+    {
+      "pattern": "TH-03",
+      "severity": "S1",
+      "viewport": 1024,
+      "selector": "span>span:nth-child(1)",
+      "evidence": {
+        "letterSpacing": "0.99px"
+      },
+      "lane": "R",
+      "fix": "no tracking on Thai"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 1024,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 1024,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 1024,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 1024,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 1024,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 1024,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 1024,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 1024,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 1024,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 1024,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 1024,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 1024,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 1024,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 1024,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 1024,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 1024,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 1024,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 1024,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 1024,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 1024,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 1024,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 1024,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 1024,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 1024,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 1024,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 1024,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 1024,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 1024,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 1024,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 1024,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 1024,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 1024,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-01",
+      "severity": "S1",
+      "viewport": 1024,
+      "selector": "script",
+      "evidence": {
+        "text": "((self[Symbol.for(\"vinext.navi"
+      },
+      "lane": "R",
+      "fix": "lang=th on block"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 1440,
+      "selector": "header>h2.register-section-title.atlas-shell-oldtown-title:nth-child(1)",
+      "evidence": {
+        "spillRight": 0,
+        "spillBottom": 3
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 1440,
+      "selector": "span>span.atlas-shell-oldtown-note:nth-child(3)",
+      "evidence": {
+        "spillRight": -17,
+        "spillBottom": 46
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 1440,
+      "selector": "span>span.atlas-shell-oldtown-note:nth-child(3)",
+      "evidence": {
+        "spillRight": -6,
+        "spillBottom": 46
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 1440,
+      "selector": "span>span.atlas-shell-oldtown-note:nth-child(3)",
+      "evidence": {
+        "spillRight": -5,
+        "spillBottom": 30
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 1440,
+      "selector": "span>span.atlas-shell-oldtown-note:nth-child(3)",
+      "evidence": {
+        "spillRight": -12,
+        "spillBottom": 46
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 1440,
+      "selector": "span>span.atlas-shell-oldtown-note:nth-child(3)",
+      "evidence": {
+        "spillRight": -2,
+        "spillBottom": 30
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 1440,
+      "selector": "span>span.atlas-shell-oldtown-note:nth-child(3)",
+      "evidence": {
+        "spillRight": -11,
+        "spillBottom": 77
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 1440,
+      "selector": "span>span.atlas-shell-oldtown-note:nth-child(3)",
+      "evidence": {
+        "spillRight": -13,
+        "spillBottom": 61
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 1440,
+      "selector": "span>span.atlas-shell-oldtown-note:nth-child(3)",
+      "evidence": {
+        "spillRight": -14,
+        "spillBottom": 61
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 1440,
+      "selector": "span>span.atlas-shell-oldtown-note:nth-child(3)",
+      "evidence": {
+        "spillRight": 0,
+        "spillBottom": 61
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 1440,
+      "selector": "span>span.atlas-shell-oldtown-note:nth-child(3)",
+      "evidence": {
+        "spillRight": -4,
+        "spillBottom": 30
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 1440,
+      "selector": "span>span.atlas-shell-oldtown-note:nth-child(3)",
+      "evidence": {
+        "spillRight": -1,
+        "spillBottom": 46
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 1440,
+      "selector": "span>span.atlas-shell-oldtown-note:nth-child(3)",
+      "evidence": {
+        "spillRight": -10,
+        "spillBottom": 46
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 1440,
+      "selector": "span>span.atlas-shell-oldtown-note:nth-child(3)",
+      "evidence": {
+        "spillRight": -14,
+        "spillBottom": 30
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 1440,
+      "selector": "span>span.atlas-shell-oldtown-note:nth-child(3)",
+      "evidence": {
+        "spillRight": -20,
+        "spillBottom": 46
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 1440,
+      "selector": "span>span.atlas-shell-oldtown-note:nth-child(3)",
+      "evidence": {
+        "spillRight": -3,
+        "spillBottom": 46
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 1440,
+      "selector": "span>span.atlas-shell-oldtown-note:nth-child(3)",
+      "evidence": {
+        "spillRight": -3,
+        "spillBottom": 30
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 1440,
+      "selector": "span>span.atlas-shell-oldtown-note:nth-child(3)",
+      "evidence": {
+        "spillRight": -10,
+        "spillBottom": 46
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 1440,
+      "selector": "span>span.atlas-shell-oldtown-note:nth-child(3)",
+      "evidence": {
+        "spillRight": -11,
+        "spillBottom": 46
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 1440,
+      "selector": "span>span.atlas-shell-oldtown-note:nth-child(3)",
+      "evidence": {
+        "spillRight": -13,
+        "spillBottom": 46
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 1440,
+      "selector": "span>span.atlas-shell-oldtown-note:nth-child(3)",
+      "evidence": {
+        "spillRight": -7,
+        "spillBottom": 46
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 1440,
+      "selector": "span>span.atlas-shell-oldtown-note:nth-child(3)",
+      "evidence": {
+        "spillRight": -2,
+        "spillBottom": 61
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 1440,
+      "selector": "span>span.atlas-shell-oldtown-note:nth-child(3)",
+      "evidence": {
+        "spillRight": -3,
+        "spillBottom": 61
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 1440,
+      "selector": "span>span.atlas-shell-oldtown-note:nth-child(3)",
+      "evidence": {
+        "spillRight": -2,
+        "spillBottom": 61
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 1440,
+      "selector": "span>span.atlas-shell-oldtown-note:nth-child(3)",
+      "evidence": {
+        "spillRight": -1,
+        "spillBottom": 61
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 1440,
+      "selector": "span>span.atlas-shell-oldtown-note:nth-child(3)",
+      "evidence": {
+        "spillRight": -2,
+        "spillBottom": 61
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 1440,
+      "selector": "span>span.atlas-shell-oldtown-note:nth-child(3)",
+      "evidence": {
+        "spillRight": -2,
+        "spillBottom": 46
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 1440,
+      "selector": "span>span.atlas-shell-oldtown-note:nth-child(3)",
+      "evidence": {
+        "spillRight": -13,
+        "spillBottom": 61
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 1440,
+      "selector": "span>span.atlas-shell-oldtown-note:nth-child(3)",
+      "evidence": {
+        "spillRight": -8,
+        "spillBottom": 46
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 1440,
+      "selector": "span>span.atlas-shell-oldtown-note:nth-child(3)",
+      "evidence": {
+        "spillRight": -8,
+        "spillBottom": 61
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 1440,
+      "selector": "span>span.atlas-shell-oldtown-note:nth-child(3)",
+      "evidence": {
+        "spillRight": -11,
+        "spillBottom": 61
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 1440,
+      "selector": "span>span.atlas-shell-oldtown-note:nth-child(3)",
+      "evidence": {
+        "spillRight": -2,
+        "spillBottom": 61
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 1440,
+      "selector": "span>span.atlas-shell-oldtown-note:nth-child(3)",
+      "evidence": {
+        "spillRight": -4,
+        "spillBottom": 46
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-13",
+      "severity": "S0",
+      "viewport": 1440,
+      "selector": "li>button:nth-child(1)",
+      "evidence": {
+        "centre": [
+          170,
+          906
+        ],
+        "top": "body"
+      },
+      "lane": "R",
+      "fix": "pointer-events:none on decoration; wire or remove; RB-02"
+    },
+    {
+      "pattern": "MP-01",
+      "severity": "S1",
+      "viewport": 1440,
+      "selector": "main",
+      "evidence": {
+        "mapEl": null
+      },
+      "lane": "R",
+      "fix": "map element not found; verify selector"
+    },
+    {
+      "pattern": "TH-03",
+      "severity": "S1",
+      "viewport": 1440,
+      "selector": "span>span:nth-child(1)",
+      "evidence": {
+        "letterSpacing": "1.76px"
+      },
+      "lane": "R",
+      "fix": "no tracking on Thai"
+    },
+    {
+      "pattern": "TH-03",
+      "severity": "S1",
+      "viewport": 1440,
+      "selector": "button>span:nth-child(1)",
+      "evidence": {
+        "letterSpacing": "0.66px"
+      },
+      "lane": "R",
+      "fix": "no tracking on Thai"
+    },
+    {
+      "pattern": "TH-03",
+      "severity": "S1",
+      "viewport": 1440,
+      "selector": "span>span:nth-child(1)",
+      "evidence": {
+        "letterSpacing": "0.99px"
+      },
+      "lane": "R",
+      "fix": "no tracking on Thai"
+    },
+    {
+      "pattern": "TH-03",
+      "severity": "S1",
+      "viewport": 1440,
+      "selector": "span>span:nth-child(1)",
+      "evidence": {
+        "letterSpacing": "0.99px"
+      },
+      "lane": "R",
+      "fix": "no tracking on Thai"
+    },
+    {
+      "pattern": "TH-01",
+      "severity": "S1",
+      "viewport": 1440,
+      "selector": "a>span.city-glance-sub:nth-child(3)",
+      "evidence": {
+        "text": "6/137 stations wet · heaviest "
+      },
+      "lane": "R",
+      "fix": "lang=th on block"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 1440,
+      "selector": "a>span.city-glance-sub:nth-child(3)",
+      "evidence": {
+        "ratio": 1.35,
+        "role": "body"
+      },
+      "lane": "R",
+      "fix": "Thai body ≥1.5"
+    },
+    {
+      "pattern": "TH-03",
+      "severity": "S1",
+      "viewport": 1440,
+      "selector": "span>span:nth-child(1)",
+      "evidence": {
+        "letterSpacing": "0.99px"
+      },
+      "lane": "R",
+      "fix": "no tracking on Thai"
+    },
+    {
+      "pattern": "TH-03",
+      "severity": "S1",
+      "viewport": 1440,
+      "selector": "span>span:nth-child(1)",
+      "evidence": {
+        "letterSpacing": "0.99px"
+      },
+      "lane": "R",
+      "fix": "no tracking on Thai"
+    },
+    {
+      "pattern": "TH-03",
+      "severity": "S1",
+      "viewport": 1440,
+      "selector": "span>span:nth-child(1)",
+      "evidence": {
+        "letterSpacing": "0.99px"
+      },
+      "lane": "R",
+      "fix": "no tracking on Thai"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 1440,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 1440,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 1440,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 1440,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 1440,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 1440,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 1440,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 1440,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 1440,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 1440,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 1440,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 1440,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 1440,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 1440,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 1440,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 1440,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 1440,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 1440,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 1440,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 1440,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 1440,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 1440,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 1440,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 1440,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 1440,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 1440,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 1440,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 1440,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 1440,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 1440,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 1440,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 1440,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-01",
+      "severity": "S1",
+      "viewport": 1440,
+      "selector": "script",
+      "evidence": {
+        "text": "((self[Symbol.for(\"vinext.navi"
+      },
+      "lane": "R",
+      "fix": "lang=th on block"
+    },
+    {
+      "pattern": "MSH-02",
+      "severity": "S1",
+      "viewport": 1440,
+      "selector": "first-screen",
+      "evidence": {
+        "boxes": 17,
+        "rule": "<=15",
+        "note": "O17 definition applied"
+      },
+      "lane": "R",
+      "fix": "subtract chrome; data cells excluded"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 1920,
+      "selector": "header>h2.register-section-title.atlas-shell-oldtown-title:nth-child(1)",
+      "evidence": {
+        "spillRight": 0,
+        "spillBottom": 3
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 1920,
+      "selector": "span>span.atlas-shell-oldtown-note:nth-child(3)",
+      "evidence": {
+        "spillRight": -17,
+        "spillBottom": 46
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 1920,
+      "selector": "span>span.atlas-shell-oldtown-note:nth-child(3)",
+      "evidence": {
+        "spillRight": -6,
+        "spillBottom": 46
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 1920,
+      "selector": "span>span.atlas-shell-oldtown-note:nth-child(3)",
+      "evidence": {
+        "spillRight": -5,
+        "spillBottom": 30
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 1920,
+      "selector": "span>span.atlas-shell-oldtown-note:nth-child(3)",
+      "evidence": {
+        "spillRight": -12,
+        "spillBottom": 46
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 1920,
+      "selector": "span>span.atlas-shell-oldtown-note:nth-child(3)",
+      "evidence": {
+        "spillRight": -2,
+        "spillBottom": 30
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 1920,
+      "selector": "span>span.atlas-shell-oldtown-note:nth-child(3)",
+      "evidence": {
+        "spillRight": -11,
+        "spillBottom": 77
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 1920,
+      "selector": "span>span.atlas-shell-oldtown-note:nth-child(3)",
+      "evidence": {
+        "spillRight": -13,
+        "spillBottom": 61
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 1920,
+      "selector": "span>span.atlas-shell-oldtown-note:nth-child(3)",
+      "evidence": {
+        "spillRight": -14,
+        "spillBottom": 61
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 1920,
+      "selector": "span>span.atlas-shell-oldtown-note:nth-child(3)",
+      "evidence": {
+        "spillRight": 0,
+        "spillBottom": 61
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 1920,
+      "selector": "span>span.atlas-shell-oldtown-note:nth-child(3)",
+      "evidence": {
+        "spillRight": -4,
+        "spillBottom": 30
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 1920,
+      "selector": "span>span.atlas-shell-oldtown-note:nth-child(3)",
+      "evidence": {
+        "spillRight": -1,
+        "spillBottom": 46
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 1920,
+      "selector": "span>span.atlas-shell-oldtown-note:nth-child(3)",
+      "evidence": {
+        "spillRight": -10,
+        "spillBottom": 46
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 1920,
+      "selector": "span>span.atlas-shell-oldtown-note:nth-child(3)",
+      "evidence": {
+        "spillRight": -14,
+        "spillBottom": 30
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 1920,
+      "selector": "span>span.atlas-shell-oldtown-note:nth-child(3)",
+      "evidence": {
+        "spillRight": -20,
+        "spillBottom": 46
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 1920,
+      "selector": "span>span.atlas-shell-oldtown-note:nth-child(3)",
+      "evidence": {
+        "spillRight": -3,
+        "spillBottom": 46
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 1920,
+      "selector": "span>span.atlas-shell-oldtown-note:nth-child(3)",
+      "evidence": {
+        "spillRight": -3,
+        "spillBottom": 30
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 1920,
+      "selector": "span>span.atlas-shell-oldtown-note:nth-child(3)",
+      "evidence": {
+        "spillRight": -10,
+        "spillBottom": 46
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 1920,
+      "selector": "span>span.atlas-shell-oldtown-note:nth-child(3)",
+      "evidence": {
+        "spillRight": -11,
+        "spillBottom": 46
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 1920,
+      "selector": "span>span.atlas-shell-oldtown-note:nth-child(3)",
+      "evidence": {
+        "spillRight": -13,
+        "spillBottom": 46
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 1920,
+      "selector": "span>span.atlas-shell-oldtown-note:nth-child(3)",
+      "evidence": {
+        "spillRight": -7,
+        "spillBottom": 46
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 1920,
+      "selector": "span>span.atlas-shell-oldtown-note:nth-child(3)",
+      "evidence": {
+        "spillRight": -2,
+        "spillBottom": 61
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 1920,
+      "selector": "span>span.atlas-shell-oldtown-note:nth-child(3)",
+      "evidence": {
+        "spillRight": -3,
+        "spillBottom": 61
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 1920,
+      "selector": "span>span.atlas-shell-oldtown-note:nth-child(3)",
+      "evidence": {
+        "spillRight": -2,
+        "spillBottom": 61
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 1920,
+      "selector": "span>span.atlas-shell-oldtown-note:nth-child(3)",
+      "evidence": {
+        "spillRight": -1,
+        "spillBottom": 61
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 1920,
+      "selector": "span>span.atlas-shell-oldtown-note:nth-child(3)",
+      "evidence": {
+        "spillRight": -2,
+        "spillBottom": 61
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 1920,
+      "selector": "span>span.atlas-shell-oldtown-note:nth-child(3)",
+      "evidence": {
+        "spillRight": -2,
+        "spillBottom": 46
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 1920,
+      "selector": "span>span.atlas-shell-oldtown-note:nth-child(3)",
+      "evidence": {
+        "spillRight": -13,
+        "spillBottom": 61
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 1920,
+      "selector": "span>span.atlas-shell-oldtown-note:nth-child(3)",
+      "evidence": {
+        "spillRight": -8,
+        "spillBottom": 46
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 1920,
+      "selector": "span>span.atlas-shell-oldtown-note:nth-child(3)",
+      "evidence": {
+        "spillRight": -8,
+        "spillBottom": 61
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 1920,
+      "selector": "span>span.atlas-shell-oldtown-note:nth-child(3)",
+      "evidence": {
+        "spillRight": -11,
+        "spillBottom": 61
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 1920,
+      "selector": "span>span.atlas-shell-oldtown-note:nth-child(3)",
+      "evidence": {
+        "spillRight": -2,
+        "spillBottom": 61
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-12",
+      "severity": "S1",
+      "viewport": 1920,
+      "selector": "span>span.atlas-shell-oldtown-note:nth-child(3)",
+      "evidence": {
+        "spillRight": -4,
+        "spillBottom": 46
+      },
+      "lane": "R",
+      "fix": "overflow-wrap:anywhere; grapheme-safe clamp (TH-07); never fixed height"
+    },
+    {
+      "pattern": "SP-13",
+      "severity": "S0",
+      "viewport": 1920,
+      "selector": "li>button:nth-child(1)",
+      "evidence": {
+        "centre": [
+          170,
+          1081
+        ],
+        "top": "body"
+      },
+      "lane": "R",
+      "fix": "pointer-events:none on decoration; wire or remove; RB-02"
+    },
+    {
+      "pattern": "MP-01",
+      "severity": "S1",
+      "viewport": 1920,
+      "selector": "main",
+      "evidence": {
+        "mapEl": null
+      },
+      "lane": "R",
+      "fix": "map element not found; verify selector"
+    },
+    {
+      "pattern": "TH-03",
+      "severity": "S1",
+      "viewport": 1920,
+      "selector": "span>span:nth-child(1)",
+      "evidence": {
+        "letterSpacing": "1.76px"
+      },
+      "lane": "R",
+      "fix": "no tracking on Thai"
+    },
+    {
+      "pattern": "TH-03",
+      "severity": "S1",
+      "viewport": 1920,
+      "selector": "button>span:nth-child(1)",
+      "evidence": {
+        "letterSpacing": "0.66px"
+      },
+      "lane": "R",
+      "fix": "no tracking on Thai"
+    },
+    {
+      "pattern": "TH-03",
+      "severity": "S1",
+      "viewport": 1920,
+      "selector": "span>span:nth-child(1)",
+      "evidence": {
+        "letterSpacing": "0.99px"
+      },
+      "lane": "R",
+      "fix": "no tracking on Thai"
+    },
+    {
+      "pattern": "TH-03",
+      "severity": "S1",
+      "viewport": 1920,
+      "selector": "span>span:nth-child(1)",
+      "evidence": {
+        "letterSpacing": "0.99px"
+      },
+      "lane": "R",
+      "fix": "no tracking on Thai"
+    },
+    {
+      "pattern": "TH-01",
+      "severity": "S1",
+      "viewport": 1920,
+      "selector": "a>span.city-glance-sub:nth-child(3)",
+      "evidence": {
+        "text": "6/137 stations wet · heaviest "
+      },
+      "lane": "R",
+      "fix": "lang=th on block"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 1920,
+      "selector": "a>span.city-glance-sub:nth-child(3)",
+      "evidence": {
+        "ratio": 1.35,
+        "role": "body"
+      },
+      "lane": "R",
+      "fix": "Thai body ≥1.5"
+    },
+    {
+      "pattern": "TH-03",
+      "severity": "S1",
+      "viewport": 1920,
+      "selector": "span>span:nth-child(1)",
+      "evidence": {
+        "letterSpacing": "0.99px"
+      },
+      "lane": "R",
+      "fix": "no tracking on Thai"
+    },
+    {
+      "pattern": "TH-03",
+      "severity": "S1",
+      "viewport": 1920,
+      "selector": "span>span:nth-child(1)",
+      "evidence": {
+        "letterSpacing": "0.99px"
+      },
+      "lane": "R",
+      "fix": "no tracking on Thai"
+    },
+    {
+      "pattern": "TH-03",
+      "severity": "S1",
+      "viewport": 1920,
+      "selector": "span>span:nth-child(1)",
+      "evidence": {
+        "letterSpacing": "0.99px"
+      },
+      "lane": "R",
+      "fix": "no tracking on Thai"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 1920,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 1920,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 1920,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 1920,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 1920,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 1920,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 1920,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 1920,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 1920,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 1920,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 1920,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 1920,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 1920,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 1920,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 1920,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 1920,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 1920,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 1920,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 1920,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 1920,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 1920,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 1920,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 1920,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 1920,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 1920,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 1920,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 1920,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 1920,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 1920,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 1920,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 1920,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-02",
+      "severity": "S1",
+      "viewport": 1920,
+      "selector": "span>small:nth-child(1)",
+      "evidence": {
+        "ratio": 1.25
+      },
+      "lane": "R",
+      "fix": "Thai line-height ≥1.5 body / ≥1.3 heading"
+    },
+    {
+      "pattern": "TH-01",
+      "severity": "S1",
+      "viewport": 1920,
+      "selector": "script",
+      "evidence": {
+        "text": "((self[Symbol.for(\"vinext.navi"
+      },
+      "lane": "R",
+      "fix": "lang=th on block"
+    },
+    {
+      "pattern": "MSH-02",
+      "severity": "S1",
+      "viewport": 1920,
+      "selector": "first-screen",
+      "evidence": {
+        "boxes": 19,
+        "rule": "<=15",
+        "note": "O17 definition applied"
+      },
+      "lane": "R",
+      "fix": "subtract chrome; data cells excluded"
+    }
+  ],
+  "advisory": [
+    {
+      "pattern": "AX-02",
+      "viewport": 320,
+      "evidence": {
+        "sel": "p>a.atlas-live-cams:nth-child(5)",
+        "w": 50,
+        "h": 20,
+        "hit44": true,
+        "note": "small visual, hit≥44 — auditor judges (O16)"
+      },
+      "lane": "R"
+    },
+    {
+      "pattern": "MSH-02",
+      "viewport": 320,
+      "evidence": {
+        "sel": "div>button.is-active:nth-child(1)",
+        "wRatio": 2.64,
+        "hRatio": 2.75,
+        "note": "candidate — auditor confirms grouping box vs instrument (O17)"
+      },
+      "lane": "R"
+    },
+    {
+      "pattern": "CENSUS",
+      "viewport": 320,
+      "evidence": {
+        "fonts": [
+          "Jost"
+        ],
+        "radii": 0,
+        "shadows": 0,
+        "boxes": 5,
+        "pills": 0,
+        "typeSizes": 4,
+        "uppercase": 53,
+        "thaiNodes": 41
+      },
+      "lane": "R"
+    },
+    {
+      "pattern": "ST-01",
+      "viewport": 320,
+      "evidence": {
+        "defaultTokenRatio": 0,
+        "note": "ADVISORY only; never a gate (O2)"
+      },
+      "lane": "R"
+    },
+    {
+      "pattern": "AX-02",
+      "viewport": 390,
+      "evidence": {
+        "sel": "p>a.atlas-live-cams:nth-child(5)",
+        "w": 50,
+        "h": 20,
+        "hit44": true,
+        "note": "small visual, hit≥44 — auditor judges (O16)"
+      },
+      "lane": "R"
+    },
+    {
+      "pattern": "MSH-02",
+      "viewport": 390,
+      "evidence": {
+        "sel": "div>button.is-active:nth-child(1)",
+        "wRatio": 2.64,
+        "hRatio": 2.75,
+        "note": "candidate — auditor confirms grouping box vs instrument (O17)"
+      },
+      "lane": "R"
+    },
+    {
+      "pattern": "CENSUS",
+      "viewport": 390,
+      "evidence": {
+        "fonts": [
+          "Jost"
+        ],
+        "radii": 0,
+        "shadows": 0,
+        "boxes": 5,
+        "pills": 0,
+        "typeSizes": 4,
+        "uppercase": 53,
+        "thaiNodes": 41
+      },
+      "lane": "R"
+    },
+    {
+      "pattern": "ST-01",
+      "viewport": 390,
+      "evidence": {
+        "defaultTokenRatio": 0,
+        "note": "ADVISORY only; never a gate (O2)"
+      },
+      "lane": "R"
+    },
+    {
+      "pattern": "MSH-02",
+      "viewport": 768,
+      "evidence": {
+        "sel": "div>button.is-active:nth-child(1)",
+        "wRatio": 2.64,
+        "hRatio": 2.75,
+        "note": "candidate — auditor confirms grouping box vs instrument (O17)"
+      },
+      "lane": "R"
+    },
+    {
+      "pattern": "MSH-02",
+      "viewport": 768,
+      "evidence": {
+        "sel": "div>button.is-active:nth-child(1)",
+        "wRatio": 1.22,
+        "hRatio": 2.25,
+        "note": "candidate — auditor confirms grouping box vs instrument (O17)"
+      },
+      "lane": "R"
+    },
+    {
+      "pattern": "CENSUS",
+      "viewport": 768,
+      "evidence": {
+        "fonts": [
+          "Jost"
+        ],
+        "radii": 1,
+        "shadows": 0,
+        "boxes": 17,
+        "pills": 0,
+        "typeSizes": 4,
+        "uppercase": 52,
+        "thaiNodes": 41
+      },
+      "lane": "R"
+    },
+    {
+      "pattern": "ST-01",
+      "viewport": 768,
+      "evidence": {
+        "defaultTokenRatio": 0,
+        "note": "ADVISORY only; never a gate (O2)"
+      },
+      "lane": "R"
+    },
+    {
+      "pattern": "MSH-02",
+      "viewport": 1024,
+      "evidence": {
+        "sel": "div>button.is-active:nth-child(1)",
+        "wRatio": 2.64,
+        "hRatio": 2.75,
+        "note": "candidate — auditor confirms grouping box vs instrument (O17)"
+      },
+      "lane": "R"
+    },
+    {
+      "pattern": "MSH-02",
+      "viewport": 1024,
+      "evidence": {
+        "sel": "div>button.is-active:nth-child(1)",
+        "wRatio": 1.22,
+        "hRatio": 2.25,
+        "note": "candidate — auditor confirms grouping box vs instrument (O17)"
+      },
+      "lane": "R"
+    },
+    {
+      "pattern": "CENSUS",
+      "viewport": 1024,
+      "evidence": {
+        "fonts": [
+          "Jost"
+        ],
+        "radii": 1,
+        "shadows": 0,
+        "boxes": 15,
+        "pills": 0,
+        "typeSizes": 4,
+        "uppercase": 52,
+        "thaiNodes": 41
+      },
+      "lane": "R"
+    },
+    {
+      "pattern": "ST-01",
+      "viewport": 1024,
+      "evidence": {
+        "defaultTokenRatio": 0,
+        "note": "ADVISORY only; never a gate (O2)"
+      },
+      "lane": "R"
+    },
+    {
+      "pattern": "AX-02",
+      "viewport": 1440,
+      "evidence": {
+        "sel": "p>a.atlas-live-cams:nth-child(5)",
+        "w": 50,
+        "h": 20,
+        "hit44": true,
+        "note": "small visual, hit≥44 — auditor judges (O16)"
+      },
+      "lane": "R"
+    },
+    {
+      "pattern": "MSH-02",
+      "viewport": 1440,
+      "evidence": {
+        "sel": "div>button.is-active:nth-child(1)",
+        "wRatio": 2.64,
+        "hRatio": 2.75,
+        "note": "candidate — auditor confirms grouping box vs instrument (O17)"
+      },
+      "lane": "R"
+    },
+    {
+      "pattern": "MSH-02",
+      "viewport": 1440,
+      "evidence": {
+        "sel": "div>button.is-active:nth-child(1)",
+        "wRatio": 1.53,
+        "hRatio": 2.25,
+        "note": "candidate — auditor confirms grouping box vs instrument (O17)"
+      },
+      "lane": "R"
+    },
+    {
+      "pattern": "CENSUS",
+      "viewport": 1440,
+      "evidence": {
+        "fonts": [
+          "Jost"
+        ],
+        "radii": 1,
+        "shadows": 0,
+        "boxes": 17,
+        "pills": 0,
+        "typeSizes": 4,
+        "uppercase": 52,
+        "thaiNodes": 41
+      },
+      "lane": "R"
+    },
+    {
+      "pattern": "ST-01",
+      "viewport": 1440,
+      "evidence": {
+        "defaultTokenRatio": 0,
+        "note": "ADVISORY only; never a gate (O2)"
+      },
+      "lane": "R"
+    },
+    {
+      "pattern": "AX-02",
+      "viewport": 1920,
+      "evidence": {
+        "sel": "p>a.atlas-live-cams:nth-child(5)",
+        "w": 50,
+        "h": 20,
+        "hit44": true,
+        "note": "small visual, hit≥44 — auditor judges (O16)"
+      },
+      "lane": "R"
+    },
+    {
+      "pattern": "MSH-02",
+      "viewport": 1920,
+      "evidence": {
+        "sel": "div>button.is-active:nth-child(1)",
+        "wRatio": 2.64,
+        "hRatio": 2.75,
+        "note": "candidate — auditor confirms grouping box vs instrument (O17)"
+      },
+      "lane": "R"
+    },
+    {
+      "pattern": "MSH-02",
+      "viewport": 1920,
+      "evidence": {
+        "sel": "div>button.is-active:nth-child(1)",
+        "wRatio": 1.53,
+        "hRatio": 2.25,
+        "note": "candidate — auditor confirms grouping box vs instrument (O17)"
+      },
+      "lane": "R"
+    },
+    {
+      "pattern": "CENSUS",
+      "viewport": 1920,
+      "evidence": {
+        "fonts": [
+          "Jost"
+        ],
+        "radii": 1,
+        "shadows": 0,
+        "boxes": 19,
+        "pills": 0,
+        "typeSizes": 4,
+        "uppercase": 52,
+        "thaiNodes": 41
+      },
+      "lane": "R"
+    },
+    {
+      "pattern": "ST-01",
+      "viewport": 1920,
+      "evidence": {
+        "defaultTokenRatio": 0,
+        "note": "ADVISORY only; never a gate (O2)"
+      },
+      "lane": "R"
+    }
+  ],
+  "net4xx": [],
+  "console": [
+    "[320] [.WebGL-0x13c0084aa00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+    "[320] [.WebGL-0x13c0084aa00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+    "[320] [.WebGL-0x13c0084aa00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+    "[320] [.WebGL-0x13c0084aa00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)",
+    "[320] Image \"wood-pattern\" could not be loaded. Please make sure you have added the image before it is needed with map.addImage(), resolved it with map.setMissingStyleImageResolver(), or included it in a \"s",
+    "[320] Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read",
+    "[390] Image \"wood-pattern\" could not be loaded. Please make sure you have added the image before it is needed with map.addImage(), resolved it with map.setMissingStyleImageResolver(), or included it in a \"s",
+    "[390] Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read",
+    "[768] Image \"wood-pattern\" could not be loaded. Please make sure you have added the image before it is needed with map.addImage(), resolved it with map.setMissingStyleImageResolver(), or included it in a \"s",
+    "[768] Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read",
+    "[1024] Image \"wood-pattern\" could not be loaded. Please make sure you have added the image before it is needed with map.addImage(), resolved it with map.setMissingStyleImageResolver(), or included it in a \"s",
+    "[1024] Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read",
+    "[1440] Image \"wood-pattern\" could not be loaded. Please make sure you have added the image before it is needed with map.addImage(), resolved it with map.setMissingStyleImageResolver(), or included it in a \"s",
+    "[1440] The resource http://localhost:43119/heritage/photos/hero.jpg was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as",
+    "[1440] Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read",
+    "[1920] Image \"wood-pattern\" could not be loaded. Please make sure you have added the image before it is needed with map.addImage(), resolved it with map.setMissingStyleImageResolver(), or included it in a \"s",
+    "[1920] The resource http://localhost:43119/heritage/photos/hero.jpg was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as",
+    "[1920] Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read"
+  ],
+  "meta": {
+    "map": true,
+    "wide": true,
+    "stress": false,
+    "version": "2026.12-non.3",
+    "edition": "Dr Non Arkara"
+  }
+}

@@ -2,11 +2,14 @@
 
 import Link from "next/link";
 import { FloodEvidence } from "../../flood/FloodEvidence";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type maplibregl from "maplibre-gl";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import type * as maplibregl from "maplibre-gl";
+import { resolveMapLibre } from "./maplibre-runtime";
 import "maplibre-gl/dist/maplibre-gl.css";
 import type { Stop, World } from "../../walkthrough-data";
 import type { Camera } from "../../../worker/live";
+import { dataUrl } from "../../data/data-url";
+import { baseBuildingFilter } from "./old-town-cover";
 import {
   FINEARTS_HERITAGE_SITES,
   FINEARTS_HERITAGE_SOURCE,
@@ -44,6 +47,7 @@ import {
   posterFor,
   type CuratedCamera,
 } from "../../data/cctv-cameras";
+import { phoneChromeMedia } from "../../phone-chrome";
 
 // The walks that geographically belong to Historic Core — everything except
 // bang-krachao-loop, a disconnected bike loop far south of the old town.
@@ -80,7 +84,7 @@ const FALLBACK_STYLE: maplibregl.StyleSpecification = {
   layers: [{ id: "bkkx-fallback-ground", type: "background", paint: { "background-color": "#0b0c0a" } }],
 };
 
-async function resolveBasemapStyle(): Promise<{ style: string | maplibregl.StyleSpecification; down: boolean }> {
+async function resolveBasemapStyle(): Promise<{ style: maplibregl.StyleSpecification; down: boolean }> {
   try {
     const res = await fetch(OPENFREEMAP_DARK_STYLE, { signal: AbortSignal.timeout(BASEMAP_TIMEOUT_MS) });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -101,13 +105,14 @@ const ESRI_IMAGERY_TILES = [
 const ESRI_IMAGERY_ATTRIBUTION =
   "Imagery © Esri, Maxar, Earthstar Geographics, and the GIS User Community";
 
+
 const NASA_AEROSOL_LAYER = "MODIS_Combined_MAIAC_L2G_AerosolOpticalDepth";
 const NASA_AEROSOL_SOURCE =
   "https://gibs.earthdata.nasa.gov/layer-metadata/v1.0/MODIS_Combined_MAIAC_L2G_AerosolOpticalDepth.json";
 
 const HERITAGE_DETAIL_COUNT = 9_275;
 const HERITAGE_LANDMARK_PART_COUNT = 73;
-
+const HERO_MONUMENT_PART_COUNT = 88;
 const HERITAGE_DETAIL_NOTE =
   "Full-resolution OpenStreetMap footprints with curated typology heights. Hero monuments use official records and OSM footprints; tiering remains evidence-labelled schematic, not measured conservation documentation. Screened shophouse candidates extrude at the legal storey height (3.5 m ground floor, 3 m above) where Overture is silent — that default is the modal known value, not a survey of the openings.";
 
@@ -131,6 +136,29 @@ const HERITAGE_DETAIL_HEIGHT: maplibregl.ExpressionSpecification = [
     9,
   ],
 ];
+
+const HERITAGE_DETAIL_FILTER: maplibregl.FilterSpecification = ["all", ["!=", ["get", "hide_3d"], true], [">", HERITAGE_DETAIL_HEIGHT, 0]];
+
+// Thai forms (heritage-forms.ts): from this zoom the Old Town's temples,
+// chedis, prangs, mondops, throne halls and forts are drawn as their forms
+// instead of boxes. Below it the boxes stay — at city scale a tiered roof is
+// a few pixels and three.js would be weight for nothing.
+const FORMS_MIN_ZOOM = 15;
+const FORM_KIND_LABEL: Record<string, (f: { tiers: number; spires: number }) => string> = {
+  hall: (f) => `Ubosot / wihan hall · ${f.tiers} roof tier${f.tiers > 1 ? "s" : ""}`,
+  sala: () => "Sala · open pavilion",
+  chedi: () => "Bell chedi",
+  prang: () => "Prang",
+  mondop: () => "Mondop · stepped spire",
+  prasat: () => "Prasat · cruciform, prang at the crossing",
+  throne: (f) => `Throne hall · ${f.spires} spire${f.spires > 1 ? "s" : ""}`,
+  fort: () => "Fort · parapet and pavilion",
+};
+const FORM_CONFIDENCE_NOTE: Record<string, string> = {
+  named: "Type from the building's name; plan from its OpenStreetMap footprint. Roof tiers, profiles and proportions are typological, not measured.",
+  inferred: "Unnamed temple building: type read from its footprint shape (a long hall or a round chedi). Tiers and proportions are typological, not measured.",
+  envelope: "Overall height from the published survey envelope; the profile between base and finial is typological, not measured.",
+};
 
 const HERITAGE_DETAIL_COLOR: maplibregl.ExpressionSpecification = [
   "match",
@@ -258,15 +286,17 @@ const EVIDENCE_INFERRED_SHARE = Math.round(
 // Boxes a hero model replaced. Flagged at build time by
 // scripts/hide-under-heroes.py, filtered out of the detail and landmark
 // layers above, and therefore absent from every count in this legend.
-// Hero parts, counted at build time from the hero layer itself (the evidence
-// tally tallies every part by height_confidence). This was a typed 88 and
-// went stale the day Wat Arun was rebuilt at 119 parts.
-const HERO_MONUMENT_PART_COUNT = Object.values(EVIDENCE_TALLY.heroConfidences).reduce((a, b) => a + b, 0);
-const ROOFED_BUILDINGS = EVIDENCE_TALLY.roofed.detail;
 const EVIDENCE_HIDDEN = EVIDENCE_TALLY.hidden.detail + EVIDENCE_TALLY.hidden.landmarks;
 // The screened shophouses: extruded at statutory storey heights where no OSM
 // footprint stands, outlined only where one does. Counted the same way.
 const EVIDENCE_CANDIDATES = EVIDENCE_TALLY.candidates;
+
+// scripts/mark-slender.py flags named chedis, prangs, mondops and throne
+// pavilions far narrower than their height. As boxes they stand as 20-40 m
+// columns nobody has seen in the Grand Palace; they draw as a low pad, and
+// the Thai form or hero model, where one exists, draws the real taper.
+const SLENDER: maplibregl.ExpressionSpecification = ["==", ["get", "slender"], true];
+const SLENDER_PAD_M = 2;
 
 const HERITAGE_LANDMARK_COLOR: maplibregl.ExpressionSpecification = [
   "match",
@@ -276,7 +306,7 @@ const HERITAGE_LANDMARK_COLOR: maplibregl.ExpressionSpecification = [
   "golden_mount", "#f0c24a",
   "prasat", "#f6c84f",
   "mondop", "#f6c84f",
-  "throne", "#dca52d",
+  "throne", "#eee1bd",
   "ubosot", "#f7bb2f",
   "viharn", "#dca52d",
   "heritage", "#efb739",
@@ -465,18 +495,37 @@ function getStylesForConfig(timeMode: string, weatherMode: string) {
   };
 }
 
-interface OpenMeteoAQIResponse {
-  current?: {
-    pm2_5?: number;
+// The live weather and the live PM2.5 come from this project's own Worker
+// route (/api/live/weather), not from Open-Meteo directly. The reason is
+// written into worker/live.ts: a direct call hands every visitor's IP to a
+// third party, and this project's privacy rule forbids collecting that
+// itself — routing through the Worker keeps the same promise about who else
+// receives it. The 15-minute edge cache is the bonus, and it is what stops
+// the free upstream tier from answering 429 to every visitor at once.
+//
+// The Worker fetches weather_code but used to drop it, so it now carries it
+// in the payload. See worker/live.ts.
+type LiveWeatherEnvelope = {
+  ok?: boolean;
+  fetchedAt?: string;
+  source?: string;
+  data?: {
+    forecastAvailable?: boolean;
+    airAvailable?: boolean;
+    partialReason?: string | null;
+    temperatureC?: number | null;
+    humidityPct?: number | null;
+    precipitationMm?: number | null;
+    weatherCode?: number | null;
+    windKph?: number | null;
+    pm25?: number | null;
+    pm10?: number | null;
+    ozone?: number | null;
+    observedAt?: string | null;
+    attribution?: string;
   };
-}
-
-interface OpenMeteoWeatherResponse {
-  current?: {
-    weather_code?: number;
-    precipitation?: number;
-  };
-}
+  reason?: string;
+};
 
 // WMO weather codes 51-99 cover drizzle through thunderstorm — anything in
 // that range means it's actually raining in Bangkok right now.
@@ -595,46 +644,46 @@ type PoiLayerSpec = {
 const POI_LAYERS: PoiLayerSpec[] = [
   {
     kind: "temple",
-    file: "/pois/temples.geojson",
+    file: dataUrl("/pois/temples.geojson"),
     label: "Temples",
     labelTh: "วัด",
-    icon: "🛕",
+    icon: "",
     color: "#9c4a2b",
     defaultOn: false, // 460 pins — opt-in to keep the map clean
   },
   {
     kind: "royal-temple",
-    file: "/pois/royal-temples.geojson",
+    file: dataUrl("/pois/royal-temples.geojson"),
     label: "Royal Temples",
     labelTh: "พระอารามหลวง",
-    icon: "👑",
+    icon: "",
     color: "#6b4f8c",
     defaultOn: false,
   },
   {
     kind: "national-museum",
-    file: "/pois/national-museums.geojson",
+    file: dataUrl("/pois/national-museums.geojson"),
     label: "National Museums",
     labelTh: "พิพิธภัณฑสถานแห่งชาติ",
-    icon: "🏛️",
+    icon: "",
     color: "#3a3a3a",
     defaultOn: false,
   },
   {
     kind: "national-archive",
-    file: "/pois/national-archives.geojson",
+    file: dataUrl("/pois/national-archives.geojson"),
     label: "National Archives",
     labelTh: "หอจดหมายเหตุแห่งชาติ",
-    icon: "📜",
+    icon: "",
     color: "#5f8a26",
     defaultOn: false,
   },
   {
     kind: "national-library",
-    file: "/pois/national-libraries.geojson",
+    file: dataUrl("/pois/national-libraries.geojson"),
     label: "National Libraries",
     labelTh: "หอสมุดแห่งชาติ",
-    icon: "📚",
+    icon: "",
     color: "#2c5f7c",
     defaultOn: false,
   },
@@ -642,7 +691,7 @@ const POI_LAYERS: PoiLayerSpec[] = [
     kind: "oldtown",
     label: "Rowhouse fabric",
     labelTh: "แผนที่ตึกแถว",
-    icon: "▥",
+    icon: "",
     color: "#e0a23a",
     defaultOn: true,
   },
@@ -690,6 +739,28 @@ const ROWHOUSE_FABRIC_GEOJSON = {
   })),
 };
 
+
+// Phone layout (2026-10-17): at this width the Atmosphere deck folds into a
+// bottom sheet that starts closed, so the map is the first thing a phone
+// sees (the map-first "surgical table" rule). Read through
+// useSyncExternalStore so there is no setState-in-effect and the server
+// render stays the desktop layout until hydration.
+const NARROW_QUERY = "(max-width: 760px)";
+function subscribeNarrow(onChange: () => void) {
+  const mq = window.matchMedia(NARROW_QUERY);
+  mq.addEventListener("change", onChange);
+  return () => mq.removeEventListener("change", onChange);
+}
+const readNarrow = () => window.matchMedia(NARROW_QUERY).matches;
+const noopSubscribe = () => () => {};
+const TIME_LABELS = {
+  realtime: "Live",
+  sunrise: "Dawn",
+  sunset: "Dusk",
+  noon: "Noon",
+  night: "Night",
+} as const;
+
 export function AtlasView({ world, embedded = false, initialView, floodEdition = false }: Props) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
@@ -701,6 +772,45 @@ export function AtlasView({ world, embedded = false, initialView, floodEdition =
   const hasHistoricContext = world.id === "historic-core";
   const [activeStopId, setActiveStopId] = useState<string>(world.stops[0].id);
   const [mapReady, setMapReady] = useState(false);
+  const [basemapDown, setBasemapDown] = useState(false);
+  const [mapKeyOpen, setMapKeyOpen] = useState(false);
+  // "More layers" and the map key are both overlays on the map: only one is
+  // open at a time, and More closes on Escape or a tap elsewhere (MSH audit
+  // round 3: together they covered ~60% of a phone map; Escape did nothing).
+  const moreLayersRef = useRef<HTMLDetailsElement>(null);
+  useEffect(() => {
+    const close = () => moreLayersRef.current?.removeAttribute("open");
+    const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") close(); };
+    const onDown = (event: PointerEvent) => {
+      const more = moreLayersRef.current;
+      if (more?.open && !more.contains(event.target as Node)) close();
+    };
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", onDown);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("pointerdown", onDown);
+    };
+  }, []);
+  // Phone chrome follows the shell viewport (see phone-chrome.ts), not this
+  // frame. A Thai masthead shortens the iframe just enough to match a
+  // height query the English frame misses.
+  const [phoneChrome, setPhoneChrome] = useState(false);
+
+  // The map key and the attribution start expanded. On a phone that covers
+  // about a third of the canvas, so close the key before paint. The user
+  // can still open it; a later resize onto a phone closes it again.
+  useLayoutEffect(() => {
+    const mq = phoneChromeMedia();
+    const sync = () => {
+      const phone = mq.matches;
+      setPhoneChrome(phone);
+      if (phone) setMapKeyOpen(false);
+    };
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
 
   // Atmosphere Engine States
   const [timeMode, setTimeMode] = useState<"realtime" | "sunrise" | "noon" | "sunset" | "night">("realtime");
@@ -728,7 +838,6 @@ export function AtlasView({ world, embedded = false, initialView, floodEdition =
   // Live cameras. Off by default: the map's first job is the city, and a
   // camera layer is a question you ask of it, not the answer it opens with.
   const [showCameras, setShowCameras] = useState(false);
-  const [basemapDown, setBasemapDown] = useState(false);
   const [registryCameras, setRegistryCameras] = useState<AtlasCamera[] | null>(null);
   const [cameraFeedReason, setCameraFeedReason] = useState<string | null>(null);
   const [selectedCamera, setSelectedCamera] = useState<AtlasCamera | null>(null);
@@ -738,6 +847,8 @@ export function AtlasView({ world, embedded = false, initialView, floodEdition =
   const [selectedArchitecture, setSelectedArchitecture] = useState<ArchitecturalDetail | null>(null);
   const [selectedCandidate, setSelectedCandidate] = useState<RowhouseCandidate | null>(null);
   const [selectedMobility, setSelectedMobility] = useState<{ kind: "service" | "stop"; id: string } | null>(null);
+  // Detail and hero ids the Thai forms replace (filled when the forms load).
+  const formsReplacedRef = useRef<{ detail: string[]; hero: string[] } | null>(null);
   const heritageMarkerRefs = useRef<maplibregl.Marker[]>([]);
   const [selectedWalkSlug, setSelectedWalkSlug] = useState<string | null>(null);
   const [walkGeometry, setWalkGeometry] = useState<Record<string, { line: LngLat[] }> | null>(null);
@@ -805,6 +916,14 @@ export function AtlasView({ world, embedded = false, initialView, floodEdition =
   // pattern above.
   const [viewLinkCopied, setViewLinkCopied] = useState(false);
   const [showShortcuts, setShowShortcuts] = useState(false);
+  // null = no explicit choice yet: open on desktop, closed on a phone.
+  const [deckChoice, setDeckChoice] = useState<boolean | null>(null);
+  const isNarrow = useSyncExternalStore(subscribeNarrow, readNarrow, () => false);
+  const hydrated = useSyncExternalStore(noopSubscribe, () => true, () => false);
+  const deckOpen = deckChoice ?? !isNarrow;
+  // Before hydration the class is empty and CSS decides (closed on a phone,
+  // open on desktop), so a phone never flashes the full deck over the map.
+  const deckStateClass = hydrated ? (deckOpen ? " is-open" : " is-closed") : "";
   // The cursor/zoom readout writes straight into these nodes on mousemove —
   // routing a 60 Hz stream through React state would re-render the whole
   // console for every pixel of mouse travel.
@@ -848,20 +967,30 @@ export function AtlasView({ world, embedded = false, initialView, floodEdition =
     }
   };
 
-  // Live AQI Fetch
+  // Live conditions — forecast and PM2.5 in one call, through our own
+  // Worker (see LiveWeatherEnvelope above). A degraded upstream is not an
+  // error here: each half is applied only if it is actually present, and a
+  // missing half simply leaves the default alone.
   useEffect(() => {
-    fetch("https://air-quality-api.open-meteo.com/v1/air-quality?latitude=13.7563&longitude=100.5018&current=pm2_5")
-      .then((res) => (res.ok ? (res.json() as Promise<OpenMeteoAQIResponse>) : null))
-      .then((data) => {
-        const val = data?.current?.pm2_5;
-        if (typeof val === "number") {
-          const rounded = Math.round(val);
+    fetch("/api/live/weather", { headers: { accept: "application/json" } })
+      .then((res) => (res.ok ? (res.json() as Promise<LiveWeatherEnvelope>) : null))
+      .then((env) => {
+        const d = env?.data;
+        if (!d) return;
+
+        if (typeof d.pm25 === "number") {
+          const rounded = Math.round(d.pm25);
           setPm25(rounded);
           pm25Ref.current = rounded;
-          applyLiveWeatherDefault();
         }
+
+        liveWeatherRef.current = {
+          code: typeof d.weatherCode === "number" ? d.weatherCode : null,
+          precipitation: typeof d.precipitationMm === "number" ? d.precipitationMm : null,
+        };
+        applyLiveWeatherDefault();
       })
-      .catch((err) => console.warn("bkkx: pm25 fetch failed", err));
+      .catch((err) => console.warn("bkkx: live weather fetch failed", err));
   }, []);
 
   const pm25Status = useMemo(() => {
@@ -871,23 +1000,6 @@ export function AtlasView({ world, embedded = false, initialView, floodEdition =
     if (pm25 <= 55) return { text: `${pm25} µg/m³ (Sensitive-Unhealthy)`, color: "#fd9f00" };
     return { text: `${pm25} µg/m³ (Unhealthy)`, color: "#fd3300" };
   }, [pm25]);
-
-  // Live weather fetch — same Bangkok coordinate as the PM2.5 call above.
-  useEffect(() => {
-    fetch("https://api.open-meteo.com/v1/forecast?latitude=13.7563&longitude=100.5018&current=weather_code,precipitation")
-      .then((res) => (res.ok ? (res.json() as Promise<OpenMeteoWeatherResponse>) : null))
-      .then((data) => {
-        const code = data?.current?.weather_code;
-        const precipitation = data?.current?.precipitation;
-        const resolved = {
-          code: typeof code === "number" ? code : null,
-          precipitation: typeof precipitation === "number" ? precipitation : null,
-        };
-        liveWeatherRef.current = resolved;
-        applyLiveWeatherDefault();
-      })
-      .catch((err) => console.warn("bkkx: weather fetch failed", err));
-  }, []);
 
   // Walk route geometry — same file /walks/:slug pages already draw
   // (PlaceMap.tsx), fetched once so any walk can be picked from the panel.
@@ -1032,7 +1144,7 @@ export function AtlasView({ world, embedded = false, initialView, floodEdition =
 
     Promise.all([import("maplibre-gl"), resolveBasemapStyle()]).then(([MapLibreModule, basemap]) => {
       if (!active) return;
-      const maplibregl = MapLibreModule.default;
+      const maplibregl = resolveMapLibre(MapLibreModule);
       maplibreModuleRef.current = maplibregl;
       setBasemapDown(basemap.down);
 
@@ -1058,6 +1170,33 @@ export function AtlasView({ world, embedded = false, initialView, floodEdition =
         new maplibregl.ScaleControl({ unit: "metric", maxWidth: 120 }),
         "bottom-left",
       );
+      // MapLibre opens the compact credit line expanded until the first
+      // drag: on a phone a white box over a third of the map, on desktop a
+      // two-line band across its foot (MSH audit 2026-11-01). Fold it once
+      // the map settles, at every width; every credit stays one tap away
+      // behind the (i) button, exactly as after a drag.
+      // Runs on load and on every idle (MapLibre can re-expand it when the
+      // style or sources update), but stops for good once the reader taps
+      // the (i) button: from then on the credits are theirs to open or close.
+      let creditsTouched = false;
+      map.getContainer().addEventListener(
+        "click",
+        (event) => {
+          if ((event.target as Element | null)?.closest?.(".maplibregl-ctrl-attrib-button")) {
+            creditsTouched = true;
+          }
+        },
+        { capture: true },
+      );
+      const foldCredits = () => {
+        if (creditsTouched) return;
+        map
+          .getContainer()
+          .querySelector(".maplibregl-ctrl-attrib.maplibregl-compact-show")
+          ?.classList.remove("maplibregl-compact-show");
+      };
+      map.on("load", foldCredits);
+      map.on("idle", foldCredits);
 
       // Pause tour on map manipulation
       const handleMapInteract = () => {
@@ -1207,26 +1346,17 @@ export function AtlasView({ world, embedded = false, initialView, floodEdition =
           try {
             map.addSource("bkkx-heritage-detail-src", {
               type: "geojson",
-              data: "/data/bkk-heritage-detail.geojson",
+              data: dataUrl("/data/bkk-heritage-detail.geojson"),
               attribution: "© OpenStreetMap contributors (ODbL-1.0) · BKKx heritage detail",
             });
             map.addSource("bkkx-heritage-landmarks-src", {
               type: "geojson",
-              data: "/data/bkk-landmarks.geojson",
+              data: dataUrl("/data/bkk-landmarks.geojson"),
               attribution: "BKKx interpretive landmark massing",
-            });
-            // Temple halls, chedis and the eight Atthamaha prangs re-massed by
-            // type (scripts/build-temple-roofs.py). Each replaces a detail box
-            // flagged hide_3d, so a building is drawn once; the height and its
-            // source are the detail layer's own.
-            map.addSource("bkkx-temple-roofs-src", {
-              type: "geojson",
-              data: "/data/bkk-temple-roofs.geojson",
-              attribution: "© OpenStreetMap contributors · BKKx typological roofs",
             });
             map.addSource("bkkx-hero-monuments-src", {
               type: "geojson",
-              data: "/data/bkk-hero-monuments.geojson",
+              data: dataUrl("/data/bkk-hero-monuments.geojson"),
               attribution: "Fine Arts Department envelope · © OpenStreetMap contributors · BKKx schematic tiering",
             });
             map.addLayer({
@@ -1234,12 +1364,14 @@ export function AtlasView({ world, embedded = false, initialView, floodEdition =
               type: "fill-extrusion",
               source: "bkkx-heritage-detail-src",
               minzoom: 13.5,
-              filter: ["all", ["!=", ["get", "hide_3d"], true], [">", HERITAGE_DETAIL_HEIGHT, 0]],
+              filter: HERITAGE_DETAIL_FILTER,
               paint: {
                 "fill-extrusion-color": HERITAGE_DETAIL_COLOR,
-                "fill-extrusion-height": HERITAGE_DETAIL_HEIGHT,
+                "fill-extrusion-height": ["case", SLENDER, SLENDER_PAD_M, HERITAGE_DETAIL_HEIGHT],
                 "fill-extrusion-base": [
                   "case",
+                  SLENDER,
+                  0,
                   [
                     ">=",
                     ["coalesce", ["get", "render_min_height"], ["get", "min_height"], ["get", "base_height"], 0],
@@ -1262,21 +1394,8 @@ export function AtlasView({ world, embedded = false, initialView, floodEdition =
               filter: ["!=", ["get", "hide_3d"], true],
               paint: {
                 "fill-extrusion-color": HERITAGE_LANDMARK_COLOR,
-                "fill-extrusion-height": ["coalesce", ["get", "height"], 12],
-                "fill-extrusion-base": ["coalesce", ["get", "base_height"], 0],
-                "fill-extrusion-opacity": 1,
-                "fill-extrusion-vertical-gradient": true,
-              },
-            });
-            map.addLayer({
-              id: "bkkx-temple-roofs",
-              type: "fill-extrusion",
-              source: "bkkx-temple-roofs-src",
-              minzoom: 13.5,
-              paint: {
-                "fill-extrusion-color": ["coalesce", ["get", "material_color"], "#c4572c"],
-                "fill-extrusion-height": ["coalesce", ["get", "height"], 12],
-                "fill-extrusion-base": ["coalesce", ["get", "base_height"], 0],
+                "fill-extrusion-height": ["case", SLENDER, SLENDER_PAD_M, ["coalesce", ["get", "height"], 12]],
+                "fill-extrusion-base": ["case", SLENDER, 0, ["coalesce", ["get", "base_height"], 0]],
                 "fill-extrusion-opacity": 1,
                 "fill-extrusion-vertical-gradient": true,
               },
@@ -1302,6 +1421,7 @@ export function AtlasView({ world, embedded = false, initialView, floodEdition =
               filter: ["all", ["has", "name"], ["!=", ["get", "hide_3d"], true]],
               layout: {
                 "text-field": ["coalesce", ["get", "name_en"], ["get", "name"]],
+                "text-font": ["Noto Sans Regular"],
                 "text-size": 10,
                 "text-offset": [0, 1],
                 "text-anchor": "top",
@@ -1333,6 +1453,7 @@ export function AtlasView({ world, embedded = false, initialView, floodEdition =
               ],
               layout: {
                 "text-field": ["coalesce", ["get", "name_en"], ["get", "name"]],
+                "text-font": ["Noto Sans Regular"],
                 "text-size": 11,
                 "text-offset": [0, 1.4],
                 "text-anchor": "top",
@@ -1354,7 +1475,7 @@ export function AtlasView({ world, embedded = false, initialView, floodEdition =
               setSelectedCandidate(null);
               setSelectedMobility(null);
             };
-            for (const layerId of ["bkkx-heritage-landmarks", "bkkx-temple-roofs", "bkkx-hero-monuments"]) {
+            for (const layerId of ["bkkx-heritage-landmarks", "bkkx-hero-monuments"]) {
               map.on("click", layerId, inspectArchitecture);
               map.on("mouseenter", layerId, () => { map.getCanvas().style.cursor = "pointer"; });
               map.on("mouseleave", layerId, () => { map.getCanvas().style.cursor = ""; });
@@ -1493,6 +1614,7 @@ export function AtlasView({ world, embedded = false, initialView, floodEdition =
               minzoom: 14.2,
               layout: {
                 "text-field": ["get", "name"],
+                "text-font": ["Noto Sans Regular"],
                 "text-size": 10,
                 "text-offset": [0, 1.15],
                 "text-anchor": "top",
@@ -1607,6 +1729,7 @@ export function AtlasView({ world, embedded = false, initialView, floodEdition =
               layout: {
                 "symbol-placement": "line",
                 "text-field": ["get", "name"],
+                "text-font": ["Noto Sans Regular"],
                 "text-size": 10,
                 "text-letter-spacing": 0.03,
                 "text-max-angle": 35,
@@ -1645,7 +1768,7 @@ export function AtlasView({ world, embedded = false, initialView, floodEdition =
           try {
             map.addSource("bkkx-rowhouse-candidates-src", {
               type: "geojson",
-              data: "/data/bangkok-rowhouse-footprint-candidates.geojson",
+              data: dataUrl("/data/bangkok-rowhouse-footprint-candidates.geojson"),
             });
             map.addLayer({
               id: "bkkx-rowhouse-candidates-possible",
@@ -1715,7 +1838,6 @@ export function AtlasView({ world, embedded = false, initialView, floodEdition =
         const el = document.createElement("button");
         el.type = "button";
         el.className = "bkkx-marker";
-        el.setAttribute("aria-label", `Open chapter ${index + 1}: ${stop.name}`);
         const label = document.createElement("span");
         label.textContent = String(index + 1).padStart(2, "0");
         el.appendChild(label);
@@ -1729,6 +1851,7 @@ export function AtlasView({ world, embedded = false, initialView, floodEdition =
         const marker = new maplibregl.Marker({ element: el, anchor: "bottom" })
           .setLngLat(coord)
           .addTo(map);
+        el.setAttribute("aria-label", `Open chapter ${index + 1}: ${stop.name}`);
         markerRefs.current.push(marker);
       });
 
@@ -1738,9 +1861,15 @@ export function AtlasView({ world, embedded = false, initialView, floodEdition =
           const el = document.createElement("button");
           el.type = "button";
           el.className = "bkkx-heritage-marker";
-          el.setAttribute("aria-label", `Heritage site: ${site.name} (${site.thai})`);
           el.title = `${site.name} · ${site.thai}`;
-          el.innerHTML = `<span class="fa-icon">🏛️</span><span class="fa-label">${site.name.split(" ")[0]}</span>`;
+          const point = document.createElement("span");
+          point.className = "fa-icon";
+          point.setAttribute("aria-hidden", "true");
+          const label = document.createElement("span");
+          label.className = "fa-label";
+          label.textContent = site.name;
+          el.appendChild(point);
+          el.appendChild(label);
           el.addEventListener("click", (event) => {
             event.preventDefault();
             event.stopPropagation();
@@ -1757,9 +1886,12 @@ export function AtlasView({ world, embedded = false, initialView, floodEdition =
               essential: true,
             });
           });
-          const marker = new maplibregl.Marker({ element: el, anchor: "bottom" })
+          const marker = new maplibregl.Marker({ element: el, anchor: "center" })
             .setLngLat(site.coordinates)
             .addTo(map);
+          // MapLibre 4 overwrites custom names in addTo(). Restore only
+          // after installation, so assistive technology gets the real place.
+          el.setAttribute("aria-label", `Heritage site: ${site.name} (${site.thai})`);
           heritageMarkerRefs.current.push(marker);
         });
       }
@@ -1789,7 +1921,7 @@ export function AtlasView({ world, embedded = false, initialView, floodEdition =
       }
       mapRef.current = null;
     };
-  }, [world, hasHistoricContext, initialView, aerosolDate]);
+  }, [world, hasHistoricContext, initialView, aerosolDate, embedded]);
 
   // Mount / unmount POI markers whenever (a) the map is ready,
   // (b) data is loaded, or (c) the user toggles a layer.
@@ -1816,9 +1948,18 @@ export function AtlasView({ world, embedded = false, initialView, floodEdition =
         el.type = "button";
         el.className = `bkkx-poi-marker bkkx-poi-${layer.kind}`;
         el.style.setProperty("--poi-color", layer.color);
-        el.setAttribute("aria-label", `${layer.label}: ${feat.properties.name_th}`);
-        el.title = feat.properties.name_th;
-        el.innerHTML = `<span class="poi-icon" aria-hidden="true">${layer.icon}</span><span class="poi-label">${layer.label.split(" ")[0]}</span>`;
+        const placeName = feat.properties.name_en
+          ? `${feat.properties.name_en} · ${feat.properties.name_th}`
+          : feat.properties.name_th;
+        el.title = placeName;
+        const point = document.createElement("span");
+        point.className = "poi-icon";
+        point.setAttribute("aria-hidden", "true");
+        const label = document.createElement("span");
+        label.className = "poi-label";
+        label.textContent = placeName;
+        el.appendChild(point);
+        el.appendChild(label);
         el.addEventListener("click", (event) => {
           event.preventDefault();
           event.stopPropagation();
@@ -1833,9 +1974,10 @@ export function AtlasView({ world, embedded = false, initialView, floodEdition =
             essential: true,
           });
         });
-        const marker = new maplibregl.Marker({ element: el, anchor: "bottom" })
+        const marker = new maplibregl.Marker({ element: el, anchor: "center" })
           .setLngLat(feat.geometry.coordinates as [number, number])
           .addTo(map);
+        el.setAttribute("aria-label", `${layer.label}: ${placeName}`);
         poiMarkerRefs.current[layer.kind].push(marker);
       }
     }
@@ -1928,7 +2070,6 @@ export function AtlasView({ world, embedded = false, initialView, floodEdition =
       const el = document.createElement("button");
       el.type = "button";
       el.className = `bkkx-cam-marker is-${cam.origin}`;
-      el.setAttribute("aria-label", `Live camera: ${cam.name}`);
       el.title = cam.place ?? cam.name;
       el.innerHTML = '<span class="cam-dot" aria-hidden="true"></span><span class="cam-pulse" aria-hidden="true"></span>';
       el.addEventListener("click", (event) => {
@@ -1944,6 +2085,7 @@ export function AtlasView({ world, embedded = false, initialView, floodEdition =
       cameraMarkerRefs.current.push(
         new maplibregl.Marker({ element: el, anchor: "center" }).setLngLat([cam.lon, cam.lat]).addTo(map),
       );
+      el.setAttribute("aria-label", `Live camera: ${cam.name}`);
     }
   }, [showCameras, atlasCameras, mapReady]);
 
@@ -1987,6 +2129,21 @@ export function AtlasView({ world, embedded = false, initialView, floodEdition =
     map.setLayoutProperty("bkkx-aerosol", "visibility", showAerosol ? "visible" : "none");
   }, [showAerosol, mapReady]);
 
+  // Where the Old Town's own 3D draws, the base map's plain boxes step aside
+  // (old-town-cover.ts); with Old Town 3D off they come back.
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !mapReady || !hasHistoricContext || !map.getLayer("bkkx-3d-buildings")) return;
+    try {
+      map.setFilter(
+        "bkkx-3d-buildings",
+        baseBuildingFilter(showArchitecturalDetail) as maplibregl.FilterSpecification | null,
+      );
+    } catch (err) {
+      console.warn("bkkx: base-building cover filter failed", err);
+    }
+  }, [showArchitecturalDetail, mapReady, hasHistoricContext]);
+
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !mapReady) return;
@@ -1995,13 +2152,121 @@ export function AtlasView({ world, embedded = false, initialView, floodEdition =
       "bkkx-heritage-detail",
       "bkkx-heritage-landmarks",
       "bkkx-heritage-landmark-labels",
-      "bkkx-temple-roofs",
       "bkkx-hero-monuments",
       "bkkx-hero-monument-labels",
     ]) {
       if (map.getLayer(layerId)) map.setLayoutProperty(layerId, "visibility", visibility);
     }
   }, [showArchitecturalDetail, mapReady]);
+
+  // Thai forms. Loaded the first time the Old Town is in view at street
+  // zoom; shown only with Old Town 3D on and Evidence mode off (Evidence
+  // recolours the boxes by how each height was established — that question
+  // is answered on the boxes, so the forms step aside for it).
+  useEffect(() => {
+    const map = mapRef.current;
+    const ml = maplibreModuleRef.current;
+    if (!map || !ml || !mapReady || !hasHistoricContext) return;
+    let cancelled = false;
+    let loading = false;
+    const wanted = () => showArchitecturalDetail && !evidenceMode && map.getZoom() >= FORMS_MIN_ZOOM;
+    const apply = (on: boolean) => {
+      if (map.getLayer("bkkx-heritage-forms")) map.setLayoutProperty("bkkx-heritage-forms", "visibility", on ? "visible" : "none");
+      if (map.getLayer("bkkx-heritage-forms-hit")) map.setLayoutProperty("bkkx-heritage-forms-hit", "visibility", on ? "visible" : "none");
+      const replaced = formsReplacedRef.current;
+      if (!replaced) return;
+      if (map.getLayer("bkkx-heritage-detail")) {
+        map.setFilter("bkkx-heritage-detail", on
+          ? ["all", HERITAGE_DETAIL_FILTER, ["!", ["in", ["get", "id"], ["literal", replaced.detail]]]] as maplibregl.FilterSpecification
+          : HERITAGE_DETAIL_FILTER);
+      }
+      // The curated landmark layer draws some of the same buildings under the
+      // same ids; a form replaces both copies.
+      if (map.getLayer("bkkx-heritage-landmarks")) {
+        map.setFilter("bkkx-heritage-landmarks", on
+          ? ["all", ["!=", ["get", "hide_3d"], true], ["!", ["in", ["get", "id"], ["literal", replaced.detail]]]] as maplibregl.FilterSpecification
+          : ["!=", ["get", "hide_3d"], true]);
+      }
+      if (map.getLayer("bkkx-hero-monuments")) {
+        map.setFilter("bkkx-hero-monuments", on
+          ? ["!", ["in", ["get", "id"], ["literal", replaced.hero]]] as maplibregl.FilterSpecification
+          : null);
+      }
+    };
+    const ensure = async () => {
+      if (map.getLayer("bkkx-heritage-forms") || loading) return;
+      loading = true;
+      try {
+        const [res, mod] = await Promise.all([fetch(dataUrl("/data/bkk-heritage-forms.json")), import("./heritage-forms-layer")]);
+        if (!res.ok) throw new Error(`forms HTTP ${res.status}`);
+        const data = (await res.json()) as { forms: import("./heritage-forms").FormSpec[] };
+        if (cancelled || map.getLayer(mod.FORMS_LAYER_ID)) return;
+        formsReplacedRef.current = {
+          detail: data.forms.flatMap((f) => f.replaces.detail),
+          hero: data.forms.flatMap((f) => f.replaces.hero),
+        };
+        const before = map.getLayer("bkkx-heritage-landmark-labels") ? "bkkx-heritage-landmark-labels" : undefined;
+        map.addLayer(mod.createFormsLayer(ml, data.forms), before);
+        // An invisible footprint layer makes each form clickable through the
+        // same inspect card as the boxes.
+        map.addSource("bkkx-heritage-forms-hit-src", {
+          type: "geojson",
+          data: {
+            type: "FeatureCollection",
+            features: data.forms.map((f) => ({
+              type: "Feature" as const,
+              geometry: { type: "Polygon" as const, coordinates: [f.ring] },
+              properties: {
+                id: f.id,
+                name: f.name ?? undefined,
+                name_en: f.nameEn ?? undefined,
+                kind: FORM_KIND_LABEL[f.kind]?.(f) ?? f.kind,
+                height: Math.round(f.base + f.height),
+                model_status: "Interpretive Thai form",
+                source_note: FORM_CONFIDENCE_NOTE[f.confidence],
+                height_source: f.heightSource ?? undefined,
+                height_confidence: f.heightConfidence ?? undefined,
+                osm_id: f.osmId ?? undefined,
+              },
+            })),
+          },
+        });
+        map.addLayer({
+          id: "bkkx-heritage-forms-hit",
+          type: "fill",
+          source: "bkkx-heritage-forms-hit-src",
+          minzoom: FORMS_MIN_ZOOM,
+          paint: { "fill-color": "#000", "fill-opacity": 0 },
+        }, before);
+        map.on("click", "bkkx-heritage-forms-hit", (event) => {
+          const properties = event.features?.[0]?.properties;
+          if (!properties) return;
+          setSelectedArchitecture(properties as unknown as ArchitecturalDetail);
+          setSelectedHeritage(null);
+          setSelectedPoi(null);
+          setSelectedCandidate(null);
+          setSelectedMobility(null);
+        });
+        map.on("mouseenter", "bkkx-heritage-forms-hit", () => { map.getCanvas().style.cursor = "pointer"; });
+        map.on("mouseleave", "bkkx-heritage-forms-hit", () => { map.getCanvas().style.cursor = ""; });
+      } catch (err) {
+        console.warn("bkkx: heritage forms failed; the boxes stay", err);
+      } finally {
+        loading = false;
+      }
+      if (!cancelled) apply(wanted());
+    };
+    const sync = () => {
+      if (wanted()) void ensure().then(() => { if (!cancelled) apply(wanted()); });
+      else apply(false);
+    };
+    sync();
+    map.on("zoomend", sync);
+    return () => {
+      cancelled = true;
+      map.off("zoomend", sync);
+    };
+  }, [mapReady, hasHistoricContext, showArchitecturalDetail, evidenceMode]);
 
   // Evidence mode: the same geometry, recoloured by how each height was
   // established. Only the paint changes — no layer is hidden and no
@@ -2013,14 +2278,6 @@ export function AtlasView({ world, embedded = false, initialView, floodEdition =
     const repaint: [string, maplibregl.ExpressionSpecification | string][] = [
       ["bkkx-heritage-detail", evidenceMode ? EVIDENCE_DETAIL_COLOR : HERITAGE_DETAIL_COLOR],
       ["bkkx-heritage-landmarks", evidenceMode ? EVIDENCE_LANDMARK_COLOR : HERITAGE_LANDMARK_COLOR],
-      // Same expression as the detail layer: every roof part carries its
-      // building's height_source, so a roofed hall keeps its evidence colour.
-      [
-        "bkkx-temple-roofs",
-        evidenceMode
-          ? EVIDENCE_DETAIL_COLOR
-          : (["coalesce", ["get", "material_color"], "#c4572c"] as maplibregl.ExpressionSpecification),
-      ],
       [
         "bkkx-hero-monuments",
         evidenceMode
@@ -2205,7 +2462,7 @@ export function AtlasView({ world, embedded = false, initialView, floodEdition =
   }, [weatherMode, pm25]);
 
   return (
-    <main className={`atlas-page${embedded ? " is-embedded" : ""}${floodEdition ? " is-flood" : ""}`}>
+    <main className={`atlas-page${embedded ? " is-embedded" : ""}${embedded && phoneChrome ? " is-phone-chrome" : ""}${floodEdition ? " is-flood" : ""}${hydrated ? " is-hydrated" : ""}`}>
       {!embedded && <header className="atlas-header">
         <Link className="wordmark" href="/" aria-label="BKKxC(ulture) home">
           <span>BKK</span>
@@ -2225,8 +2482,14 @@ export function AtlasView({ world, embedded = false, initialView, floodEdition =
           <a href="https://shophouses.nonarkara.org" title="Shophouse Metropolis">Shophouses</a>
           <a href="https://atlas.nonarkara.org" title="The operational city twin">Digital twin</a>
           <Link href="/warroom">War room</Link>
-          <a className="atlas-download" href={world.download} target="_blank" rel="noreferrer">
-            Download world <span aria-hidden="true">↓</span>
+          <a
+            className="atlas-download"
+            href={world.download}
+            target="_blank"
+            rel="noreferrer"
+            title={`Download the ${world.name} Minecraft world`}
+          >
+            <span className="atlas-download-label">Download world</span> <span aria-hidden="true">↓</span>
           </a>
         </nav>
       </header>}
@@ -2244,6 +2507,7 @@ export function AtlasView({ world, embedded = false, initialView, floodEdition =
 
         {embedded && hasHistoricContext && (
           <div className="atlas-embed-tools" aria-label="Map layers">
+            <div className="atlas-embed-tools-scroll">
             <span className="atlas-embed-tools-label">Explore</span>
             <button
               type="button"
@@ -2252,7 +2516,7 @@ export function AtlasView({ world, embedded = false, initialView, floodEdition =
               aria-pressed={showPoi.oldtown}
               title="Solid lines: high-confidence documented axes. Dashed lines: curated connections."
             >
-              ▥ Rowhouses {poiCounts.oldtown}
+              Rowhouses {poiCounts.oldtown}
             </button>
             <button
               type="button"
@@ -2292,7 +2556,7 @@ export function AtlasView({ world, embedded = false, initialView, floodEdition =
               aria-pressed={showMobility}
               title="Solid lines are rail; dotted lines are scheduled boat and ferry services."
             >
-              ⛴ Transit
+              ≋ Transit
             </button>
             <button
               type="button"
@@ -2300,9 +2564,14 @@ export function AtlasView({ world, embedded = false, initialView, floodEdition =
               onClick={() => setShowHeritage((prev) => !prev)}
               aria-pressed={showHeritage}
             >
-              🏛 Register {FINEARTS_HERITAGE_SITES.length}
+              ◆ Register {FINEARTS_HERITAGE_SITES.length}
             </button>
-            <details className="atlas-embed-more">
+            </div>
+            <details
+              className="atlas-embed-more"
+              ref={moreLayersRef}
+              onToggle={(event) => { if (event.currentTarget.open) setMapKeyOpen(false); }}
+            >
               <summary>More layers +</summary>
               <div>
                 <button
@@ -2376,13 +2645,19 @@ export function AtlasView({ world, embedded = false, initialView, floodEdition =
             </details>
           )}
           {hasHistoricContext && (
-            <details className="atlas-map-key" open={!floodEdition}>
+            <details
+              className="atlas-map-key"
+              open={mapKeyOpen}
+              onToggle={(event) => {
+                setMapKeyOpen(event.currentTarget.open);
+                if (event.currentTarget.open) moreLayersRef.current?.removeAttribute("open");
+              }}
+            >
             <summary>Map key</summary>
             <div>
               {showArchitecturalDetail && !evidenceMode ? <span><i className="key-building key-fabric" />Old Town full footprints</span> : null}
               {showArchitecturalDetail && !evidenceMode ? <span><i className="key-building key-landmark" />Curated landmark massing</span> : null}
               {showArchitecturalDetail && !evidenceMode ? <span><i className="key-building key-hero" />Evidence-labelled hero model</span> : null}
-              {showArchitecturalDetail && !evidenceMode ? <span><i className="key-building key-roof" />Temple hall · roof by type</span> : null}
               {showArchitecturalDetail && showRowhouseCandidates && !evidenceMode ? <span><i className="key-building key-candidate" />Screened shophouses · statutory storeys</span> : null}
               {showPoi.oldtown ? <span><i className="key-line key-rowhouse" />Documented rowhouse</span> : null}
               {showPoi.oldtown ? <span><i className="key-line key-rowhouse key-dashed" />Interpretive corridor</span> : null}
@@ -2415,17 +2690,14 @@ export function AtlasView({ world, embedded = false, initialView, floodEdition =
           >
             {viewLinkCopied ? "✓ View link copied" : "⧉ Cite this view"}
           </button>
-          {/* The live coordinates are hidden from screen readers (they change
-              on every mouse move); the shortcuts button beside them is not. */}
           {basemapDown ? (
             <p className="atlas-basemap-down" role="status">
-              Basemap unreachable — streets and the city&rsquo;s generic buildings are missing.
-              Every BKKx layer is served from this site and still shown.
+              Basemap unreachable: streets and the city&rsquo;s generic buildings are missing. BKKx&rsquo;s own layers still show.
             </p>
           ) : null}
-          <p className="atlas-cursor-readout">
-            <span ref={cursorReadoutRef} aria-hidden="true">—</span>
-            <span ref={zoomReadoutRef} className="atlas-cursor-zoom" aria-hidden="true">z —</span>
+          <p className="atlas-cursor-readout" aria-hidden="true">
+            <span ref={cursorReadoutRef}>—</span>
+            <span ref={zoomReadoutRef} className="atlas-cursor-zoom">z —</span>
             <button
               type="button"
               className="atlas-shortcuts-hint"
@@ -2468,12 +2740,21 @@ export function AtlasView({ world, embedded = false, initialView, floodEdition =
         )}
 
         {/* Full Atmosphere & Tour deck belongs to the standalone atlas. */}
-        {!embedded && <div className="atlas-control-overlay">
+        {!embedded && <div className={`atlas-control-overlay${deckStateClass}`}>
           <div className="control-section">
-            <div className="control-header">
-              <span>ATMOSPHERE ENGINE</span>
+            <button
+              type="button"
+              className="control-header control-toggle"
+              aria-expanded={hydrated ? deckOpen : undefined}
+              aria-controls="atlas-deck-body"
+              onClick={() => setDeckChoice(!deckOpen)}
+            >
+              <span>Atmosphere &amp; layers</span>
               {isTourPlaying && <span className="tour-live-badge">TOUR ACTIVE</span>}
-            </div>
+              <span className="control-toggle-glyph" aria-hidden="true" />
+            </button>
+
+            <div className="control-body" id="atlas-deck-body">
 
             <button
               onClick={() => {
@@ -2488,7 +2769,7 @@ export function AtlasView({ world, embedded = false, initialView, floodEdition =
               }}
               className={`tour-play-btn ${isTourPlaying ? "is-playing" : ""}`}
             >
-              {isTourPlaying ? "⏸ Pause Cinematic Tour" : "▶ Start Cinematic Tour"}
+              {isTourPlaying ? "❚❚ Pause Cinematic Tour" : "▶ Start Cinematic Tour"}
             </button>
 
             <div className="control-row">
@@ -2507,8 +2788,9 @@ export function AtlasView({ world, embedded = false, initialView, floodEdition =
                     className={timeMode === t ? "active" : ""}
                     title={t === "realtime" ? "Live Bangkok Time" : t}
                     aria-label={t === "realtime" ? "Switch to live local time" : `Switch to ${t} lighting`}
+                    aria-pressed={timeMode === t}
                   >
-                    {t === "realtime" ? "🕒" : t === "sunrise" ? "🌅" : t === "noon" ? "☀️" : t === "sunset" ? "🌇" : "🌙"}
+                    {TIME_LABELS[t]}
                   </button>
                 ))}
               </div>
@@ -2532,8 +2814,9 @@ export function AtlasView({ world, embedded = false, initialView, floodEdition =
                     }}
                     className={weatherMode === w ? "active" : ""}
                     aria-label={w === "clear" ? "Switch to clear sky" : w === "rainy" ? "Switch to rain overlay" : "Switch to PM2.5 smog haze"}
+                    aria-pressed={weatherMode === w}
                   >
-                    {w === "clear" ? "☀️ Clear" : w === "rainy" ? "🌧️ Rain" : "🌫️ Smog"}
+                    {w === "clear" ? "Clear" : w === "rainy" ? "Rain" : "Smog"}
                   </button>
                 ))}
               </div>
@@ -2590,7 +2873,7 @@ export function AtlasView({ world, embedded = false, initialView, floodEdition =
                     aria-pressed={showHeritage}
                     aria-label="Toggle Fine Arts Department Heritage Sites"
                   >
-                    🏛️ Heritage ({FINEARTS_HERITAGE_SITES.length})
+                    ◆ Heritage ({FINEARTS_HERITAGE_SITES.length})
                   </button>
                   <button
                     type="button"
@@ -2611,17 +2894,21 @@ export function AtlasView({ world, embedded = false, initialView, floodEdition =
                     aria-pressed={showMobility}
                     aria-label="Toggle public transport for heritage exploration"
                   >
-                    ⛴ Public transport
+                    ≋ Public transport
                   </button>
                   <button
                     type="button"
                     onClick={() => setShowAerosol((prev) => !prev)}
                     className={`layer-toggle-btn aerosol-toggle ${showAerosol ? "active" : ""}`}
                     aria-pressed={showAerosol}
-                    aria-label="Toggle NASA satellite aerosol optical depth"
-                    title="Regional Terra + Aqua composite; not a street-level pollution sensor."
+                    aria-label={`Toggle NASA satellite aerosol optical depth, observation ${aerosolDate}`}
+                    title={`Regional Terra + Aqua composite, ${aerosolDate}; not a street-level pollution sensor.`}
                   >
-                    ◉ Satellite aerosol · {aerosolDate}
+                    ◉ Satellite aerosol
+                    {/* The date is the layer's data, not the control's name. On one
+                        line the button cut it off — "◉ Satellite aeros…" — so the
+                        reader never saw which observation they were looking at. */}
+                    <span className="aerosol-date">{aerosolDate}</span>
                   </button>
                   <button
                     type="button"
@@ -2634,13 +2921,16 @@ export function AtlasView({ world, embedded = false, initialView, floodEdition =
                     ◫ Candidates ({ROWHOUSE_CANDIDATE_SUMMARY.candidate_count.toLocaleString()})
                   </button>
                 </div>
+                <details className="control-notes">
+                  <summary>About these layers · sources</summary>
                 <small className="control-source-note">
-                  Old Town 3D: {HERITAGE_DETAIL_COUNT.toLocaleString()} full-resolution OSM footprints + {HERITAGE_LANDMARK_PART_COUNT} curated landmark parts + {HERO_MONUMENT_PART_COUNT} hero parts across Wat Arun, Wat Phra Kaew, Wat Pho, Loha Prasat, the palace prasats and the Golden Mount, {ROOFED_BUILDINGS} temple halls, pavilions and chedis re-massed with roofs by type, with the {EVIDENCE_HIDDEN} boxes the hero models replace hidden; {EVIDENCE_CANDIDATES.extruded.toLocaleString()} screened shophouses extruded at statutory storey heights where no OSM footprint stands, {EVIDENCE_CANDIDATES.onDetailBox.toLocaleString()} outlined only where one does.
+                  Old Town 3D: {HERITAGE_DETAIL_COUNT.toLocaleString()} full-resolution OSM footprints + {HERITAGE_LANDMARK_PART_COUNT} curated landmark parts + {HERO_MONUMENT_PART_COUNT} hero parts across Wat Arun, Wat Phra Kaew, Wat Pho, Loha Prasat, the palace prasats and the Golden Mount, with the {EVIDENCE_HIDDEN} boxes the hero models replace hidden; {EVIDENCE_CANDIDATES.extruded.toLocaleString()} screened shophouses extruded at statutory storey heights where no OSM footprint stands, {EVIDENCE_CANDIDATES.onDetailBox.toLocaleString()} outlined only where one does.
                   {" "}{HERITAGE_DETAIL_NOTE}{" "}
                   Conservation geometry is off by default and illustrative. {BKK_URBAN_ZONING_NOTE}
                   {" "}{HERITAGE_MOBILITY_NOTE} NASA aerosol is a dated regional optical-depth
                   composite, not street-level PM2.5. Screened shophouse fabric is on by default as 3D massing and remains unverified.
                 </small>
+                </details>
               </div>
             )}
 
@@ -2670,7 +2960,7 @@ export function AtlasView({ world, embedded = false, initialView, floodEdition =
                       }
                     >
                       <span className="poi-chip-dot" aria-hidden="true" />
-                      {layer.icon} {layer.label} ({poiCounts[layer.kind]})
+                      {layer.label} ({poiCounts[layer.kind]})
                     </button>
                   ))}
                 </div>
@@ -2704,6 +2994,7 @@ export function AtlasView({ world, embedded = false, initialView, floodEdition =
                 </div>
               </div>
             )}
+            </div>
           </div>
         </div>}
 
@@ -2729,10 +3020,10 @@ export function AtlasView({ world, embedded = false, initialView, floodEdition =
             >
               <div className="heritage-card-header">
                 <div className="heritage-badge-group">
-                  <span className="heritage-reg-badge">{primary.mode.includes("boat") || primary.mode.includes("ferry") ? "⛴" : "●"} Public transport</span>
+                  <span className="heritage-reg-badge">{primary.mode.includes("boat") || primary.mode.includes("ferry") ? "≋" : "●"} Public transport</span>
                   <span className="heritage-era-badge">{primary.shortName}</span>
                 </div>
-                <button type="button" className="heritage-close-btn" onClick={() => setSelectedMobility(null)} aria-label="Close transport details">✕</button>
+                <button type="button" className="heritage-close-btn" onClick={() => setSelectedMobility(null)} aria-label="Close transport details">Close</button>
               </div>
               <h4>{service?.name ?? stop?.name}</h4>
               <p className="heritage-thai" lang="th">{service?.thai ?? stop?.thai}</p>
@@ -2777,7 +3068,7 @@ export function AtlasView({ world, embedded = false, initialView, floodEdition =
                 }}
                 aria-label="Close camera"
               >
-                ✕
+                Close
               </button>
             </div>
             <h4>{selectedCamera.name}</h4>
@@ -2855,7 +3146,7 @@ export function AtlasView({ world, embedded = false, initialView, floodEdition =
                   <span className="heritage-era-badge">to {Number(selectedArchitecture.height)} m</span>
                 ) : null}
               </div>
-              <button type="button" className="heritage-close-btn" onClick={() => setSelectedArchitecture(null)} aria-label="Close architectural details">✕</button>
+              <button type="button" className="heritage-close-btn" onClick={() => setSelectedArchitecture(null)} aria-label="Close architectural details">Close</button>
             </div>
             <h4>{selectedArchitecture.name_en ?? selectedArchitecture.name ?? "Old Town landmark part"}</h4>
             {selectedArchitecture.name_en && selectedArchitecture.name ? (
@@ -2902,7 +3193,7 @@ export function AtlasView({ world, embedded = false, initialView, floodEdition =
                 <span className="heritage-reg-badge">◫ {selectedCandidate.candidate_strength}</span>
                 <span className="heritage-era-badge">score {Number(selectedCandidate.morphology_score).toFixed(3)}</span>
               </div>
-              <button type="button" className="heritage-close-btn" onClick={() => setSelectedCandidate(null)} aria-label="Close candidate details">✕</button>
+              <button type="button" className="heritage-close-btn" onClick={() => setSelectedCandidate(null)} aria-label="Close candidate details">Close</button>
             </div>
             <h4>{selectedCandidate.cluster_name}</h4>
             <p className="heritage-desc">
@@ -2956,7 +3247,7 @@ export function AtlasView({ world, embedded = false, initialView, floodEdition =
             )}
             <div className="heritage-card-header">
               <div className="heritage-badge-group">
-                <span className="heritage-reg-badge">🏛️ {selectedHeritage.regId}</span>
+                <span className="heritage-reg-badge">◆ {selectedHeritage.regId}</span>
                 <span className="heritage-era-badge">{selectedHeritage.era}</span>
               </div>
               <button
@@ -2965,7 +3256,7 @@ export function AtlasView({ world, embedded = false, initialView, floodEdition =
                 onClick={() => setSelectedHeritage(null)}
                 aria-label="Close heritage details"
               >
-                ✕
+                Close
               </button>
             </div>
             <h4>{selectedHeritage.name}</h4>
@@ -3039,7 +3330,7 @@ export function AtlasView({ world, embedded = false, initialView, floodEdition =
                   onClick={() => setSelectedPoi(null)}
                   aria-label="Close POI details"
                 >
-                  ✕
+                  Close
                 </button>
               </div>
               {p.kind === "oldtown" && p.photo ? (

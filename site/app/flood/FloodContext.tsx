@@ -1,12 +1,12 @@
 "use client";
 import {useEffect,useMemo,useState,type RefObject} from 'react';
 import type {Map as MapLibreMap,GeoJSONSource,MapLayerMouseEvent} from 'maplibre-gl';
-import {nearbyGauges,parseRain,parseBulletin,parseProxiedBulletin,readingCurrent,type Gauge,type RoadRecord} from './context-data';
+import {nearbyGauges,parseRain,parseProxiedBulletin,readingCurrent,type Gauge} from './context-data';
 import type {FloodReport} from './evidence';
 const source='flood-rain-gauges',layer='flood-rain-points';
 export function FloodContext({mapRef,ready,selected,thai,now,reload,reduced}:{mapRef:RefObject<MapLibreMap|null>;ready:boolean;selected:FloodReport|null;thai:boolean;now:number;reload:number;reduced:boolean}){
-  const [rain,setRain]=useState<ReturnType<typeof parseRain>|null>(null),[bulletin,setBulletin]=useState<ReturnType<typeof parseBulletin>|null>(null);
-  const [roads,setRoads]=useState<RoadRecord[]>([]),[briefStale,setBriefStale]=useState(false),[briefErrors,setBriefErrors]=useState<Record<string,string>>({});
+  const [rain,setRain]=useState<ReturnType<typeof parseRain>|null>(null),[dds,setDds]=useState<ReturnType<typeof parseProxiedBulletin>|null>(null);
+  const bulletin=dds?.bulletin, roads=dds?.roads??[], briefErrors=dds?.errors??{};
   const [recurrence,setRecurrence]=useState<{roads:{district:string;road:string;areas:string[];years:string[];events:number;maxHeightCm:number|null}[];fetchedAt:string}|null>(null);
   const [rainError,setRainError]=useState(false),[ddsError,setDdsError]=useState(false),[show,setShow]=useState(true),[gauge,setGauge]=useState<Gauge|null>(null);
   const t=(th:string,en:string)=>thai?th:en;
@@ -14,7 +14,7 @@ export function FloodContext({mapRef,ready,selected,thai,now,reload,reduced}:{ma
   useEffect(()=>{let active=true;const ctrl=new AbortController();
     async function load(){await Promise.all([
       (async()=>{try{const r=await fetch('/api/live/rain',{signal:AbortSignal.any([ctrl.signal,AbortSignal.timeout(12000)])});if(!r.ok)throw Error();const j=parseRain(await r.json());if(active){setRain(j);setRainError(false);}}catch{if(active)setRainError(true);}})(),
-      (async()=>{try{const r=await fetch('/api/flood/bulletin',{signal:AbortSignal.any([ctrl.signal,AbortSignal.timeout(15000)])});if(!r.ok)throw Error();const j=parseProxiedBulletin(await r.json());if(active){setBulletin(j.bulletin);setRoads(j.roads);setBriefStale(j.stale);setBriefErrors(j.errors);setDdsError(false);}}catch{if(active)setDdsError(true);}})(),
+      (async()=>{try{const r=await fetch('/api/flood/bulletin',{signal:AbortSignal.any([ctrl.signal,AbortSignal.timeout(15000)])});if(!r.ok)throw Error();const j=parseProxiedBulletin(await r.json());if(active){setDds(j);setDdsError(false);}}catch{if(active)setDdsError(true);}})(),
       // Five-year recurrence is a validated snapshot, not a live feed: it
       // changes when a yearly table drops, not by the minute. A failed fetch
       // hides the section; it never invents a dry history.
@@ -36,7 +36,7 @@ export function FloodContext({mapRef,ready,selected,thai,now,reload,reduced}:{ma
   const activeGauge=gauge&&rain?.stations.find(s=>s.id===gauge.id);
   function focus(s:Gauge){setGauge(s);mapRef.current?.flyTo({center:[s.lng,s.lat],zoom:14,pitch:50,duration:reduced?0:900});}
   function reading(s:Gauge){return <><strong>{s.name}</strong><span>{t('1 ชม.','1 h')}: {s.hour1Mm??'—'} mm · {t('24 ชม.','24 h')}: {s.mm} mm</span><span>{s.agency} / ThaiWater · {stamp(s.observedAt)}</span><span>{current(s)?t('ค่าที่วัดได้ · ภายใน 2 ชม.','Observed · within 2 h'):t('ข้อมูลเก่า / ไม่ทราบอายุ / สำเนาเดิม','STALE / age unknown / previous copy')}</span></>;}
-  return <section className="flood-context" aria-label="Rain and drainage evidence">
+  return <section className="flood-context" aria-label="Rain and drainage evidence" lang={thai?'th':'en'}>
     <button aria-pressed={show} onClick={()=>setShow(!show)}>{t('○ สถานีฝน','○ Rain gauges')}: {show?'ON':'OFF'}</button>
     <p className="flood-meta">{t('วงโปร่ง = สถานีฝน · จุดทึบ = รายงานน้ำท่วม','Hollow rings = rain gauges · filled dots = flood reports')}</p>
     {rainError&&<p role="status">{t('ฝน: เชื่อมต่อไม่ได้ สำเนาเดิมถ้ามี','Rain: connection failed; previous copy if available')}</p>}
@@ -54,7 +54,10 @@ export function FloodContext({mapRef,ready,selected,thai,now,reload,reduced}:{ma
     </details>
     <details><summary>{t('ถนนที่ สนน. รายงานว่าท่วม','Roads DDS reported flooded')} {roads.length||'—'}</summary>
       <p>{t('บันทึกวันที่จากรายงานเช้า สนน. · ไม่ใช่คำสั่งปิดถนน และไม่ใช่การบอกว่าเส้นไหนผ่านได้','Dated DDS morning-report records · not closure orders and not passability advice')}</p>
-      {(briefStale||ddsError)&&<p role="status">{t('สำเนาเก่า / ดึงไม่ได้ · อย่าอ่านเป็นสถานการณ์ขณะนี้','STALE COPY / unreachable · do not read as the current situation')}</p>}
+      {(!ddsError&&dds?.roadsState==='unavailable'||ddsError&&!roads.length)
+        ?<p role="status">{t('ไม่มีข้อมูลรายงานถนน · ไม่ได้แปลว่าถนนแห้ง','Road records unavailable · not evidence of dry roads.')}</p>
+        :(ddsError||dds?.roadsState==='previous')&&<p role="status">{t('สำเนาเก่าหรือไม่ครบ · ไม่ใช่สถานการณ์ขณะนี้','Older or incomplete copy · not current road conditions.')}</p>}
+      {dds?.roadsFetchedAt&&<p className="flood-meta">{t('ดึงสำเนารายงานถนนเมื่อ','Road copy retrieved')} {stamp(dds.roadsFetchedAt)}</p>}
       {Object.keys(briefErrors).length>0&&<p className="flood-meta">{t('ต้นทางแจ้งข้อจำกัดเอง','The source flags its own limits')}: {Object.entries(briefErrors).map(([k,v])=>`${k}: ${v}`).join(' · ')}</p>}
       <div className="flood-list">{roads.map(r=><div key={r.id} className="flood-road-record">
         <strong>{[r.district,r.road].filter(Boolean).join(' · ')||t('ไม่ระบุถนน','Road unnamed')}</strong>
@@ -62,7 +65,7 @@ export function FloodContext({mapRef,ready,selected,thai,now,reload,reduced}:{ma
         <span>{r.depthCm!==null?`${r.depthCm} cm`:t('ไม่ระบุความลึก','depth unknown')}{r.lengthM!==null?` · ${r.lengthM} m`:''}{r.lanes?` · ${r.lanes}`:''}</span>
         <span>{t('ท่วม','Flooded')} {stamp(r.floodedAt)} → {r.clearedAt?stamp(r.clearedAt):t('ยังไม่บันทึกการคลี่คลาย · อาจยังท่วมอยู่','clearance unrecorded · possibly still flooded')}</span>
       </div>)}</div>
-      {!roads.length&&!ddsError&&<p>{t('ไม่มีบันทึกถนนในช่วงรายงานนี้ ไม่ได้แปลว่าถนนแห้ง','No road records in this bulletin window — not evidence of dry roads.')}</p>}
+      {!roads.length&&!ddsError&&dds?.roadsState==='reported'&&<p>{t('ไม่มีบันทึกถนนในช่วงรายงานนี้ ไม่ได้แปลว่าถนนแห้ง','No road records in this bulletin window — not evidence of dry roads.')}</p>}
     </details>
     {recurrence&&<details><summary>{t('ถนนที่ท่วมซ้ำทุกปี','Roads that flood every year')}</summary>
       <p>{t('บันทึก สนน. รายปี 2021–2025 (CC-BY) · ความถี่ในอดีต ไม่ใช่สถานการณ์ขณะนี้','Annual DDS records 2021–2025 (CC-BY) · past frequency, not the current situation')}</p>

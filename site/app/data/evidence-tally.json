@@ -6,11 +6,11 @@
     "/data/bangkok-rowhouse-footprint-candidates.geojson"
   ],
   "byTier": {
-    "official": 19,
+    "official": 7,
     "measured": 5986,
-    "curated": 143,
+    "curated": 132,
     "typological": 243,
-    "inferred": 4333
+    "inferred": 4309
   },
   "detailSources": {
     "override-id": 7,
@@ -25,18 +25,14 @@
     "clamped": 1
   },
   "heroConfidences": {
-    "official-envelope": 19,
-    "interpretive-proportion": 76,
-    "interpretive-envelope": 89
+    "official-envelope": 7,
+    "interpretive-proportion": 16,
+    "interpretive-envelope": 65
   },
-  "landmarks": 12,
+  "landmarks": 61,
   "hidden": {
     "detail": 13,
     "landmarks": 12
-  },
-  "roofed": {
-    "detail": 464,
-    "landmarkTwins": 49
   },
   "candidateBases": {
     "modal-storeys": 1023,
@@ -46,5 +42,5 @@
     "extruded": 1266,
     "onDetailBox": 1167
   },
-  "total": 10724
+  "total": 10677
 }

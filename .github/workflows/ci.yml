@@ -19,8 +19,14 @@ jobs:
       run:
         working-directory: site
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      # Pinned to commit SHAs, matching security.yml in this repo. These were
+      # floating `@v4` / `@v5` tags: a tag is mutable by whoever owns the
+      # action, and this job runs third-party code on every pull request,
+      # including from forks. SHAs resolved from the GitHub API at these tags.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 22
           cache: npm
@@ -36,10 +42,13 @@ jobs:
         run: git diff --exit-code --stat -- public/data app/data
       - run: npx tsc --noEmit
       - run: npm run lint
+      # The repo guard runs first, then every test file. CI previously ran only
+      # rendered-html.test.mjs, so four of five test files never ran here and a
+      # broken test command could merge green. verify-repo checks that this
+      # workflow names the same files `npm test` names, so the two cannot drift.
+      - run: npm run verify:repo
+      - run: node --experimental-strip-types --test tests/flood-evidence.test.mjs tests/cv/detect.test.mjs tests/cv/flood-evidence.test.mjs tests/heritage-forms.test.mjs tests/slender.test.mjs tests/old-town-cover.test.mjs tests/immutable-data.test.mjs tests/shophouse-typology.test.mjs tests/maplibre-runtime.test.mjs tests/maplibre-labels.test.mjs tests/build-id.test.mjs tests/pageview-request.test.mjs tests/pageview-caps.test.mjs tests/sitemap.test.mjs tests/city-glance.test.mjs tests/asset-manifest.test.mjs tests/audit-instruments.test.mjs tests/emit-maplibre-worker.test.mjs
       - run: node --test tests/rendered-html.test.mjs
-      # The flood-evidence rules and the camera water screening ported from
-      # FloodDash (app/cv). Pure functions over synthetic frames: no network.
-      - run: node --experimental-strip-types --test tests/flood-evidence.test.mjs tests/cv/detect.test.mjs tests/cv/flood-evidence.test.mjs
       # The world-pipeline scripts are pure arithmetic with no heavy
       # dependency, precisely so their geometry can be checked here rather
       # than only on an operator's machine with amulet-core installed.
@@ -50,7 +59,6 @@ jobs:
           python3 scripts/test-build-rattanakosin-water-and-walls.py
           python3 scripts/test-build-shophouse-fabric.py
           python3 scripts/test-hide-under-heroes.py
-          python3 scripts/test-build-temple-roofs.py
           python3 scripts/test-cap-default-heights.py
           python3 scripts/test-flag-row-strips.py
           python3 scripts/test-flag-candidates-over-detail.py
@@ -80,13 +88,16 @@ jobs:
       # Only this step moves; the geometry suites above stay on the runner's
       # own Python, which is the version that caught the sum() difference in
       # the first place, and math.fsum now makes the output agree on both.
-      - uses: actions/setup-python@v5
+      # Adapted from PR #25, b311338: amulet-core's ~=1.0 constraint admits
+      # amulet-leveldb 1.1.0, whose source build needs CMake 4.1/C++20.
+      # Keep the tested 1.0.7 source build on Python 3.11; do not move Python.
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.11"
       - name: world pipeline writes
         working-directory: .
         run: |
-          python3 -m pip install --quiet amulet-core==1.9.45 shapely
+          python3 -m pip install --quiet amulet-core==1.9.45 "amulet-leveldb==1.0.7" shapely
           python3 -c "import sys, amulet, shapely; print('python', sys.version.split()[0], '· amulet ok')"
           python3 scripts/test-apply-to-fixture-world.py
           python3 scripts/test-apply-rattanakosin-to-world.py

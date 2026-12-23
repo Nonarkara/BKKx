@@ -1,5 +1,6 @@
 import {normalizeTraffic} from '../app/flood/evidence.ts';
 import {normalizeRoads} from '../app/flood/roads.ts';
+import {observationTime,type DdsRoadsState} from '../app/flood/context-data.ts';
 const DDS_BRIEFING='https://flood.nonarkara.org/api/dds/briefing';
 export async function floodEvidenceResponse():Promise<Response> {
   try {
@@ -19,6 +20,7 @@ export async function floodEvidenceResponse():Promise<Response> {
 export type DdsBulletin = {
   ok:boolean;fetchedAt:string;source:string;
   data?:{date:string|null;bulletinFetchedAt:string|null;stale:boolean;bulletinStale:boolean;errors:Record<string,string>;
+    roadsFetchedAt:string|null;roadsState:DdsRoadsState;
     stations:{name:string;level:number;critical:number;observedAt:string|null}[];
     roads:{id:string;date:string|null;district:string|null;road:string|null;location:string|null;depthCm:number|null;lengthM:number|null;lanes:string|null;floodedAt:string|null;clearedAt:string|null;status:string}[];
     rain:{name:string;lat:number|null;lng:number|null;obsTime:string|null;ageMin:number|null;rain1h:number|null;rain24h:number|null;confidence:string|null}[]};
@@ -41,7 +43,8 @@ export function normalizeBulletin(raw:unknown):DdsBulletin['data']{
   }
   const roads:NonNullable<DdsBulletin['data']>['roads'] = [];
   const rr=r.roads&&typeof r.roads==='object'?(r.roads as Record<string,unknown>):{};
-  if(Array.isArray(rr.records))for(const v of rr.records){
+  const roadRows=Array.isArray(rr.records)?rr.records:null;
+  if(roadRows)for(const v of roadRows){
     if(!v||typeof v!=='object')continue;
     const s=v as Record<string,unknown>,id=cleanText(s.id);
     if(!id)continue;
@@ -62,19 +65,28 @@ export function normalizeBulletin(raw:unknown):DdsBulletin['data']{
   const errs=r.errors&&typeof r.errors==='object'?r.errors:{};
   const errors:Record<string,string>={};
   for(const[k,v]of Object.entries(errs))if(typeof v==='string'&&v)errors[k]=v;
+  const roadsFetchedAt=observationTime(rr.fetchedAt);
+  const overallStale=r.stale===true;
+  const incompleteRoads=!roadRows||roads.length!==roadRows.length||!roadsFetchedAt||
+    overallStale||rr.stale===true||Boolean(errors.roads);
+  // An actual empty extract is evidence of zero records in that window.
+  // A stale, missing or unreadable extract is not an observed zero.
+  const roadsState:DdsRoadsState=incompleteRoads?(roads.length?'previous':'unavailable'):'reported';
   return {date:cleanText(b.date),bulletinFetchedAt:cleanText(b.fetchedAt),
-    stale:(r as Record<string,unknown>).stale===true||b.stale===true,
-    bulletinStale:b.stale===true,errors,stations,roads,rain};
+    stale:overallStale||b.stale===true||roadsState!=='reported',
+    bulletinStale:overallStale||b.stale===true,roadsFetchedAt,roadsState,errors,stations,roads,rain};
 }
 export async function floodBulletinResponse():Promise<Response>{
   const fetchedAt=new Date().toISOString();
+  const unavailable=(reason:string)=>Response.json({ok:false,fetchedAt,source:DDS_BRIEFING,reason},
+    {status:503,headers:{'Cache-Control':'no-store'}});
   try{
     const r=await fetch(DDS_BRIEFING,{signal:AbortSignal.timeout(10000),headers:{accept:'application/json','user-agent':'BKKx/1.0 (+https://bkk.nonarkara.org)'}});
-    if(!r.ok)return Response.json({ok:false,fetchedAt,source:DDS_BRIEFING,reason:`DDS briefing returned HTTP ${r.status}. Dated canal and road records are unavailable; this says nothing about current water.`},{headers:{'Cache-Control':'no-store'}});
-    const data=normalizeBulletin(await r.json().catch(()=>null));
+    if(!r.ok)return unavailable(`DDS briefing returned HTTP ${r.status}. Dated canal and road records are unavailable; this says nothing about current water.`);
+    const data=normalizeBulletin(await r.json());
     return Response.json({ok:true,fetchedAt,source:DDS_BRIEFING,data},{headers:{'Cache-Control':'public, max-age=900, s-maxage=900, stale-while-revalidate=3600','x-bkkx-live':'hit'}});
-  }catch(e){
-    return Response.json({ok:false,fetchedAt,source:DDS_BRIEFING,reason:`DDS briefing unreachable: ${(e as Error)?.message??'unknown error'}. Dated records unavailable; this says nothing about current water.`},{headers:{'Cache-Control':'no-store'}});
+  }catch{
+    return unavailable('DDS briefing unavailable or unreadable. Dated records are unavailable; this says nothing about current water.');
   }
 }
 
@@ -91,3 +103,42 @@ export async function floodRoadsResponse():Promise<Response>{
     return Response.json({error:`Flooded roads unavailable (${(e as Error)?.message??'unknown'}); absence does not mean dry streets.`},{status:503,headers:{'Cache-Control':'no-store'}});
   }
 }
+
+// Water endpoints proxied from atlas.nonarkara.org (the operational city twin).
+// BKKx is the heritage/cultural site; water data lives on atlas. Proxying
+// same-origin keeps visitor IPs off third hosts and gives BKKx readers
+// real-time water data without cross-origin fetches.
+// Preserve upstream timestamps and source attribution, including absent or
+// unknown ages. A successful relay is not a new observation. Relay metadata
+// belongs in separate headers, never over the source payload's fields.
+const WATER_ENDPOINTS:Record<string,string>={
+  canalGates:'/api/water/bkk/canal-gates',
+  roadsFlooded:'/api/water/bkk/roads-flooded',
+  dams:'/api/water/bkk/dams',
+  emergencyPoints:'/api/water/bkk/emergency-points',
+  alerts:'/api/water/bkk/alerts',
+  newsWatch:'/api/water/bkk/news-watch',
+  sourcesHealth:'/api/water/bkk/sources-health',
+  roadsXref:'/api/water/bkk/roads-xref',
+};
+const ATLAS_BASE='https://atlas.nonarkara.org';
+async function proxyWater(path:string):Promise<Response>{
+  try{
+    const r=await fetch(`${ATLAS_BASE}${path}`,{signal:AbortSignal.timeout(15000),headers:{accept:'application/json','user-agent':'BKKx/1.0 (+https://bkk.nonarkara.org)'}});
+    if(!r.ok)throw Error(`atlas HTTP ${r.status}`);
+    const body:unknown=await r.json();
+    if(!body||typeof body!=='object'||Array.isArray(body))throw Error('atlas JSON is not an object');
+    return Response.json(body,{headers:{'Cache-Control':'public, max-age=60',
+      'x-bkkx-relayed-at':new Date().toISOString(),'x-bkkx-upstream':`${ATLAS_BASE}${path}`}});
+  }catch(e){
+    return Response.json({ok:false,fetchedAt:new Date().toISOString(),source:`atlas.nonarkara.org${path}`,reason:`Water data unavailable (${(e as Error)?.message??'unknown'}).`},{status:503,headers:{'Cache-Control':'no-store'}});
+  }
+}
+export async function waterCanalGatesResponse():Promise<Response>{return proxyWater(WATER_ENDPOINTS.canalGates);}
+export async function waterRoadsFloodedResponse():Promise<Response>{return proxyWater(WATER_ENDPOINTS.roadsFlooded);}
+export async function waterDamsResponse():Promise<Response>{return proxyWater(WATER_ENDPOINTS.dams);}
+export async function waterEmergencyPointsResponse():Promise<Response>{return proxyWater(WATER_ENDPOINTS.emergencyPoints);}
+export async function waterAlertsResponse():Promise<Response>{return proxyWater(WATER_ENDPOINTS.alerts);}
+export async function waterNewsWatchResponse():Promise<Response>{return proxyWater(WATER_ENDPOINTS.newsWatch);}
+export async function waterSourcesHealthResponse():Promise<Response>{return proxyWater(WATER_ENDPOINTS.sourcesHealth);}
+export async function waterRoadsXrefResponse():Promise<Response>{return proxyWater(WATER_ENDPOINTS.roadsXref);}

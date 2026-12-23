@@ -2,7 +2,9 @@
 import { handleImageOptimization, DEFAULT_DEVICE_SIZES, DEFAULT_IMAGE_SIZES } from "vinext/server/image-optimization";
 import handler from "vinext/server/app-router-entry";
 import { pageviewStats, recordPageview } from "./pageviews";
-import { floodBulletinResponse, floodEvidenceResponse, floodRoadsResponse } from "./flood";
+import { readPageviewRequest } from "./pageview-request";
+import { claimDailyCapacity, parseCap } from "./pageview-caps";
+import { floodBulletinResponse, floodEvidenceResponse, floodRoadsResponse, waterCanalGatesResponse, waterDamsResponse, waterEmergencyPointsResponse, waterAlertsResponse, waterNewsWatchResponse, waterRoadsXrefResponse, waterRoadsFloodedResponse, waterSourcesHealthResponse } from "./flood";
 import {
   handleLiveRain,
   handleLiveCctv,
@@ -17,7 +19,21 @@ import {
 
 interface Env {
   ASSETS: Fetcher;
-  DB: D1Database; // absent in local/preview runs; see the guard on /api/pageview
+  DB: D1Database;
+  /**
+   * The commit this deployment was built from, stamped at deploy time
+   * (site/scripts/deploy.sh). It is reported in the x-bkkx-build header and
+   * in a meta tag, so anyone can tell which bytes are live instead of
+   * taking the deployment's word for it.
+   */
+  BUILD_ID?: string;
+  /**
+   * The ceiling on page-view rows written per Bangkok day. Optional: the
+   * default is 10,000 (see worker/pageview-caps.ts). Env only — never
+   * committed, so the limit is not a value somebody can quietly raise in a
+   * pull request.
+   */
+  PAGEVIEW_DAILY_CAP?: string;
   /** Optional: a JSON camera registry for the war room's CCTV rail. */
   CCTV_SOURCE_URL?: string;
   /** Optional: Longdo Map API key. Env only — never committed. */
@@ -51,25 +67,42 @@ const worker = {
     if (url.pathname === "/api/flood/bulletin" && request.method === "GET") return floodBulletinResponse();
     if (url.pathname === "/api/flood/roads" && request.method === "GET") return floodRoadsResponse();
 
-    // Without the D1 binding (a local or preview run) the counter is off,
-    // and says so, rather than throwing a 500 from inside the handler.
-    if ((url.pathname === "/api/pageview" || url.pathname === "/api/stats") && !env?.DB) {
-      return Response.json(
-        { ok: false, reason: "pageview store not configured (no D1 binding)" },
-        { status: 503, headers: { "cache-control": "no-store" } },
-      );
-    }
+    // Water endpoints proxied from atlas.nonarkara.org (operational city twin).
+    // BKKx is the heritage/cultural site; water data lives on atlas. Proxying
+    // same-origin keeps visitor IPs off third hosts and gives BKKx readers
+    // real-time water data without cross-origin fetches.
+    if (url.pathname === "/api/water/bkk/canal-gates" && request.method === "GET") return waterCanalGatesResponse();
+    if (url.pathname === "/api/water/bkk/roads-flooded" && request.method === "GET") return waterRoadsFloodedResponse();
+    if (url.pathname === "/api/water/bkk/dams" && request.method === "GET") return waterDamsResponse();
+    if (url.pathname === "/api/water/bkk/emergency-points" && request.method === "GET") return waterEmergencyPointsResponse();
+    if (url.pathname === "/api/water/bkk/alerts" && request.method === "GET") return waterAlertsResponse();
+    if (url.pathname === "/api/water/bkk/news-watch" && request.method === "GET") return waterNewsWatchResponse();
+    if (url.pathname === "/api/water/bkk/sources-health" && request.method === "GET") return waterSourcesHealthResponse();
+    if (url.pathname === "/api/water/bkk/roads-xref" && request.method === "GET") return waterRoadsXrefResponse();
 
     if (url.pathname === "/api/pageview" && request.method === "POST") {
-      const body = await request.json().catch(() => ({})) as {
-        path?: unknown;
-        referrer?: unknown;
-      };
+      const body = await readPageviewRequest(request);
+      if (!body.ok) return body.response;
       const cloudflareRequest = request as Request & { cf?: { country?: string } };
 
+      // The day's ceiling on page-view rows, claimed BEFORE the row is
+      // written. Nothing about the visitor is recorded to claim it — the
+      // counter is one row per day. See worker/pageview-caps.ts for why this
+      // is not a per-address limiter.
+      const capacity = await claimDailyCapacity(env.DB, {
+        cap: parseCap(env.PAGEVIEW_DAILY_CAP),
+        now: Date.now(),
+      });
+      if (!capacity.ok) {
+        return Response.json(
+          { ok: false, error: "This site's own page-view count for today is closed." },
+          { status: 429, headers: { "cache-control": "no-store", "retry-after": String(capacity.retryAfter) } },
+        );
+      }
+
       await recordPageview(env.DB, {
-        path: typeof body.path === "string" ? body.path : "/",
-        referrer: typeof body.referrer === "string" ? body.referrer : null,
+        path: body.path,
+        referrer: body.referrer,
         country: cloudflareRequest.cf?.country ?? null,
         language: request.headers.get("accept-language"),
       });
@@ -124,6 +157,14 @@ const worker = {
     }
 
     if (url.pathname === "/api/stats" && request.method === "GET") {
+      // Without the D1 binding (a local or preview run) the counter is off,
+      // and says so, rather than throwing a 500.
+      if (!env?.DB) {
+        return Response.json(
+          { ok: false, reason: "pageview store not configured (no D1 binding)" },
+          { status: 503, headers: { "cache-control": "no-store" } },
+        );
+      }
       return Response.json(await pageviewStats(env.DB), {
         headers: { "cache-control": "public, max-age=60" },
       });
@@ -141,7 +182,7 @@ const worker = {
     }
 
     const upstream = await handler.fetch(request, env, ctx);
-    return withSecurityHeaders(upstream, url);
+    return withSecurityHeaders(upstream, url, env);
   },
 };
 
@@ -153,10 +194,8 @@ const worker = {
 //   script-src      self + YouTube iframe + Cloudflare analytics beacon
 //                   (the zone injects static.cloudflareinsights.com/beacon.min.js
 //                   — without an allowlist CSP would silently kill it)
-//   frame-src       self + YouTube. 'self' is the front door: app/page.tsx
-//                   frames /atlas/historic-core?embed=1, and without it the
-//                   homepage map was refused by its own policy. YouTube is
-//                   the video embeds and the war room's live cams.
+//   frame-src       self (homepage embeds /atlas/historic-core same-origin) +
+//                   YouTube (heritage video embeds & live cams in the war room)
 //   frame-ancestors self (so other sites cannot iframe the heritage shell)
 //   object-src      'none'  (no <embed>, <applet>, etc.)
 //   base-uri        self      (no rogue <base> rewrites)
@@ -172,7 +211,7 @@ const worker = {
 // Also: nosniff, SAMEORIGIN, Referrer-Policy strict-origin-when-cross-origin,
 // Permissions-Policy off for camera/mic/geo (we don't need any of them).
 // All third-party scripts are pinned with SRI (handled in app/loading.tsx).
-function withSecurityHeaders(res: Response, url: URL): Response {
+function withSecurityHeaders(res: Response, url: URL, env?: Env): Response {
   // Skip API + asset endpoints — only HTML/JSON consumed by browsers
   // needs CSP, and adding it to /assets/*.css or *.js breaks the
   // browser's own parser without buying anything.
@@ -187,14 +226,14 @@ function withSecurityHeaders(res: Response, url: URL): Response {
       "content-security-policy",
       [
         "default-src 'self'",
-        "script-src 'self' 'unsafe-inline' https://unpkg.com https://cdn.jsdelivr.net https://www.youtube.com https://static.cloudflareinsights.com",
+        "script-src 'self' 'unsafe-inline' https://unpkg.com https://cdn.jsdelivr.net https://www.youtube.com https://static.cloudflareinsights.com https://www.instagram.com",
         "style-src 'self' 'unsafe-inline' https://unpkg.com",
         "img-src 'self' https: data: blob:",
         "font-src 'self' https://tiles.openfreemap.org data:",
         "connect-src 'self' https:",
         "worker-src 'self' blob:",
         "media-src 'self' blob: https://camerai.iticfoundation.org",
-        "frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com",
+        "frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com https://www.instagram.com",
         "object-src 'none'",
         "base-uri 'self'",
         "form-action 'none'",
@@ -206,6 +245,7 @@ function withSecurityHeaders(res: Response, url: URL): Response {
   headers.set("x-frame-options", "SAMEORIGIN");
   headers.set("referrer-policy", "strict-origin-when-cross-origin");
   headers.set("permissions-policy", "camera=(), microphone=(), geolocation=()");
+  if (env?.BUILD_ID) headers.set("x-bkkx-build", env.BUILD_ID);
   return new Response(res.body, { status: res.status, statusText: res.statusText, headers });
 }
 

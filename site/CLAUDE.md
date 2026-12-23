@@ -6,17 +6,19 @@
 - Do not commit Minecraft world binaries into the website bundle. Link GitHub Release assets.
 - Use `#c9ff38` only for signals, selected state and primary actions — and
   only on the dark Console surfaces (`/worlds`, `/atlas/*`). The Editorial
-  register surfaces use one accent, the oxide seal `#8c2f23`.
+  register surfaces use one accent, Pantone 2025 Mocha Mousse (`#8b5e4b` for text, `#a47864` for fills; owner, 2026-12-05).
 - **BKKx 1.0.0** also exposes the Dao × Palette tokens in `:root` —
   `--palette-rail-blue`, `--palette-paper-*`, `--palette-seal[-deep]`,
   `--palette-gold`, `--palette-jade`, `--palette-signal-yellow`. The
   case-for-bangkok page opts into the Palette seal as its accent;
   the heritage register stays on the oxide seal until a page chooses
   Palette explicitly.
-- The site typeface is **Sao Chingcha** (self-hosted, `public/fonts/`,
-  three weights, declared in `globals.css`). IBM Plex Sans Thai is its
-  fallback; JetBrains Mono carries coordinates and block numbers. Never
-  Inter/Roboto/Poppins/Montserrat/Open Sans/Lato.
+- Interface typography is **Jost + Prompt** (Latin + non-looped Thai),
+  bundled as local assets by the production build. Jost's fallback must
+  name Prompt before a generic family, or the generic steals Thai glyphs.
+  Numbers use tabular figures. Source Serif 4 remains only for the existing
+  English long-form essay. Preserve the typology page's Chinese font.
+  Never Inter/Roboto/Poppins/Montserrat/Open Sans/Lato.
 - Preserve keyboard access and reduced-motion behavior when adding interactions.
 - **BKKx 1.0.0** ships a real defense-in-depth header set on every HTML
   page from the worker (worker/index.ts `withSecurityHeaders`): CSP

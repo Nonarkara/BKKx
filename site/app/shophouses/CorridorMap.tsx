@@ -1,9 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type maplibregl from "maplibre-gl";
+import type * as maplibregl from "maplibre-gl";
+import type { FeatureCollection } from "geojson";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { PROJECTS } from "../data/shophouse-studio";
+import { dataUrl } from "../data/data-url";
 
 // Sukhumvit 71 corridor map. Editorial register: light ground, one accent
 // (the oxide seal), no decorative colour. The candidate footprints carry the
@@ -13,8 +15,8 @@ import { PROJECTS } from "../data/shophouse-studio";
 // as broken rather than zoomed out.
 
 const STYLE = "https://tiles.openfreemap.org/styles/positron";
-const DATA = "/data/sukhumvit71-corridor.geojson";
-const SEAL = "#8c2f23";
+const DATA = dataUrl("/data/sukhumvit71-corridor.geojson");
+const SEAL = "#8b5e4b";
 const INK = "#14140f";
 const PAPER = "#f4f2ec";
 const MAP_FONT = ["Noto Sans Regular"];
@@ -35,7 +37,7 @@ export function CorridorMap() {
     let observer: ResizeObserver | null = null;
 
     void (async () => {
-      const maplibre = (await import("maplibre-gl")).default;
+      const maplibre = await import("maplibre-gl");
       if (disposed || !containerRef.current) return;
 
       const map = new maplibre.Map({
@@ -46,7 +48,7 @@ export function CorridorMap() {
         minZoom: 11,
         renderWorldCopies: false,
         attributionControl: false,
-        antialias: true,
+        canvasContextAttributes: { antialias: true },
       });
       mapRef.current = map;
       map.addControl(new maplibre.NavigationControl({ showCompass: false }), "top-right");
@@ -56,7 +58,7 @@ export function CorridorMap() {
         if (disposed) return;
         try {
           const res = await fetch(DATA);
-          const fc = (await res.json()) as GeoJSON.FeatureCollection & { properties?: Meta };
+          const fc = (await res.json()) as FeatureCollection & { properties?: Meta };
           setMeta(fc.properties ?? null);
 
           map.addSource("corridor", { type: "geojson", data: fc });

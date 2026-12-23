@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type maplibregl from "maplibre-gl";
+import type * as maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { useLocale } from "./i18n/LocaleContext";
 import type { DictKey } from "./i18n/dictionary";
@@ -23,7 +23,7 @@ const REGISTER_URL = "/heritage-register.json";
 // Editorial palette. One accent — gazetted monuments carry it, everything
 // awaiting a decision is ink at reduced weight. Absence of the accent is the
 // information, which is why a second hue is not needed.
-const SEAL = "#8c2f23";
+const SEAL = "#8b5e4b";
 const MUTED_INK = "#8a8578";
 const PAPER = "#f4f2ec";
 
@@ -197,7 +197,7 @@ export function HeritageExplorer() {
     let observer: ResizeObserver | null = null;
 
     void (async () => {
-      const maplibre = (await import("maplibre-gl")).default;
+      const maplibre = await import("maplibre-gl");
       if (disposed || !containerRef.current) return;
 
       map = new maplibre.Map({
@@ -208,7 +208,7 @@ export function HeritageExplorer() {
         minZoom: MIN_ZOOM,
         renderWorldCopies: false,
         attributionControl: false,
-        antialias: true,
+        canvasContextAttributes: { antialias: true },
       });
       mapRef.current = map;
       map.addControl(new maplibre.NavigationControl({ showCompass: false }), "top-right");

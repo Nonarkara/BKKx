@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type maplibregl from "maplibre-gl";
+import type * as maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { QUADRANTS, PRESSURE_TOTAL, SPLITS } from "../data/shophouse-pressure";
+import { dataUrl } from "../data/data-url";
 
 // Every candidate shophouse in the screened set, laid over the Treasury land
 // appraisal that decides its fate. The choropleth is the pressure; the dots
@@ -17,8 +18,8 @@ import { QUADRANTS, PRESSURE_TOTAL, SPLITS } from "../data/shophouse-pressure";
 // minZoom per §11.9: below 9 the world repeats and the map reads as broken.
 
 const STYLE = "https://tiles.openfreemap.org/styles/positron";
-const POINTS = "/data/shophouse-pressure.geojson";
-const DISTRICTS = "/data/bkk-land-price.geojson";
+const POINTS = dataUrl("/data/shophouse-pressure.geojson");
+const DISTRICTS = dataUrl("/data/bkk-land-price.geojson");
 const INK = "#111014";
 
 type Q = (typeof QUADRANTS)[number]["id"];
@@ -41,7 +42,7 @@ export function PressureMap() {
     let disposed = false;
 
     void (async () => {
-      const maplibre = (await import("maplibre-gl")).default;
+      const maplibre = await import("maplibre-gl");
       if (disposed || !containerRef.current) return;
 
       const map = new maplibre.Map({
@@ -198,7 +199,7 @@ export function PressureMap() {
 
       <p className="sh-fig-note">
         Showing {shown.toLocaleString()} of {PRESSURE_TOTAL.toLocaleString()} candidate footprints.
-        Fill is the Treasury (กรมธนารักษ์) peak appraisal per district; dots are candidate
+        Fill is the Treasury (<span lang="th">กรมธนารักษ์</span>) peak appraisal per district; dots are candidate
         shophouses, coloured by whether the ground under them is worth more than the median
         (฿{SPLITS.priceBaht.toLocaleString()}) and whether the plot is shallower than the median{" "}
         {SPLITS.depthM} m — on a {SPLITS.assumedRoadM} m road, a compliant rebuild steps back{" "}

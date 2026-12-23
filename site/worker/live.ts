@@ -28,6 +28,9 @@ const THAIWATER_WARNINGS_UPSTREAM =
 const UPSTREAM_TIMEOUT_MS = 6_000;
 const TTL_SECONDS = 300;
 const THAIWATER_TTL_SECONDS = 900;
+// A rate-limited isolate must not immediately retry for every new visitor.
+// No stale warning counts are returned through the current CityGlance contract.
+let thaiwaterWarningCooldown: { retryAt: number; fetchedAt: string } | undefined;
 
 export type LiveEnvelope<T> = {
   ok: boolean;
@@ -247,6 +250,11 @@ export function normaliseThaiwaterWarnings(raw: unknown): { bangkok: ThaiWarning
     return null;
   };
   const bangkok: ThaiWarning[] = [];
+  const coordinate = (value: unknown, limit: number): number | null => {
+    if (typeof value !== "number" && (typeof value !== "string" || !value.trim())) return null;
+    const n = Number(value);
+    return Number.isFinite(n) && Math.abs(n) <= limit ? n : null;
+  };
   for (const row of rows) {
     if (!row || typeof row !== "object") continue;
     const o = row as Record<string, unknown>;
@@ -254,15 +262,16 @@ export function normaliseThaiwaterWarnings(raw: unknown): { bangkok: ThaiWarning
     if (!message) continue;
     const provinceCode = nested(o, "geocode", "province_code");
     if (provinceCode !== "10" && provinceCode !== "10499") continue;
-    const lat = Number(o["lat"]);
-    const lon = Number(o["lng"] ?? o["lon"]);
+    const lat = coordinate(o["lat"], 90);
+    const lon = coordinate(o["lng"] ?? o["lon"], 180);
+    const located = lat !== null && lon !== null && !(lat === 0 && lon === 0);
     bangkok.push({
       datetime: str(o, "datetime"),
       message,
       province: nested(o, "geocode", "province_name") ?? "กรุงเทพมหานคร",
       district: nested(o, "geocode", "amphoe_name"),
-      lat: Number.isFinite(lat) ? lat : null,
-      lon: Number.isFinite(lon) ? lon : null,
+      lat: located ? lat : null,
+      lon: located ? lon : null,
       kind: str(o, "type"),
       color: str(o, "warning_color"),
     });
@@ -271,8 +280,19 @@ export function normaliseThaiwaterWarnings(raw: unknown): { bangkok: ThaiWarning
 }
 
 export async function handleLiveThaiwaterWarnings(): Promise<Response> {
-  const fetchedAt = new Date().toISOString();
+  const now = Date.now();
+  const fetchedAt = new Date(now).toISOString();
   const base = { fetchedAt, source: THAIWATER_WARNINGS_UPSTREAM };
+  const limited = ({ retryAt, fetchedAt: attemptedAt }: NonNullable<typeof thaiwaterWarningCooldown>) => {
+    const response = envelope({
+      ...base, fetchedAt: attemptedAt, ok: false,
+      reason: "ThaiWater warning table returned HTTP 429. Current warnings are unknown.",
+    });
+    response.headers.set("retry-after", String(Math.max(1, Math.ceil((retryAt - Date.now()) / 1000))));
+    return response;
+  };
+  if (thaiwaterWarningCooldown && now < thaiwaterWarningCooldown.retryAt)
+    return limited(thaiwaterWarningCooldown);
 
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), UPSTREAM_TIMEOUT_MS);
@@ -281,6 +301,18 @@ export async function handleLiveThaiwaterWarnings(): Promise<Response> {
       signal: ctrl.signal,
       headers: { accept: "application/json", "user-agent": "BKKx/1.0 (+https://bkk.nonarkara.org)" },
     });
+    if (res.status === 429) {
+      const retryAfter = res.headers.get("retry-after")?.trim() ?? "";
+      const observedAt = Date.now();
+      const requested = /^\d+$/.test(retryAfter)
+        ? Number(retryAfter)
+        : (Date.parse(retryAfter) - observedAt) / 1000;
+      const seconds = Number.isFinite(requested) ? Math.min(300, Math.max(30, requested)) : 60;
+      const retryAt = observedAt + seconds * 1000;
+      if (!thaiwaterWarningCooldown || retryAt > thaiwaterWarningCooldown.retryAt)
+        thaiwaterWarningCooldown = { retryAt, fetchedAt };
+      return limited(thaiwaterWarningCooldown);
+    }
     if (!res.ok) {
       return envelope({ ...base, ok: false, reason: `ThaiWater warning table returned HTTP ${res.status}.` });
     }
@@ -288,7 +320,15 @@ export async function handleLiveThaiwaterWarnings(): Promise<Response> {
     if (raw === null) {
       return envelope({ ...base, ok: false, reason: "ThaiWater warning table returned a body that is not JSON." });
     }
-    const { bangkok, national } = normaliseThaiwaterWarnings(raw);
+    const table = raw as { result?: unknown; data?: unknown };
+    if (table.result !== "OK" || !Array.isArray(table.data)) {
+      return envelope({
+        ...base,
+        ok: false,
+        reason: "ThaiWater did not return a valid warning table. Current warnings are unknown.",
+      });
+    }
+    const { bangkok, national } = normaliseThaiwaterWarnings(table);
     return envelope<ThaiWarningsPayload>({
       ...base,
       ok: true,
@@ -358,10 +398,18 @@ const ITIC_LIVE = "https://live.iticfoundation.org/";
 const CCTV_TTL = 120;
 // Same city box as FIRMS — one Bangkok, two feeds.
 const CCTV_BBOX = { west: 100.2, south: 13.4, east: 101.0, north: 14.2 };
+// STILL_HOSTS = every host the upstream cameras actually publish on.
+// Longdo's RSS uses both `camera1.iticfoundation.org` (the jpeg host)
+// and `camerai1.iticfoundation.org` (the HLS host — note the `i` before
+// the `1`). Missing one of these silently rejects ~25% of the BKKx
+// rail as "Host not allowlisted" even when the camera is live.
 const STILL_HOSTS = new Set([
   "camera1.iticfoundation.org",
   "camera2.iticfoundation.org",
   "camera3.iticfoundation.org",
+  "camerai1.iticfoundation.org",
+  "camerai2.iticfoundation.org",
+  "camerai3.iticfoundation.org",
   "cameras.iticfoundation.org",
   "bma-itic1.iticfoundation.org",
   "camera.longdo.com",
@@ -619,6 +667,8 @@ export type WeatherPayload = {
   temperatureC: number | null;
   humidityPct: number | null;
   precipitationMm: number | null;
+  /** WMO weather code for the current hour (0 clear … 99 thunderstorm). */
+  weatherCode: number | null;
   windKph: number | null;
   /** Highest hourly probability of precipitation in the next 24 h. */
   rainChanceNext24h: number | null;
@@ -703,6 +753,11 @@ export async function handleLiveWeather(): Promise<Response> {
         temperatureC: num(forecast?.temperature_2m),
         humidityPct: num(forecast?.relative_humidity_2m),
         precipitationMm: num(forecast?.precipitation),
+        // The forecast URL already asks for weather_code; it was fetched and
+        // then dropped. The atlas needs it to pick the sky icon, and the
+        // atlas must not call Open-Meteo directly to get it — that is what
+        // this route exists to prevent.
+        weatherCode: num(forecast?.weather_code),
         windKph: num(forecast?.wind_speed_10m),
         rainChanceNext24h: probs.length ? Math.max(...probs.map((p) => p ?? 0)) : null,
         rainNext24hMm: rains.length
@@ -828,33 +883,36 @@ export async function handleCameraPoster(videoId: string | null): Promise<Respon
     `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`,
   ];
 
-  const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), UPSTREAM_TIMEOUT_MS);
-  try {
-    for (const url of candidates) {
-      let res: Response;
-      try {
-        res = await fetch(url, { signal: ctrl.signal });
-      } catch {
-        continue;
-      }
-      if (!res.ok || !res.body) continue;
-      const type = res.headers.get("content-type") ?? "image/jpeg";
-      if (!type.startsWith("image/")) continue;
-      return new Response(res.body, {
-        headers: {
-          "content-type": type,
-          "cache-control": `public, max-age=${POSTER_TTL}, s-maxage=${POSTER_TTL}, stale-while-revalidate=1800`,
-          "x-bkkx-live": "poster",
-        },
-      });
+  // Per-candidate timeout. Sharing one AbortController across the
+  // fallback loop is a real bug: when the timer fires for the first
+  // candidate, every subsequent fetch() with the same already-aborted
+  // signal throws synchronously, so the loop never reaches candidates
+  // 2 and 3 even if candidate 1 timed out for a one-time reason.
+  for (const url of candidates) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), UPSTREAM_TIMEOUT_MS);
+    let res: Response;
+    try {
+      res = await fetch(url, { signal: ctrl.signal });
+    } catch {
+      clearTimeout(timer);
+      continue;
     }
-    // No poster is not an error worth breaking the rail over — the tile
-    // falls back to its label.
-    return new Response("No poster available", { status: 404 });
-  } finally {
     clearTimeout(timer);
+    if (!res.ok || !res.body) continue;
+    const type = res.headers.get("content-type") ?? "image/jpeg";
+    if (!type.startsWith("image/")) continue;
+    return new Response(res.body, {
+      headers: {
+        "content-type": type,
+        "cache-control": `public, max-age=${POSTER_TTL}, s-maxage=${POSTER_TTL}, stale-while-revalidate=1800`,
+        "x-bkkx-live": "poster",
+      },
+    });
   }
+  // No poster is not an error worth breaking the rail over — the tile
+  // falls back to its label.
+  return new Response("No poster available", { status: 404 });
 }
 
 /* ==================================================================== *

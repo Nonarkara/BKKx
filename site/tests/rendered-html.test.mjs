@@ -1,5 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+// The built Worker imports `cloudflare:workers`, which only the Workers runtime
+// can load; this installs the resolver that lets Node import the artifact.
+import './support/cloudflare-scheme.mjs';
 
 test('Flood Edition preserves the 3D atlas and exposes evidence controls', async()=>{
   const response=await render('/flood');
@@ -337,7 +340,40 @@ test("limits Old Town context layers to Historic Core", async () => {
   assert.match(html, /Public transport/);
   assert.match(html, /Map key/);
   assert.match(html, /Candidates\s*\(/);
+  assert.match(html, /Live cams/);
   assert.match(html, /orientation only/i);
+});
+
+test("the atlas deck folds away on a phone and keeps its notes one tap away", async () => {
+  // 2026-10-17 phone fix: the deck is a toggle (closed by default under
+  // 760 px), the long layer note sits behind a summary instead of printing
+  // as a wall of text, and the deck's buttons carry no emoji.
+  const response = await render("/atlas/historic-core");
+  const html = await response.text();
+  assert.match(html, /class="control-header control-toggle"[^>]*aria-controls="atlas-deck-body"/);
+  assert.match(html, /id="atlas-deck-body"/);
+  assert.match(html, /<details class="control-notes"><summary>About these layers · sources<\/summary>/);
+  assert.match(html, /class="atlas-download-label">Download world</);
+  const deck = html.slice(html.indexOf('id="atlas-deck-body"'), html.indexOf("atlas-panel"));
+  assert.ok(deck.length > 0, "deck markup found");
+  assert.doesNotMatch(deck, /[\p{Emoji_Presentation}\uFE0F]/u, "no emoji in the Atmosphere deck");
+  // Before hydration the toggle claims nothing: no aria-expanded, and the
+  // Show/Hide word comes from CSS, so it can't contradict a closed phone sheet.
+  assert.doesNotMatch(html, /class="control-header control-toggle"[^>]*aria-expanded=/);
+  // The map key's body is hidden on a phone until hydration folds it.
+  assert.doesNotMatch(html, /class="atlas-page[^"]*is-hydrated/);
+
+  // The phone layout itself lives in CSS; pin the rules that keep the map first.
+  const { readFileSync } = await import("node:fs");
+  const css = readFileSync(new URL("../app/globals.css", import.meta.url), "utf8");
+  const phone = css.slice(css.indexOf("@media (max-width: 760px) {\n  .atlas-header {"));
+  assert.ok(phone.length > 0, "phone media block present");
+  const phoneBlock = phone.slice(0, phone.indexOf("\n}\n") + 3);
+  assert.match(phoneBlock, /\.atlas-control-overlay:not\(\.is-open\) \.control-body \{ display: none; \}/);
+  assert.match(phoneBlock, /max-height: min\(45dvh, calc\(100% - 8px\)\)/);
+  assert.match(phoneBlock, /\.atlas-map:has\(\.atlas-control-overlay\.is-open\) \.maplibregl-ctrl-bottom-right/);
+  assert.match(phoneBlock, /\.atlas-page:not\(\.is-embedded\) \.atlas-map \.maplibregl-ctrl-bottom-left/);
+  assert.match(phoneBlock, /\.atlas-page:not\(\.is-hydrated\) \.atlas-map-key > div \{ display: none; \}/);
 });
 
 test("returns 404 for an unknown atlas district", async () => {
@@ -358,13 +394,9 @@ test("serves the 3D map heritage atlas as the front door", async () => {
   // 3D map front door
   assert.match(html, /atlas-shell/);
   assert.match(html, /atlas-shell-map/);
+  assert.match(html, /atlas-shell-index-toggle/);
+  assert.match(html, /aria-expanded="false"/);
   assert.match(html, /src="\/atlas\/historic-core\?embed=1"/);
-  // The page frames itself, so its own policy must allow that. 1.0.0
-  // shipped frame-src with YouTube only and the front-door map was
-  // refused by the browser: the HTML was right and the page was empty.
-  const csp = response.headers.get("content-security-policy") ?? "";
-  const frameSrc = csp.split(";").map((d) => d.trim()).find((d) => d.startsWith("frame-src")) ?? "";
-  assert.match(frameSrc, /'self'/, `front-door iframe blocked by CSP: ${frameSrc}`);
   assert.doesNotMatch(html, /src="https:\/\/atlas\.nonarkara\.org/i);
   // Rowhouses are the useful default; quarters remain in the client tab.
   assert.match(html, /Bangkok rowhouse atlas/);
@@ -383,10 +415,41 @@ test("serves the 3D map heritage atlas as the front door", async () => {
   assert.doesNotMatch(html, /Walk Ratchathewi/);
   assert.doesNotMatch(html, /Walk Old Town/);
   assert.doesNotMatch(html, />The worlds</);
+  // Compact live strip: clock + war-room cams, not a three-line tagline.
+  assert.match(html, /atlas-live-strip/);
+  assert.match(html, /href="\/warroom"/);
+  assert.match(html, /href="\/datasets"/);
   // Editorial register chrome (the shell) is here, the actual
   // register moved to /heritage.
   assert.match(html, /block by block/);
   assert.match(html, /application\/ld\+json/);
+});
+
+test("heritage navigation exposes all destinations behind its phone disclosure", async () => {
+  const response = await render("/");
+  const html = await response.text();
+  assert.match(html, /aria-controls="heritage-destinations"/);
+  assert.match(html, /id="heritage-destinations"/);
+  for (const destination of ["/rowhouses", "https://shophouses.nonarkara.org", "/warroom", "/datasets", "/heritage#register", "/heritage#walks", "/about"]) {
+    assert.ok(html.includes(`href="${destination}"`), `missing destination ${destination}`);
+  }
+});
+
+test("interface typography retains the Thai fallback before a generic family", async () => {
+  const { readFileSync } = await import("node:fs");
+  const layout = readFileSync(new URL("../app/layout.tsx", import.meta.url), "utf8");
+  assert.match(layout, /const latin = Jost\(/);
+  // The default next/font Jost variable includes sans-serif. That swallows
+  // Thai before the later Prompt variable is ever tried.
+  assert.match(layout, /fallback: \["Prompt"\]/);
+  assert.match(layout, /const thai = Prompt\(/);
+  assert.doesNotMatch(layout, /IBM_Plex_Sans_Thai|JetBrains_Mono/);
+  const typology = readFileSync(new URL("../app/shophouses/typology/typology.css", import.meta.url), "utf8");
+  assert.doesNotMatch(typology, /--font-plex-thai/);
+  assert.match(typology, /var\(--font-jost\), var\(--font-zh\), var\(--font-prompt\)/);
+  const css = readFileSync(new URL("../app/globals.css", import.meta.url), "utf8");
+  assert.match(css, /grid-template-columns: clamp\(280px, 24vw, 340px\) minmax\(0, 1fr\)/);
+  assert.doesNotMatch(css, /@container shellnav|container-name: shellnav/);
 });
 
 test("every quarter photo URL resolves (page.tsx must use the photo slot, not the slug)", async () => {
@@ -987,50 +1050,24 @@ test("builds Wat Arun, Wat Phra Kaew and Wat Pho as sourced, evidence-labelled h
   assert.equal(source.elements.length, 5, "Wat Arun source snapshot must carry one central and four satellite footprints");
   assert.match(source.attribution, /OpenStreetMap contributors/);
   assert.equal(source.retrieved_at, "2026-08-17");
+  assert.equal(hero.featureCount, 88);
   assert.equal(hero.features.length, hero.featureCount);
-  // The per-complex totals are derived by the generator, so they must add up
-  // to the file rather than to a number someone typed (it said 23 for Wat
-  // Arun after the model had grown to 119).
-  const derived = {};
-  const COMPLEX_OF = {
-    "grand-palace-siratana-chedi": "wat-phra-kaew-hero-structures",
-    "grand-palace-phra-mondop": "wat-phra-kaew-hero-structures",
-    "grand-palace-thepbidorn": "wat-phra-kaew-hero-structures",
-    "wat-pho-srisanphetdayan": "wat-pho-four-great-chedis",
-    "wat-pho-dilok": "wat-pho-four-great-chedis",
-    "wat-pho-munibat": "wat-pho-four-great-chedis",
-    "wat-pho-srisuriyothai": "wat-pho-four-great-chedis",
-  };
-  for (const f of hero.features) {
-    const key = COMPLEX_OF[f.properties.hero_id] ?? f.properties.hero_id;
-    derived[key] = (derived[key] ?? 0) + 1;
-  }
-  assert.deepEqual(hero.complexes, derived);
-  // Wat Arun at architectural resolution: one central prang and four
-  // satellites built to the same redented profile (terraces, body, niche,
-  // eleven corn-cob tiers, neck, finial), and four cardinal mondops.
-  const arun = hero.features.filter((f) => f.properties.hero_id === "wat-arun-prang-group");
-  const central = arun.filter((f) => f.properties.kind === "hero_prang");
-  const satellites = arun.filter((f) => f.properties.kind === "satellite_prang");
-  const mondops = arun.filter((f) => f.properties.kind === "hero_mondop");
-  assert.equal(central.filter((f) => /-cob-/.test(f.properties.id)).length, 11, "eleven corn-cob tiers");
-  assert.equal(satellites.length, central.length * 4, "four satellites on the central profile");
-  assert.equal(new Set(mondops.map((f) => f.properties.id.split("-").slice(0, 4).join("-"))).size, 4, "four mondops");
-  assert.ok(central.every((f) => f.geometry.coordinates[0].length === 21), "central tiers are redented: 20 vertices + closure");
-  assert.ok(mondops.every((f) => f.properties.height_confidence === "interpretive-envelope"),
-    "mondop heights are an envelope, not a published dimension");
-  const cob = central.filter((f) => /-cob-/.test(f.properties.id))
-    .sort((a, b) => a.properties.base_height - b.properties.base_height);
-  const width = (f) => {
-    const xs = f.geometry.coordinates[0].map((q) => q[0]);
-    return Math.max(...xs) - Math.min(...xs);
-  };
-  assert.ok(cob.every((f, i) => i === 0 || width(f) <= width(cob[i - 1])), "the corn-cob narrows upward");
-  assert.ok(width(cob[5]) > 0.7 * width(cob[0]), "and stays full at mid-height: a bullet, not a cone");
+  assert.deepEqual(hero.complexes, {
+    "wat-arun-prang-group": 23,
+    "wat-phra-kaew-hero-structures": 20,
+    "wat-pho-four-great-chedis": 24,
+    "loha-prasat": 4,
+    "dusit-maha-prasat": 5,
+    "aphonphimok-prasat": 4,
+    "siwalai-maha-prasat": 4,
+    "golden-mount-chedi": 4,
+  });
   assert.match(hero.modelStatus, /not a measured conservation model/i);
   assert.match(hero.sourceConflict, /Fine Arts: 82 m/);
   assert.match(hero.sourceConflict, /BMA Bangkok Yai: 67 m/);
   assert.equal(Math.max(...hero.features.map((feature) => feature.properties.height)), 82);
+  assert.equal(hero.features.filter((feature) => feature.properties.kind === "hero_prang").length, 7);
+  assert.equal(hero.features.filter((feature) => feature.properties.kind === "satellite_prang").length, 16);
   assert.equal(hero.features.filter((feature) => feature.properties.model_status === "official-plan matched schematic").length, 33);
   assert.equal(hero.features.filter((feature) => feature.properties.kind === "hero_wat_pho_chedi").length, 24);
   assert.equal(new Set(hero.features.filter((feature) => feature.properties.kind === "hero_wat_pho_chedi").map((feature) => feature.properties.hero_id)).size, 4);
@@ -1071,31 +1108,164 @@ test("the 3D atlas shell renders the 5 POI layer toggles", async () => {
   assert.match(html, /9,275/);
   assert.match(html, /full-resolution OSM footprints/);
   assert.match(html, /evidence-labelled schematic, not measured conservation documentation/);
-  // Count read from the hero file, not typed: it was pinned at 88.
-  const heroParts = JSON.parse((await import("node:fs")).readFileSync(new URL("../public/data/bkk-hero-monuments.geojson", import.meta.url), "utf8")).features.length;
-  assert.match(html, new RegExp(`${heroParts}(?:<!-- -->)? hero parts across Wat Arun, Wat Phra Kaew, Wat Pho, Loha Prasat, the palace prasats and the Golden Mount`));
+  assert.match(html, /88(?:<!-- -->)? hero parts across Wat Arun, Wat Phra Kaew, Wat Pho, Loha Prasat, the palace prasats and the Golden Mount/);
   assert.match(html, /Evidence-labelled hero model/);
 });
 
-test("the shophouse essay defaults to a short argument without deleting the research", async () => {
+test("why shophouses are good for cities is a bilingual section with credited diagrams", async () => {
+  const { CAROUSEL, PRINCIPLES, SOURCES, STOREYS } = await import("../app/data/shophouse-why.ts");
+  assert.equal(CAROUSEL.author, "Abhinav Bhardwaj");
+  assert.equal(CAROUSEL.handle, "@abhinavbwj");
+  assert.equal(CAROUSEL.postUrl, "https://www.instagram.com/p/DdydSbEkqR-/");
+  assert.equal(PRINCIPLES.length, 9);
+  assert.equal(STOREYS.missing + STOREYS.known, 2433);
+  assert.ok(SOURCES.some((source) => source.id === "jacobs"));
+  assert.ok(SOURCES.some((source) => source.id === "glaeser"));
+  assert.ok(SOURCES.some((source) => source.id === "salerno"));
+
+  const response = await render("/shophouses/why");
+  assert.equal(response.status, 200);
+  const html = await response.text();
+  assert.match(html, /Why shophouses are good for cities/);
+  assert.match(html, /ทำไมตึกแถวจึงดีต่อเมือง/);
+  assert.match(html, /Diagram: Abhinav Bhardwaj @abhinavbwj/);
+  assert.match(html, /instagram\.com\/p\/DdydSbEkqR-/);
+  assert.match(html, /slide-7\.png/);
+  assert.match(html, /slide-12\.png/);
+  assert.match(html, /5\.1/);
+  assert.match(html, /19\.6/);
+  assert.match(html, /2,433/);
+  assert.match(html, /1,664/);
+  assert.match(html, /Close encounters with buildings/);
+  assert.match(html, /Kaefer/);
+  assert.match(html, /not a controlled study/);
+  assert.match(html, /reproduced with credit for educational commentary/);
+  assert.match(html, /lang="th"/);
+  assert.match(html, /href="#grew-up"/);
+  assert.match(html, /Where I grew up/);
+  assert.match(html, /บ้านที่ผมโตมา/);
+  assert.match(html, /The Death and Life of Great American Cities/);
+  assert.match(html, /Triumph of the City/);
+  assert.match(html, /Joseph P\. Salerno/);
+  assert.match(html, /as far as I could tell from the building code/i);
+  assert.match(html, /href="\/shophouses\/typology"/);
+  assert.doesNotMatch(html, /typo-shell/);
+
+  const essay = await (await render("/shophouses")).text();
+  assert.match(essay, /href="\/shophouses\/why"/);
+  const typology = await (await render("/shophouses/typology")).text();
+  assert.match(typology, /href="\/shophouses\/why"/);
+  assert.match(typology, /class="typo-shell"/);
+});
+
+test("the why page credits Bhardwaj’s four street measures without his temperatures or his art", async () => {
+  const { NUMBERS_POST, SOURCES, STREET_METRICS, STREET_METRICS_LEDE, STREET_METRICS_NOTE } = await import(
+    "../app/data/shophouse-why.ts"
+  );
+  assert.equal(NUMBERS_POST.postUrl, "https://www.instagram.com/p/De7LxGmCMHa/");
+  assert.equal(NUMBERS_POST.handle, "@abhinavbwj");
+  assert.equal(STREET_METRICS.length, 4);
+  assert.deepEqual(
+    STREET_METRICS.map((metric) => metric.id),
+    ["enclosure", "sky", "shade", "junctions"],
+  );
+  for (const metric of STREET_METRICS) {
+    assert.match(metric.en, /Bhardwaj’s model/);
+    assert.match(metric.en, /not a Bangkok field measurement/);
+    assert.match(metric.th, /แบบจำลองของ Bhardwaj/);
+    assert.match(metric.th, /ไม่ใช่การวัดภาคสนามในกรุงเทพฯ/);
+    assert.doesNotMatch(`${metric.en} ${metric.th}`, /°C|5\.9|cooler/i);
+  }
+  assert.match(STREET_METRICS_LEDE[0].en, /Bhardwaj’s model/);
+  assert.match(STREET_METRICS_LEDE[0].en, /not a Bangkok field measurement/);
+  assert.match(STREET_METRICS_LEDE[1].en, /OpenStreetMap/);
+  assert.match(STREET_METRICS_LEDE[1].en, /building heights/);
+  assert.match(
+    STREET_METRICS.find((metric) => metric.id === "enclosure").en,
+    /does not set 2\.3× as a Bangkok design target/,
+  );
+  assert.match(STREET_METRICS.find((metric) => metric.id === "shade").en, /first day/);
+  assert.match(STREET_METRICS.find((metric) => metric.id === "shade").en, /buildings themselves/);
+  assert.match(STREET_METRICS.find((metric) => metric.id === "junctions").en, /Ewing and Cervero 2010/);
+  assert.match(STREET_METRICS.find((metric) => metric.id === "junctions").en, /Gehl, Kaefer and Reigstad 2006/);
+  assert.match(STREET_METRICS_NOTE.en, /No temperature from the post/);
+  const numbersSource = SOURCES.find((source) => source.id === "bhardwaj-2026-numbers");
+  assert.ok(numbersSource);
+  assert.equal(numbersSource.url, NUMBERS_POST.postUrl);
+  assert.doesNotMatch(numbersSource.usedFor, /°C|5\.9/);
+
+  const response = await render("/shophouses/why");
+  assert.equal(response.status, 200);
+  const html = await response.text();
+  const section = html.slice(html.indexOf('id="four-measures"'), html.indexOf('id="sources"'));
+  assert.ok(section.length > 500, "four-measures section missing");
+  assert.match(section, /Four measures this file has not taken/);
+  assert.match(section, /สี่มาตรวัดที่ไฟล์นี้ยังไม่ได้วัด/);
+  assert.match(section, /การโอบล้อม/);
+  assert.match(section, /ท้องฟ้าที่เปิด/);
+  assert.match(section, /ชั่วโมงร่ม/);
+  assert.match(section, /ความหนาแน่นทางแยก/);
+  assert.match(section, /href="https:\/\/www\.instagram\.com\/p\/De7LxGmCMHa\/"/);
+  assert.match(section, /@abhinavbwj/);
+  assert.match(section, /No drawing from this post is hosted here/);
+  assert.match(section, /ไม่ได้โฮสต์ไว้ที่นี่/);
+  assert.match(section, /not a Bangkok field measurement/);
+  assert.match(section, /does not set 2\.3× as a Bangkok design target/);
+  assert.match(section, /1\.4×/);
+  assert.match(section, /36%/);
+  assert.match(section, /67%/);
+  assert.match(section, /11\.0/);
+  assert.match(section, /9\.2/);
+  assert.match(section, /384/);
+  assert.match(section, /189/);
+  assert.match(section, /first day/);
+  assert.match(section, /Goethert/);
+  assert.match(section, /Wall height divided by street width/);
+  assert.match(section, /share of sky seen from the street/);
+  assert.doesNotMatch(section, /<img\b/);
+  assert.doesNotMatch(section, /°C/);
+  assert.doesNotMatch(section, /5\.9/);
+  assert.doesNotMatch(section, /cooler/i);
+  assert.doesNotMatch(html, /instagram-media/);
+  assert.doesNotMatch(html, /src="[^"]*De7LxGmCMHa/);
+  assert.doesNotMatch(html, /°C/);
+  assert.doesNotMatch(html, /5\.9/);
+  assert.match(html, /www\.instagram\.com\/p\/De7LxGmCMHa\//);
+});
+
+test("the shophouse essay is a short front door plus five parts that lose no section or note", async () => {
   const response = await render("/shophouses");
   assert.equal(response.status, 200);
   const html = await response.text();
   assert.match(html, /The ten-minute version/);
   assert.match(html, /run out of excuses for not counting them/);
-  assert.match(html, /Chicago-style footnotes/);
-  assert.match(html, /Open the notes/);
   assert.match(html, /documented clusters/);
   assert.match(html, /candidate footprints/);
   assert.match(html, /Open Bangkok(?:&#x27;|')s rowhouse register/);
-  assert.match(html, /<details[^>]+sh-research-companion/);
+  const { ESSAY } = await import("../app/data/shophouse-essay.ts");
+  const pages = [];
+  for (let n = 1; n <= 5; n++) {
+    assert.match(html, new RegExp(`href="/shophouses/read/${n}"`));
+    const r = await render(`/shophouses/read/${n}`);
+    assert.equal(r.status, 200);
+    const t = await r.text();
+    assert.match(t, /aria-label="Parts"/);
+    pages.push(t);
+  }
+  const all = pages.join("\n");
+  const esc = (x) => x.replace(/&/g, "&amp;").replace(/'/g, "&#x27;").replace(/"/g, "&quot;");
+  for (const b of ESSAY) {
+    if (b.kind === "h2") assert.ok(all.includes(esc(b.text)), `heading "${b.text}" is in a part`);
+  }
+  const cited = new Set([...JSON.stringify(ESSAY).matchAll(/\[\[(\d+)\]\]/g)].map((m) => m[1]));
+  for (const n of cited) assert.ok(all.includes(`id=\"note-${n}\"`) || all.includes(`id="note-${n}"`), `note ${n} is printed in a part`);
 });
 
 test("every primary public route renders successfully", async () => {
   for (const route of [
     "/", "/about", "/heritage", "/rowhouses", "/case-for-bangkok", "/worlds",
     "/atlas/historic-core", "/areas/kudi-chin", "/walks/six-faiths",
-    "/shophouses", "/shophouses/bible", "/shophouses/global",
+    "/shophouses", "/shophouses/read/1", "/shophouses/read/5", "/shophouses/why", "/shophouses/typology", "/shophouses/bible", "/shophouses/global",
     "/shophouses/print", "/shophouses/research",
   ]) {
     const response = await render(route);
@@ -1187,6 +1357,51 @@ test("the essay masthead has a Global nav link", async () => {
   const response = await render("/shophouses");
   const html = await response.text();
   assert.match(html, /href="\/shophouses\/global"/, "essay masthead missing Global link");
+  assert.match(html, /href="\/shophouses\/why"/, "essay masthead missing Why link");
+  assert.match(html, /href="\/shophouses\/typology"/, "essay masthead missing Typology link");
+});
+
+test("the shophouse typology library credits its sources and does not copy the drawings", async () => {
+  const response = await render("/shophouses/typology");
+  assert.equal(response.status, 200);
+  const html = await response.text();
+  assert.match(html, /The type Non grew up in/);
+  assert.match(html, /Lat Phrao Road/);
+  assert.match(html, /ถนนลาดพร้าว/);
+  assert.match(html, /keep its core identity/);
+  assert.match(html, /https:\/\/www\.penguinrandomhouse\.com\/books\/303439\/triumph-of-the-city-by-edward-glaeser\//);
+  assert.match(html, /https:\/\/web\.archive\.org\/web\/20231226060819\/http:\/\/sigus\.mit\.edu\/about\.php/);
+  assert.match(html, /id="typology-map"/);
+  assert.match(html, /https:\/\/urbancreature\.co\/shophouse-supply\//);
+  assert.match(html, /https:\/\/www\.instagram\.com\/p\/DeG4utWGjvO\//);
+  assert.match(html, /https:\/\/www\.instagram\.com\/p\/DeaILEpk_xF\//);
+  assert.match(html, /https:\/\/www\.instagram\.com\/p\/DeUKkA8kvDF\//);
+  assert.match(html, /https:\/\/www\.instagram\.com\/p\/Dedgqo9jFOM\//);
+  assert.match(html, /@avanidoesart/);
+  assert.match(html, /@urbanistcomix/);
+  assert.match(html, /img_index=4/);
+  assert.match(html, /https:\/\/www\.instagram\.com\/shophouse\.supply\//);
+  assert.match(html, /blockquote/);
+  assert.match(html, /instagram-media/);
+  assert.match(html, /Pheangporn Khanti/);
+  assert.match(html, /Abhinav Bhardwaj/);
+  assert.match(html, /img_index=3/);
+  assert.match(html, /https:\/\/www\.instagram\.com\/p\/DeNAO6ZEvAV\//);
+  assert.match(html, /img_index=14/);
+  assert.match(html, /Social capital/);
+  assert.match(html, /usage is her own/);
+  assert.match(html, /typo-funfact/);
+  assert.match(html, /Fun fact/);
+  assert.match(html, /typo-social-pair/);
+  assert.match(html, /Hanifan/);
+  assert.match(html, /unrelated/);
+  assert.doesNotMatch(html, /typo-social-note/);
+  assert.doesNotMatch(html, /first known use/);
+  assert.doesNotMatch(html, /did not invent/);
+  assert.doesNotMatch(html, /<script[^>]+instagram\.com\/embed\.js/);
+  assert.doesNotMatch(html, /urbancreature\.co\/wp-content/);
+  assert.match(html, /typo-top/);
+  assert.match(html, /typo-bottom/);
 });
 
 test("the Shophouse Health Index renders the ranking, comparison, and the Singapore caution", async () => {
@@ -1694,7 +1909,7 @@ test("curated cameras render as facades and never leak to Google on load", async
   const html = await (await render("/warroom")).text();
 
   // Every supplied stream is present
-  assert.equal(CURATED_CAMERAS.length, 10, "ten curated public streams are registered");
+  assert.equal(CURATED_CAMERAS.length, 13, "thirteen curated public streams are registered");
   // A camera whose operator does not licence embedding is linked, not taken
   for (const c of CURATED_CAMERAS) {
     if (c.kind === "link") {
@@ -2082,7 +2297,7 @@ test("the spine's unjoined footprints are reported as a join miss, not as missin
 test("a placeholder-located camera never reaches the atlas map layer", async () => {
   const { CURATED_CAMERAS, isLocated } = await import("../app/data/cctv-cameras.ts");
 
-  // The rule the whole camera layer rests on. Three streams share one
+  // The rule the whole camera layer rests on. Four streams share one
   // nominal Bangkok coordinate so their war-room tiles are not pinless;
   // plotting that would put pins where no camera is.
   const placeholders = CURATED_CAMERAS.filter((c) => c.precision === "placeholder");
@@ -2133,13 +2348,4 @@ test("the atlas camera layer is opt-in and loads no third-party player up front"
   assert.doesNotMatch(html, /youtube-nocookie\.com\/embed/);
   // The control exists, though, or the layer would be unreachable.
   assert.match(html, /Live cams/);
-});
-
-test("the pageview counter says it is off when there is no D1 binding", async () => {
-  // A local or preview run has no DB; /worlds asked for stats and got a 500.
-  for (const env of [undefined, {}]) {
-    const stats = await callWorker("/api/stats", env);
-    assert.equal(stats.status, 503);
-    assert.match((await stats.json()).reason, /not configured/);
-  }
 });

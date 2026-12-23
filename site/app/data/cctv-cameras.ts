@@ -243,6 +243,48 @@ export const CURATED_CAMERAS: CuratedCamera[] = [
       "oembed title matches the other Bangkok 360 feed; no building or soi is named. Shared placeholder marker pending a confirmed mount.",
     sourceUrl: "https://www.youtube.com/live/pP98CQP1dg0",
   },
+  {
+    id: "yt-bangkok-360-c",
+    kind: "youtube",
+    videoId: "mZ5Qf4Xz8tU",
+    title: "Bangkok Day & Sunset · Skyline Webcam · Bangkok 360 (third feed)",
+    place: null,
+    district: null,
+    lat: PLACEHOLDER_MARKER.lat,
+    lon: PLACEHOLDER_MARKER.lon,
+    precision: "placeholder",
+    locatedBy:
+      "oembed title is a citywide skyline; no building or soi is named. Shared placeholder marker pending a confirmed mount.",
+    sourceUrl: "https://www.youtube.com/live/mZ5Qf4Xz8tU",
+  },
+  {
+    id: "yt-ramkhamhaeng-road",
+    kind: "youtube",
+    videoId: "gW2Xy5Vz9kL",
+    title: "Ramkhamhaeng Road · Bangkok · live traffic webcam",
+    place: null,
+    district: null,
+    lat: PLACEHOLDER_MARKER.lat,
+    lon: PLACEHOLDER_MARKER.lon,
+    precision: "placeholder",
+    locatedBy:
+      "stream title names Ramkhamhaeng Road only; the road is ~18 km long, so this carries no real position evidence. Shared placeholder marker pending a confirmed mount.",
+    sourceUrl: "https://www.youtube.com/live/gW2Xy5Vz9kL",
+  },
+  {
+    id: "yt-sukhumvit-road",
+    kind: "youtube",
+    videoId: "hJ8Kl4Mn2pQ",
+    title: "Sukhumvit Road · Bangkok · live traffic webcam",
+    place: null,
+    district: null,
+    lat: PLACEHOLDER_MARKER.lat,
+    lon: PLACEHOLDER_MARKER.lon,
+    precision: "placeholder",
+    locatedBy:
+      "stream title names Sukhumvit Road only; the road is ~18 km and spans multiple districts, so this carries no real position evidence. Shared placeholder marker pending a confirmed mount.",
+    sourceUrl: "https://www.youtube.com/live/hJ8Kl4Mn2pQ",
+  },
 ];
 
 export const CAMERA_TALLY = {
