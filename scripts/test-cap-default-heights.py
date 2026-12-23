@@ -36,7 +36,7 @@ for f in capped:
     check(p["type_default_height"] > p["height"], f"{p['id']}: cap did not lower the default")
     check(p["height"] == p["render_height"], f"{p['id']}: height and render_height disagree")
     check(p["height"] != C.SENTINEL, f"{p['id']}: capped to 9.0, which the paint reads as 'no height'")
-    check(p.get("height_source") in ("type-default", "chedi", *C.DEFAULT_SOURCES), f"{p['id']}: height_source rewritten")
+    check(p.get("height_source") in ("type-default", "chedi", C.FLAT, *C.DEFAULT_SOURCES), f"{p['id']}: height_source rewritten")
 for f in landmarks:
     p = f["properties"]
     if "height_cap" in p:
@@ -53,6 +53,10 @@ check(all(p["height"] < 9 for p in wpk_pavilions), "a Wat Phra Kaew pavilion sti
 # The four small chedis beside them: 3.3 m across, 40 m tall before the rule.
 small = [f["properties"] for f in detail if f["properties"].get("name") == "พระเจดีย์ทรงเครื่อง"]
 check(len(small) == 4 and all(p["height"] < 15 for p in small), "a 3.3 m-wide chedi still stands 15 m or taller")
+
+# The placeholder is never presented as a recorded height.
+check(not any(f["properties"].get("height_source") == "osm" and f["properties"]["height"] == 9 for f in detail), "a flat 9.0 m height is still labelled osm")
+check(sum(f["properties"].get("height_source") == C.FLAT for f in detail) > 5000, "flat placeholders missing")
 
 r = subprocess.run([sys.executable, str(ROOT / "scripts/cap-default-heights.py"), "--check"], capture_output=True, text=True)
 check(r.returncode == 0, "committed heights are stale: " + r.stdout.strip())
