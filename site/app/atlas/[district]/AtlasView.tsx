@@ -145,7 +145,7 @@ const HERITAGE_DETAIL_FILTER: maplibregl.FilterSpecification = ["all", ["!=", ["
 // a few pixels and three.js would be weight for nothing.
 const FORMS_MIN_ZOOM = 15;
 const FORM_KIND_LABEL: Record<string, (f: { tiers: number; spires: number }) => string> = {
-  hall: (f) => `Ubosot / wihan hall · ${f.tiers} roof tier${f.tiers > 1 ? "s" : ""}`,
+  hall: (f) => `Ubosot / wihan hall · ridge in ${f.tiers} step${f.tiers > 1 ? "s" : ""}`,
   sala: () => "Sala · open pavilion",
   chedi: () => "Bell chedi",
   prang: () => "Prang",
@@ -153,10 +153,18 @@ const FORM_KIND_LABEL: Record<string, (f: { tiers: number; spires: number }) => 
   prasat: () => "Prasat · cruciform, prang at the crossing",
   throne: (f) => `Throne hall · ${f.spires} spire${f.spires > 1 ? "s" : ""}`,
   fort: () => "Fort · parapet and pavilion",
+  residence: () => "Compound building · plain tiled roof",
+  gallery: () => "Phra rabiang · roofed cloister",
+  platform: () => "Shared base of five chedis",
+  palace: () => "European façade · Thai roof and spire",
+  mansard: () => "European villa · curved slate roof",
+  loha: () => "Loha Prasat · 37 spires",
+  mount: () => "Golden Mount · hill, stair and chedi",
 };
 const FORM_CONFIDENCE_NOTE: Record<string, string> = {
   named: "Type from the building's name; plan from its OpenStreetMap footprint. Roof tiers, profiles and proportions are typological, not measured.",
-  inferred: "Unnamed temple building: type read from its footprint shape (a long hall or a round chedi). Tiers and proportions are typological, not measured.",
+  inferred: "Unnamed temple building: type read from its footprint shape. Where the shape is not decisive it carries a plain tiled roof and no ornament. Proportions are typological, not measured.",
+  identified: "OpenStreetMap maps this footprint without naming its type; it is identified from its place in a documented group. Proportions are typological, not measured.",
   envelope: "Overall height from the published survey envelope; the profile between base and finial is typological, not measured.",
 };
 
@@ -2205,8 +2213,10 @@ export function AtlasView({ world, embedded = false, initialView, floodEdition =
           detail: data.forms.flatMap((f) => f.replaces.detail),
           hero: data.forms.flatMap((f) => f.replaces.hero),
         };
+        const layer = await mod.createFormsLayer(ml, data.forms);
+        if (cancelled || map.getLayer(mod.FORMS_LAYER_ID)) return;
         const before = map.getLayer("bkkx-heritage-landmark-labels") ? "bkkx-heritage-landmark-labels" : undefined;
-        map.addLayer(mod.createFormsLayer(ml, data.forms), before);
+        map.addLayer(layer, before);
         // An invisible footprint layer makes each form clickable through the
         // same inspect card as the boxes.
         map.addSource("bkkx-heritage-forms-hit-src", {
@@ -2223,7 +2233,7 @@ export function AtlasView({ world, embedded = false, initialView, floodEdition =
                 kind: FORM_KIND_LABEL[f.kind]?.(f) ?? f.kind,
                 height: Math.round(f.base + f.height),
                 model_status: "Interpretive Thai form",
-                source_note: FORM_CONFIDENCE_NOTE[f.confidence],
+                source_note: f.formSource ? `${FORM_CONFIDENCE_NOTE[f.confidence]} ${f.formSource}` : FORM_CONFIDENCE_NOTE[f.confidence],
                 height_source: f.heightSource ?? undefined,
                 height_confidence: f.heightConfidence ?? undefined,
                 osm_id: f.osmId ?? undefined,

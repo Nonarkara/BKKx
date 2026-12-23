@@ -17,8 +17,8 @@
     ]
   },
   "/data/bkk-heritage-detail.geojson": {
-    "bytes": 3862153,
-    "sha256": "28c60f8b8837ebf2d3cf9bb6e7c8ca62df34c4a60480f23a40b5d6f5b9302c0d",
+    "bytes": 3938002,
+    "sha256": "8e2b72723aca1576da78cf94124d3dc753a88af2898f663889e347ea63d21896",
     "features": 9275,
     "kinds": [
       "Polygon"
