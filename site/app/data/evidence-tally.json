@@ -7,16 +7,17 @@
   ],
   "byTier": {
     "official": 7,
-    "measured": 5986,
+    "measured": 650,
     "curated": 132,
     "typological": 243,
-    "inferred": 4309
+    "inferred": 9645
   },
   "detailSources": {
     "override-id": 7,
-    "osm": 5986,
+    "flat-default": 5336,
     "viharn": 10,
     "chedi": 17,
+    "osm": 650,
     "type-default": 3220,
     "ubosot": 3,
     "throne": 15,

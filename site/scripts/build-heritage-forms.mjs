@@ -9,7 +9,7 @@
 // browser from these specs (app/atlas/[district]/heritage-forms.ts).
 // Deterministic: same inputs, same bytes — CI checks the committed file.
 import { readFileSync, writeFileSync } from "node:fs";
-import { classify, heroForms } from "../app/atlas/[district]/heritage-forms.ts";
+import { chakriForms, classify, heroForms, mountForm, watPhoForms } from "../app/atlas/[district]/heritage-forms.ts";
 
 const read = (p) => JSON.parse(readFileSync(new URL(`../public/data/${p}`, import.meta.url), "utf8"));
 const heroes = read("bkk-hero-monuments.geojson").features;
@@ -23,7 +23,7 @@ const detail = read("bkk-heritage-detail.geojson").features.map((f) => {
 });
 
 const detailByOsm = new Map(detail.map((f) => [String(f.properties.id).replace(/^bkk-building-/, ""), f]));
-const forms = heroForms(heroes, detailByOsm);
+const forms = [...heroForms(heroes, detailByOsm), ...chakriForms(detailByOsm), ...mountForm(detailByOsm, heroes), ...watPhoForms(detail, detailByOsm)];
 const taken = new Set(forms.flatMap((f) => f.replaces.detail));
 
 for (const f of detail) {

@@ -71,6 +71,30 @@ type LngLat = [number, number];
 
 const OPENFREEMAP_DARK_STYLE = "https://tiles.openfreemap.org/styles/dark";
 
+/* Every heritage layer is served from this site; only the basemap is not.
+   If the basemap style cannot be fetched, MapLibre never fires "load" and
+   none of them would be added. So the style is fetched first, and on
+   failure the atlas starts from a bare dark ground and says so. The glyph
+   URL is kept so label layers stay valid (they simply draw no text). */
+const BASEMAP_TIMEOUT_MS = 8000;
+const FALLBACK_STYLE: maplibregl.StyleSpecification = {
+  version: 8,
+  glyphs: "https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf",
+  sources: {},
+  layers: [{ id: "bkkx-fallback-ground", type: "background", paint: { "background-color": "#0b0c0a" } }],
+};
+
+async function resolveBasemapStyle(): Promise<{ style: maplibregl.StyleSpecification; down: boolean }> {
+  try {
+    const res = await fetch(OPENFREEMAP_DARK_STYLE, { signal: AbortSignal.timeout(BASEMAP_TIMEOUT_MS) });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return { style: (await res.json()) as maplibregl.StyleSpecification, down: false };
+  } catch (err) {
+    console.warn("bkkx: basemap style unavailable, using the bare ground", err);
+    return { style: FALLBACK_STYLE, down: true };
+  }
+}
+
 const BUILDING_SOURCE_CANDIDATES = ["openfreemap", "openmaptiles"];
 
 // Real Bangkok over the OpenFreeMap dark base. Esri World Imagery is free
@@ -121,7 +145,7 @@ const HERITAGE_DETAIL_FILTER: maplibregl.FilterSpecification = ["all", ["!=", ["
 // a few pixels and three.js would be weight for nothing.
 const FORMS_MIN_ZOOM = 15;
 const FORM_KIND_LABEL: Record<string, (f: { tiers: number; spires: number }) => string> = {
-  hall: (f) => `Ubosot / wihan hall · ${f.tiers} roof tier${f.tiers > 1 ? "s" : ""}`,
+  hall: (f) => `Ubosot / wihan hall · ridge in ${f.tiers} step${f.tiers > 1 ? "s" : ""}`,
   sala: () => "Sala · open pavilion",
   chedi: () => "Bell chedi",
   prang: () => "Prang",
@@ -129,10 +153,18 @@ const FORM_KIND_LABEL: Record<string, (f: { tiers: number; spires: number }) => 
   prasat: () => "Prasat · cruciform, prang at the crossing",
   throne: (f) => `Throne hall · ${f.spires} spire${f.spires > 1 ? "s" : ""}`,
   fort: () => "Fort · parapet and pavilion",
+  residence: () => "Compound building · plain tiled roof",
+  gallery: () => "Phra rabiang · roofed cloister",
+  platform: () => "Shared base of five chedis",
+  palace: () => "European façade · Thai roof and spire",
+  mansard: () => "European villa · curved slate roof",
+  loha: () => "Loha Prasat · 37 spires",
+  mount: () => "Golden Mount · hill, stair and chedi",
 };
 const FORM_CONFIDENCE_NOTE: Record<string, string> = {
   named: "Type from the building's name; plan from its OpenStreetMap footprint. Roof tiers, profiles and proportions are typological, not measured.",
-  inferred: "Unnamed temple building: type read from its footprint shape (a long hall or a round chedi). Tiers and proportions are typological, not measured.",
+  inferred: "Unnamed temple building: type read from its footprint shape. Where the shape is not decisive it carries a plain tiled roof and no ornament. Proportions are typological, not measured.",
+  identified: "OpenStreetMap maps this footprint without naming its type; it is identified from its place in a documented group. Proportions are typological, not measured.",
   envelope: "Overall height from the published survey envelope; the profile between base and finial is typological, not measured.",
 };
 
@@ -748,6 +780,7 @@ export function AtlasView({ world, embedded = false, initialView, floodEdition =
   const hasHistoricContext = world.id === "historic-core";
   const [activeStopId, setActiveStopId] = useState<string>(world.stops[0].id);
   const [mapReady, setMapReady] = useState(false);
+  const [basemapDown, setBasemapDown] = useState(false);
   const [mapKeyOpen, setMapKeyOpen] = useState(false);
   // "More layers" and the map key are both overlays on the map: only one is
   // open at a time, and More closes on Escape or a tap elsewhere (MSH audit
@@ -1117,14 +1150,15 @@ export function AtlasView({ world, embedded = false, initialView, floodEdition =
       oldtown: [...poiMarkerRefs.current.oldtown],
     };
 
-    import("maplibre-gl").then((MapLibreModule) => {
+    Promise.all([import("maplibre-gl"), resolveBasemapStyle()]).then(([MapLibreModule, basemap]) => {
       if (!active) return;
       const maplibregl = resolveMapLibre(MapLibreModule);
       maplibreModuleRef.current = maplibregl;
+      setBasemapDown(basemap.down);
 
       const map = new maplibregl.Map({
         container: containerRef.current!,
-        style: OPENFREEMAP_DARK_STYLE,
+        style: basemap.style,
         center: initialView?.center ?? districtCenter(world.stops),
         zoom: initialView?.zoom ?? 15.4,
         pitch: initialView?.pitch ?? 60,
@@ -2179,8 +2213,10 @@ export function AtlasView({ world, embedded = false, initialView, floodEdition =
           detail: data.forms.flatMap((f) => f.replaces.detail),
           hero: data.forms.flatMap((f) => f.replaces.hero),
         };
+        const layer = await mod.createFormsLayer(ml, data.forms);
+        if (cancelled || map.getLayer(mod.FORMS_LAYER_ID)) return;
         const before = map.getLayer("bkkx-heritage-landmark-labels") ? "bkkx-heritage-landmark-labels" : undefined;
-        map.addLayer(mod.createFormsLayer(ml, data.forms), before);
+        map.addLayer(layer, before);
         // An invisible footprint layer makes each form clickable through the
         // same inspect card as the boxes.
         map.addSource("bkkx-heritage-forms-hit-src", {
@@ -2197,7 +2233,7 @@ export function AtlasView({ world, embedded = false, initialView, floodEdition =
                 kind: FORM_KIND_LABEL[f.kind]?.(f) ?? f.kind,
                 height: Math.round(f.base + f.height),
                 model_status: "Interpretive Thai form",
-                source_note: FORM_CONFIDENCE_NOTE[f.confidence],
+                source_note: f.formSource ? `${FORM_CONFIDENCE_NOTE[f.confidence]} ${f.formSource}` : FORM_CONFIDENCE_NOTE[f.confidence],
                 height_source: f.heightSource ?? undefined,
                 height_confidence: f.heightConfidence ?? undefined,
                 osm_id: f.osmId ?? undefined,
@@ -2664,6 +2700,11 @@ export function AtlasView({ world, embedded = false, initialView, floodEdition =
           >
             {viewLinkCopied ? "✓ View link copied" : "⧉ Cite this view"}
           </button>
+          {basemapDown ? (
+            <p className="atlas-basemap-down" role="status">
+              Basemap unreachable: streets and the city&rsquo;s generic buildings are missing. BKKx&rsquo;s own layers still show.
+            </p>
+          ) : null}
           <p className="atlas-cursor-readout" aria-hidden="true">
             <span ref={cursorReadoutRef}>—</span>
             <span ref={zoomReadoutRef} className="atlas-cursor-zoom">z —</span>

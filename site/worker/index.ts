@@ -157,6 +157,14 @@ const worker = {
     }
 
     if (url.pathname === "/api/stats" && request.method === "GET") {
+      // Without the D1 binding (a local or preview run) the counter is off,
+      // and says so, rather than throwing a 500.
+      if (!env?.DB) {
+        return Response.json(
+          { ok: false, reason: "pageview store not configured (no D1 binding)" },
+          { status: 503, headers: { "cache-control": "no-store" } },
+        );
+      }
       return Response.json(await pageviewStats(env.DB), {
         headers: { "cache-control": "public, max-age=60" },
       });
