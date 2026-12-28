@@ -780,6 +780,9 @@ export function AtlasView({ world, embedded = false, initialView, floodEdition =
   const hasHistoricContext = world.id === "historic-core";
   const [activeStopId, setActiveStopId] = useState<string>(world.stops[0].id);
   const [mapReady, setMapReady] = useState(false);
+  // True once the first full frame is on screen. Until then the canvas is
+  // black, and an unexplained black rectangle reads as a broken page.
+  const [mapPainted, setMapPainted] = useState(false);
   const [basemapDown, setBasemapDown] = useState(false);
   const [mapKeyOpen, setMapKeyOpen] = useState(false);
   // "More layers" and the map key are both overlays on the map: only one is
@@ -1204,6 +1207,15 @@ export function AtlasView({ world, embedded = false, initialView, floodEdition =
           ?.classList.remove("maplibregl-compact-show");
       };
       map.on("load", foldCredits);
+      // The satellite and 3D layers are added in "load", so the first idle
+      // after it is the first complete picture.
+      // A running tour or a slow tile host can keep the map from ever going
+      // idle, so the note also leaves by itself: it must not outstay the map.
+      const painted = () => { if (active) setMapPainted(true); };
+      map.once("load", () => {
+        map.once("idle", painted);
+        window.setTimeout(painted, 20_000);
+      });
       map.on("idle", foldCredits);
 
       // Pause tour on map manipulation
@@ -2506,6 +2518,11 @@ export function AtlasView({ world, embedded = false, initialView, floodEdition =
 
       <div className="atlas-map" aria-label={`3D map of ${world.name}, Bangkok`}>
         <div ref={containerRef} style={{ width: "100%", height: "100%" }} />
+        {mapPainted ? null : (
+          <p className="atlas-drawing" role="status">
+            Drawing the city… <span lang="th">กำลังวาดเมือง</span>
+          </p>
+        )}
 
         {/* Weather FX Overlays */}
         {weatherMode === "rainy" && (
@@ -2839,8 +2856,6 @@ export function AtlasView({ world, embedded = false, initialView, floodEdition =
               </div>
             )}
 
-            <div className="control-section-divider" />
-
             {hasHistoricContext && (
               <div className="control-row">
                 <small className="control-label">GIS Layers</small>
@@ -2944,8 +2959,6 @@ export function AtlasView({ world, embedded = false, initialView, floodEdition =
               </div>
             )}
 
-            <div className="control-section-divider" />
-
             {hasHistoricContext && (
               <div className="control-row">
                 <small className="control-label">Cultural &amp; Open-data Layers</small>
@@ -2981,8 +2994,6 @@ export function AtlasView({ world, embedded = false, initialView, floodEdition =
                 </small>
               </div>
             )}
-
-            <div className="control-section-divider" />
 
             {hasHistoricContext && (
               <div className="control-row">

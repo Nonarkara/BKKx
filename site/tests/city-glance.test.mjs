@@ -31,17 +31,17 @@ const settle=()=>new Promise(resolve=>setImmediate(resolve));
 function text(node){if(typeof node==='string'||typeof node==='number')return String(node);if(Array.isArray(node))return node.map(text).join(' ');return node?.props?text(node.props.children):'';}
 function links(node){if(!node)return [];if(Array.isArray(node))return node.flatMap(links);return [...(node.type==='a'?[node]:[]),...links(node.props?.children)];}
 
-test('CityGlance distinguishes initial loading from settled network failure in all five cells',async()=>{
+test('CityGlance distinguishes initial loading from settled network failure in every part',async()=>{
   const c=component(async()=>{throw Error('network unavailable');});
   const initial=c.mount();
-  assert.equal(links(initial).length,5);
+  assert.equal(links(initial).length,4);
   assert.match(text(initial),/polling/);
   await settle();
   const settled=c.render();
-  assert.equal(links(settled).length,5);
+  assert.equal(links(settled).length,4);
   assert.doesNotMatch(text(settled),/polling/);
   assert.match(text(settled),/unavailable/i);
-  for(const link of links(settled))assert.match(text(link),/—/);
+  for(const link of links(settled))assert.match(text(link),/unavailable/i);
 });
 
 test('CityGlance does not accept an HTTP failure as valid observed or modelled data',async()=>{
@@ -61,11 +61,28 @@ test('CityGlance preserves useful successful cells and upstream failure qualific
   });
   c.mount();await settle();
   const rendered=text(c.render());
-  assert.match(rendered,/29\.5/);
+  assert.match(rendered,/30°C/);
   assert.match(rendered,/model, not gauges/);
   assert.match(rendered,/HII warning table unavailable/);
   assert.match(rendered,/CAMS/);
   assert.doesNotMatch(rendered,/polling/);
+});
+
+test('CityGlance leads with one sentence, and a Bangkok warning outranks the weather',async()=>{
+  const feed=bangkok=>async path=>{
+    if(path.endsWith('/weather'))return Response.json({ok:true,data:{temperatureC:31.2,rainChanceNext24h:70,pm25:20}});
+    if(path.endsWith('/rain'))return Response.json({ok:true,data:{stations:[{mm:0,district:'A'},{mm:12.5,district:'Dusit'}],stationCount:2,wet:1,maxMm:12.5,unreadable:0,agency:'BMA'}});
+    return Response.json({ok:true,data:{bangkok,bangkokCount:bangkok.length,nationalCount:4,attribution:'HII'}});
+  };
+  const calm=component(feed([]));calm.mount();await settle();
+  const [lead,...rest]=links(calm.render());
+  assert.equal(text(lead),'31°C, rain at 1 of 2 gauges in 24 h, most 12.5 mm in Dusit');
+  assert.match(rest.map(text).join(' '),/No warnings in Bangkok/);
+  const warned=component(feed([{message:'Flash flood warning'}]));warned.mount();await settle();
+  const alerted=links(warned.render());
+  assert.equal(text(alerted[0]),'Flash flood warning');
+  assert.match(alerted[0].props.className,/is-alert/);
+  assert.match(alerted.slice(1).map(text).join(' '),/31°C/,'the weather steps back, it does not disappear');
 });
 
 test('CityGlance stops loading on malformed JSON and does not update an unmounted component',async()=>{
@@ -101,5 +118,5 @@ test('a feed that never answers stops saying polling',async()=>{
   const settled=text(hung.render());
   assert.doesNotMatch(settled,/polling/);
   assert.match(settled,/unavailable/i);
-  for(const link of links(hung.render()))assert.match(text(link),/—/);
+  for(const link of links(hung.render()))assert.match(text(link),/unavailable/i);
 });

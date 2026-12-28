@@ -321,3 +321,20 @@ test('water relay preserves source-declared failure and rejects unreadable upstr
     }
   }finally{globalThis.fetch=original;}
 });
+
+test('a shared ThaiWater warning table is dated by its age, and failures are never shared',async()=>{
+  const original=globalThis.fetch;
+  let init;
+  try{
+    globalThis.fetch=async(_url,options)=>{
+      init=options;
+      return Response.json({result:'OK',data:[]},{headers:{age:'240'}});
+    };
+    const before=Date.now();
+    const body=await (await handleLiveThaiwaterWarnings()).json();
+    assert.equal(body.ok,true);
+    assert.ok(Date.parse(body.fetchedAt)<=before-239000,'a four-minute-old table must not be stamped as fetched now');
+    assert.ok(init.cf.cacheTtlByStatus['200-299']>0);
+    assert.ok(init.cf.cacheTtlByStatus['300-599']<0);
+  }finally{globalThis.fetch=original;}
+});

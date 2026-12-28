@@ -257,7 +257,7 @@ export function AboutClient() {
           <p>
             The register at <Link href="/heritage">/heritage</Link> holds the
             571 monuments by name, district, and (where the published coordinate is
-            too coarse) a relocated point. The <Link href="/#quarters">9 quarters</Link>{" "}
+            too coarse) a relocated point. The <Link href="/heritage#quarters">9 quarters</Link>{" "}
             are the lens — each one is a hand-curated page with its monuments, its walks,
             and its own history. The <Link href="/walks/six-faiths">7 walks</Link> are
             street-following routes built from OSRM and the register, with nearby

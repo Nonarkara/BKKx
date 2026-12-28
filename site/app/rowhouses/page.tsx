@@ -83,18 +83,18 @@ export default function RowhouseAtlasPage() {
             fabric—from royal-frontage blocks and Chinatown trade streets to Thonburi markets and an
             eastern canal settlement—without confusing a curated corridor with a legal boundary.
           </p>
-          <div className="rowhouse-directory-stats" aria-label="Rowhouse atlas summary">
-            <div><strong>{OLDTOWN_SPOTS.length}</strong><span>mapped corridors</span></div>
-            <div><strong>{ONEP_MAPPED_RECORDS.length}/{ONEP_ROWHOUSE_RECORDS.length}</strong><span>ONEP records located</span></div>
-            <div><strong>{countedUnits}+</strong><span>published units</span></div>
-            <div><strong>{footprintSummary.candidate_count.toLocaleString()}</strong><span>footprints to review</span></div>
-          </div>
           <div className="rowhouse-directory-actions">
             <Link href="/?view=rowhouses">Open the 3D map</Link>
             <a href="#start-here">Choose a street ↓</a>
             <a href="#directory">All {OLDTOWN_SPOTS.length} records ↓</a>
             <a href="/data/bangkok-rowhouse-atlas.geojson" download>GeoJSON ↓</a>
             <a href="/data/bangkok-rowhouse-footprint-candidates.geojson" download>Candidate footprints ↓</a>
+          </div>
+          <div className="rowhouse-directory-stats" aria-label="Rowhouse atlas summary">
+            <div><strong>{OLDTOWN_SPOTS.length}</strong><span>mapped corridors</span></div>
+            <div><strong>{ONEP_MAPPED_RECORDS.length}/{ONEP_ROWHOUSE_RECORDS.length}</strong><span>ONEP records located</span></div>
+            <div><strong>{countedUnits}+</strong><span>published units</span></div>
+            <div><strong>{footprintSummary.candidate_count.toLocaleString()}</strong><span>footprints to review</span></div>
           </div>
         </header>
 

@@ -91,7 +91,7 @@ export default function WarRoom() {
     <div className="warroom">
       <header className="wr-masthead">
         <div>
-          <p className="wr-eyebrow">BKKx · operational picture</p>
+          <p className="wr-eyebrow"><Link href="/">← BKKx map</Link> · operational picture</p>
           <h1>War room</h1>
           <p className="wr-dek">
             Counted corpus at build time; live panels poll and name their own
@@ -101,24 +101,14 @@ export default function WarRoom() {
         <BangkokClock buildIso={buildIso} />
       </header>
 
-      {/* ---------------- the standing picture ---------------- */}
-      <section className="wr-tallies" aria-label="Corpus at a glance">
-        <Tally value={reg.counts.total} label="Register entries" sub="Fine Arts Dept, Bangkok" tone="signal" />
-        <Tally value={reg.counts.registered} label="Gazetted" sub={`${reg.counts.awaiting} awaiting`} />
-        <Tally value={PRESSURE_TOTAL} label="Screened footprints" sub={`${PRESSURE_DISTRICTS.length} districts`} />
-        <Tally value={DATASETS.length} label="Datasets served" sub="each checksummed" />
-        <Tally value={corpusFeatures} label="Features shipped" sub={`${(corpusBytes / 1_000_000).toFixed(1)} MB on the wire`} />
-        <Tally value={reg.counts.walkable} label="Walkable in Minecraft" sub="monuments inside a world" />
-      </section>
-
-      {/* ---------------- cameras: one line ---------------- */}
-      <CctvRail />
-
       {/* ---------------- water ---------------- */}
       <div className="wr-grid-2">
         <RainPanel />
         <WeatherPanel />
       </div>
+
+      {/* ---------------- cameras: one line ---------------- */}
+      <CctvRail />
 
       <FirePanel monuments={locatedMonuments} />
 
@@ -134,89 +124,16 @@ export default function WarRoom() {
         <p><Link href="/flood">Flood Edition — reported flooding on the 3D city map →</Link></p>
       </section>
 
-      <div className="wr-grid-2">
-        <section className="wr-panel" aria-labelledby="wr-water-h">
-          <header className="wr-panel-head">
-            <h2 id="wr-water-h">Water, flood &amp; drainage sources</h2>
-            <span className="wr-state is-idle">
-              <i aria-hidden="true" />
-              {WATER_TALLY.ingested}/{WATER_TALLY.total} ingested
-            </span>
-          </header>
-          <p className="wr-panel-note">
-            The twelve nominated <code>data.go.th</code> datasets, studied and
-            catalogued. None carries figures yet: <code>data.go.th</code> is
-            blocked from the environment this was built in, so the honest state
-            is <em>awaiting ingest</em> rather than a plausible number. Run{" "}
-            <code>python3 scripts/ingest-bkk-water.py</code> anywhere with open
-            egress — it resolves each dataset against CKAN, reads the real
-            column names instead of assuming a schema, and writes what it finds.
-          </p>
-          <ul className="wr-sources">
-            {WATER_SOURCES.map((s) => (
-              <li key={s.id}>
-                <span className={`wr-src-layer is-${s.layer}`}>{LAYER_LABEL[s.layer]}</span>
-                <span className="wr-src-name">
-                  <a href={s.url} target="_blank" rel="noreferrer">
-                    {s.id}
-                  </a>
-                  <small className="th">{s.titleTh}</small>
-                </span>
-                <span className={`wr-src-status is-${s.status}`}>
-                  {s.status === "ingested" ? "ingested" : "awaiting"}
-                  {s.confidence === "inferred" ? <small title="Title inferred from the slug; confirmed at ingest">inferred</small> : null}
-                </span>
-              </li>
-            ))}
-          </ul>
-          <p className="wr-panel-note">
-            Live endpoint wired: <code>{LIVE_ENDPOINTS[0].route}</code> →{" "}
-            {LIVE_ENDPOINTS[0].agency}.
-          </p>
-        </section>
-
-        <section className="wr-panel" aria-labelledby="wr-twin-h">
-          <header className="wr-panel-head">
-            <h2 id="wr-twin-h">Twin source register</h2>
-            <span className="wr-state is-ok">
-              <i aria-hidden="true" />
-              {TWIN_TALLY.wired} wired · {TWIN_TALLY.ready} ready
-            </span>
-          </header>
-          <p className="wr-panel-note">
-            Candidate layers for the twin, each with the capability it unlocks
-            and the caveat that will bite. <strong>Terrain is the gap</strong>:
-            Bangkok floods because it is flat, low and sinking, and without an
-            elevation model the hazard layers can colour a district but cannot
-            say where water goes. {TWIN_TALLY.keyless} of {TWIN_TALLY.total}{" "}
-            need no credential at all.
-          </p>
-          <ul className="wr-sources wr-twin-list">
-            {TWIN_SOURCES.map((s) => (
-              <li key={s.id}>
-                <span className={`wr-src-layer is-${s.category}`}>
-                  {CATEGORY_LABEL[s.category]}
-                </span>
-                <span className="wr-src-name">
-                  <a href={s.url} target="_blank" rel="noreferrer">
-                    {s.name}
-                  </a>
-                  <small>{s.provider}</small>
-                </span>
-                <span className={`wr-src-status is-${s.integration}`}>
-                  {INTEGRATION_LABEL[s.integration]}
-                  {s.auth !== "none" ? <small>needs {s.auth}</small> : null}
-                </span>
-              </li>
-            ))}
-          </ul>
-          <p className="wr-panel-note">
-            Full reasoning, licence traps and the adapter pattern for reuse in
-            another twin codebase are in{" "}
-            <code>docs/twin-data-sources.md</code>.
-          </p>
-        </section>
-      </div>
+      {/* ---------------- the standing picture ---------------- */}
+      <h2 className="wr-corpus-title">What this project holds</h2>
+      <section className="wr-tallies" aria-label="Corpus at a glance">
+        <Tally value={reg.counts.total} label="Register entries" sub="Fine Arts Dept, Bangkok" />
+        <Tally value={reg.counts.registered} label="Gazetted" sub={`${reg.counts.awaiting} awaiting`} />
+        <Tally value={PRESSURE_TOTAL} label="Screened footprints" sub={`${PRESSURE_DISTRICTS.length} districts`} />
+        <Tally value={DATASETS.length} label="Datasets served" sub="each checksummed" />
+        <Tally value={corpusFeatures} label="Features shipped" sub={`${(corpusBytes / 1_000_000).toFixed(1)} MB on the wire`} />
+        <Tally value={reg.counts.walkable} label="Walkable in Minecraft" sub="monuments inside a world" />
+      </section>
 
       {/* ---------------- the register ---------------- */}
       <div className="wr-grid-2">
@@ -327,6 +244,91 @@ export default function WarRoom() {
           on <Link href="/datasets">the datasets shelf</Link>.
         </p>
       </section>
+
+      {/* ---------------- where it comes from ---------------- */}
+      <div className="wr-grid-2">
+        <section className="wr-panel" aria-labelledby="wr-water-h">
+          <header className="wr-panel-head">
+            <h2 id="wr-water-h">Water, flood &amp; drainage sources</h2>
+            <span className="wr-state is-idle">
+              <i aria-hidden="true" />
+              {WATER_TALLY.ingested}/{WATER_TALLY.total} ingested
+            </span>
+          </header>
+          <p className="wr-panel-note">
+            The twelve nominated <code>data.go.th</code> datasets, studied and
+            catalogued. None carries figures yet: <code>data.go.th</code> is
+            blocked from the environment this was built in, so the honest state
+            is <em>awaiting ingest</em> rather than a plausible number. Run{" "}
+            <code>python3 scripts/ingest-bkk-water.py</code> anywhere with open
+            egress — it resolves each dataset against CKAN, reads the real
+            column names instead of assuming a schema, and writes what it finds.
+          </p>
+          <ul className="wr-sources">
+            {WATER_SOURCES.map((s) => (
+              <li key={s.id}>
+                <span className={`wr-src-layer is-${s.layer}`}>{LAYER_LABEL[s.layer]}</span>
+                <span className="wr-src-name">
+                  <a href={s.url} target="_blank" rel="noreferrer">
+                    {s.id}
+                  </a>
+                  <small className="th">{s.titleTh}</small>
+                </span>
+                <span className={`wr-src-status is-${s.status}`}>
+                  {s.status === "ingested" ? "ingested" : "awaiting"}
+                  {s.confidence === "inferred" ? <small title="Title inferred from the slug; confirmed at ingest">inferred</small> : null}
+                </span>
+              </li>
+            ))}
+          </ul>
+          <p className="wr-panel-note">
+            Live endpoint wired: <code>{LIVE_ENDPOINTS[0].route}</code> →{" "}
+            {LIVE_ENDPOINTS[0].agency}.
+          </p>
+        </section>
+
+        <section className="wr-panel" aria-labelledby="wr-twin-h">
+          <header className="wr-panel-head">
+            <h2 id="wr-twin-h">Twin source register</h2>
+            <span className="wr-state is-ok">
+              <i aria-hidden="true" />
+              {TWIN_TALLY.wired} wired · {TWIN_TALLY.ready} ready
+            </span>
+          </header>
+          <p className="wr-panel-note">
+            Candidate layers for the twin, each with the capability it unlocks
+            and the caveat that will bite. <strong>Terrain is the gap</strong>:
+            Bangkok floods because it is flat, low and sinking, and without an
+            elevation model the hazard layers can colour a district but cannot
+            say where water goes. {TWIN_TALLY.keyless} of {TWIN_TALLY.total}{" "}
+            need no credential at all.
+          </p>
+          <ul className="wr-sources wr-twin-list">
+            {TWIN_SOURCES.map((s) => (
+              <li key={s.id}>
+                <span className={`wr-src-layer is-${s.category}`}>
+                  {CATEGORY_LABEL[s.category]}
+                </span>
+                <span className="wr-src-name">
+                  <a href={s.url} target="_blank" rel="noreferrer">
+                    {s.name}
+                  </a>
+                  <small>{s.provider}</small>
+                </span>
+                <span className={`wr-src-status is-${s.integration}`}>
+                  {INTEGRATION_LABEL[s.integration]}
+                  {s.auth !== "none" ? <small>needs {s.auth}</small> : null}
+                </span>
+              </li>
+            ))}
+          </ul>
+          <p className="wr-panel-note">
+            Full reasoning, licence traps and the adapter pattern for reuse in
+            another twin codebase are in{" "}
+            <code>docs/twin-data-sources.md</code>.
+          </p>
+        </section>
+      </div>
 
       <footer className="wr-foot">
         <p>

@@ -58,15 +58,18 @@ export function PlaceMasthead() {
           {th ? <span lang="th">เมนู</span> : "Browse"}
         </button>
         <div id="register-destinations" className="register-nav-scroll">
+          {/* Three ranked answers to "what is here?" — the places, the routes
+              through them, the record behind them. Everything else is a
+              doorway to another surface and stays quiet. */}
+          <Link className="is-lead" href="/heritage#quarters">{t("nav_quarters")}</Link>
+          <Link className="is-lead" href="/heritage#walks">{t("nav_walks")}</Link>
+          <Link className="is-lead" href="/heritage#register">{t("nav_register")}</Link>
           <Link href="/rowhouses">Rowhouses</Link>
           <a href="https://shophouses.nonarkara.org" title="Shophouse Metropolis — the essay, the Bible, the citywide pressure map">Shophouses</a>
-          <a href="https://atlas.nonarkara.org" title="The operational city twin — live weather, traffic and block-by-block layers">Digital twin</a>
           <Link href="/case-for-bangkok">The case</Link>
-          <Link href="/datasets" title="Every public dataset — sourced, licensed, checksummed">Data</Link>
+          <a href="https://atlas.nonarkara.org" title="The operational city twin — live weather, traffic and block-by-block layers">Digital twin</a>
           <Link href="/warroom" title="The operational picture — live gauges, cameras and the counted corpus">War room</Link>
-          <Link href="/heritage#quarters">{t("nav_quarters")}</Link>
-          <Link href="/heritage#walks">{t("nav_walks")}</Link>
-          <Link href="/heritage#register">{t("nav_register")}</Link>
+          <Link href="/datasets" title="Every public dataset — sourced, licensed, checksummed">Data</Link>
           <Link href="/about">{t("nav_about")}</Link>
           <a href="https://github.com/Nonarkara/BKKx" target="_blank" rel="noreferrer">
             {t("nav_github")}
