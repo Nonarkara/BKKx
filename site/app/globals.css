@@ -3790,6 +3790,7 @@ button {
   text-decoration: none;
 }
 .city-glance a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.city-glance a[target]::after { content: "\00a0↗"; }
 .city-glance .city-glance-lead {
   color: var(--ink);
   font-size: var(--text-body);
