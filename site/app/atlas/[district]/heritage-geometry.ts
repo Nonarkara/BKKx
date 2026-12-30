@@ -19,8 +19,13 @@
 // Pure: no three.js, no DOM. Local metres (x east, y north, z up) about ORIGIN.
 
 export const ORIGIN = { lng: 100.5028, lat: 13.7511 };
-const KX = 111320 * Math.cos((ORIGIN.lat * Math.PI) / 180);
-const KY = 110540;
+/* Local metres are MapLibre's own: Web Mercator on its 6,378,137 m sphere,
+   scaled at ORIGIN. An ellipsoidal metre here (110,540 per degree) put every
+   form 0.7% short of its footprint: Wat Arun stood 5.8 m south of itself. */
+const RAD = Math.PI / 180;
+const SCALE = 6378137 * Math.cos(ORIGIN.lat * RAD);
+const mercY = (lat: number) => Math.asinh(Math.tan(lat * RAD));
+const Y0 = mercY(ORIGIN.lat);
 
 export type FormKind =
   | "hall" | "sala" | "chedi" | "prang" | "mondop" | "prasat" | "throne" | "fort"
@@ -180,8 +185,8 @@ export function earClip(ring: P2[]): [number, number, number][] {
 }
 
 // ── Footprint analysis ───────────────────────────────────────────────
-export const toLocal = ([lng, lat]: P2): P2 => [(lng - ORIGIN.lng) * KX, (lat - ORIGIN.lat) * KY];
-export const toLngLat = ([x, y]: P2): P2 => [ORIGIN.lng + x / KX, ORIGIN.lat + y / KY];
+export const toLocal = ([lng, lat]: P2): P2 => [(lng - ORIGIN.lng) * RAD * SCALE, (mercY(lat) - Y0) * SCALE];
+export const toLngLat = ([x, y]: P2): P2 => [ORIGIN.lng + x / SCALE / RAD, Math.atan(Math.sinh(Y0 + y / SCALE)) / RAD];
 
 export function openRing(ring: P2[]): P2[] {
   const r = ring.slice();

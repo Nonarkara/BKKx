@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { buildForm, classify, coverRects, fitRect, earClip, toLocal, openRing } from '../app/atlas/[district]/heritage-forms.ts';
+import { buildForm, classify, coverRects, fitRect, earClip, toLocal, openRing, toLngLat } from '../app/atlas/[district]/heritage-forms.ts';
 
 const forms = JSON.parse(readFileSync(new URL('../public/data/bkk-heritage-forms.json', import.meta.url), 'utf8')).forms;
 const byName = (n) => forms.find((f) => f.name === n);
@@ -131,4 +131,19 @@ test('no building is replaced twice, and every replaced id exists', () => {
   const data = (n) => JSON.parse(readFileSync(new URL(`../public/data/${n}`, import.meta.url), 'utf8')).features.map((f) => String(f.properties.id));
   const known = new Set([...data('bkk-heritage-detail.geojson'), ...data('bkk-landmarks.geojson')]);
   assert.deepEqual(ids.filter((i) => !known.has(i)), []);
+});
+
+test('a form stands on its own footprint, as MapLibre projects it', () => {
+  // The layer scales local metres by meterInMercatorCoordinateUnits() at
+  // ORIGIN, so toLocal must be that same projection, not an approximation.
+  const la0 = 13.7511, lo0 = 100.5028, R = 6378137;
+  const y = (lat) => 0.5 - Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360)) / (2 * Math.PI);
+  const unit = 1 / (2 * Math.PI * R * Math.cos((la0 * Math.PI) / 180));
+  for (const [lng, lat] of [[100.4888, 13.7437], [100.4932, 13.7466], [100.5148, 13.7473], [100.47, 13.72]]) {
+    const [lx, ly] = toLocal([lng, lat]);
+    assert.ok(Math.abs((lng - lo0) / 360 / unit - lx) < 0.01, 'east-west');
+    assert.ok(Math.abs((y(la0) - y(lat)) / unit - ly) < 0.01, 'north-south');
+    const back = toLngLat([lx, ly]);
+    assert.ok(Math.abs(back[0] - lng) < 1e-9 && Math.abs(back[1] - lat) < 1e-9);
+  }
 });

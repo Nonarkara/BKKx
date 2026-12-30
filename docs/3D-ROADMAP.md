@@ -1,6 +1,6 @@
 # From boxes to buildings: the 3D roadmap
 
-Updated 2026-12-23.
+Updated 2026-12-30.
 
 ## Where we are
 
@@ -18,7 +18,13 @@ Known limits:
 - Proportions are typological. Nothing here is measured.
 - Heights are mostly defaults. Of 10,677 extruded buildings, 650 carry a
   height somebody recorded in OpenStreetMap and 9,645 are inferred.
-- Shophouses and ordinary buildings are still boxes.
+- 3,443 shophouses are drawn from their footprint, storeys and the documented
+  period of their cluster (`shophouse-geometry.ts`): tiled gables before 1936,
+  flat slabs after, and no era claimed where none is recorded. They are the
+  2,433 screened candidates, still unverified, plus footprints OpenStreetMap
+  tags as terrace, commercial or retail. No facade was surveyed.
+- About 5,300 footprints tagged only `building=yes`, and the houses, are still
+  boxes. Nothing in the data says what they are.
 - One of Wat Pho's four groups-of-five has no base in the data, so its
   chedis stand on the ground.
 - หอพระมณเฑียรธรรม is drawn as a mondop by an earlier ruling, but its long
@@ -49,7 +55,7 @@ Arun only, non-commercial, by application).
    and acceptance of non-commercial terms.
 3. **Heroes from drawings.** About ten buildings modelled from Fine Arts
    Department measured drawings, or from scans under a partnership.
-4. **Shophouses.** The same treatment for the city's ordinary fabric: party
-   walls, parapets, tiled or flat roofs by period, from the typology library.
+4. **Verify the shophouses.** Walk the 32 clusters and record storeys, roof
+   and frontage per building, so the drawn type becomes a recorded one.
 5. **Give back.** Contribute `building:part` and `roof:shape` for the Old
    Town to OpenStreetMap.
