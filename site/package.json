@@ -39,7 +39,7 @@
     "three": "0.188.0"
   },
   "devDependencies": {
-    "@cloudflare/vite-plugin": "1.72.4",
+    "@cloudflare/vite-plugin": "2.2.3",
     "@cloudflare/workers-types": "5.20261223.1",
     "@tailwindcss/postcss": "4.3.5",
     "@types/geojson": "7946.0.16",
@@ -55,7 +55,7 @@
     "playwright-core": "^1.66.1",
     "react-server-dom-webpack": "19.3.1",
     "tailwindcss": "4.3.5",
-    "typescript": "6.0.3",
+    "typescript": "7.1.2",
     "vinext": "1.4.9",
     "vite": "8.4.6",
     "wrangler": "4.177.0"
