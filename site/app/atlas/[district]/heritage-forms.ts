@@ -22,7 +22,7 @@
 //
 // Pure: no three.js, no DOM.
 import { fitRect, openRing, polygonArea, toLocal, toLngLat } from "./heritage-geometry.ts";
-import type { Finish, FormKind, FormSpec, Tile } from "./heritage-geometry.ts";
+import type { Finish, FormKind, FormSpec } from "./heritage-geometry.ts";
 
 export { buildForm, coverRects, earClip, fitRect, openRing, ORIGIN, polygonArea, toLocal, toLngLat } from "./heritage-geometry.ts";
 export type { Finish, FormKind, FormSpec, Mesh, Rect, Tile } from "./heritage-geometry.ts";

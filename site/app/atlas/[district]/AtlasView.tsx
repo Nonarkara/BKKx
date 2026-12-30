@@ -144,6 +144,25 @@ const HERITAGE_DETAIL_FILTER: maplibregl.FilterSpecification = ["all", ["!=", ["
 // instead of boxes. Below it the boxes stay — at city scale a tiered roof is
 // a few pixels and three.js would be weight for nothing.
 const FORMS_MIN_ZOOM = 15;
+/** Index matches STYLES in shophouse-geometry.ts. */
+const SHOP_STYLE_LABEL = [
+  "shophouse, tiled gable: its cluster is documented before 1936",
+  "shophouse, concrete frame and flat slab: three storeys or more, or a post-war row",
+  "timber rowhouse, tiled gable: its cluster is documented as timber",
+  "shophouse, flat roof: no period recorded",
+];
+const CANDIDATE_MASSING = [
+  ["bkkx-rowhouse-candidates-possible", "possible morphology"],
+  ["bkkx-rowhouse-candidates-strong", "strong morphology"],
+] as const;
+/** True for features whose `key` is not in `ids`. `match` hashes the list;
+ *  `in` would scan thousands of ids for each of 9,275 footprints. */
+const notIn = (key: string, ids: string[]): maplibregl.ExpressionSpecification =>
+  (ids.length ? ["match", ["coalesce", ["get", key], ""], [...new Set(ids)], false, true] : ["literal", true]) as maplibregl.ExpressionSpecification;
+/** A candidate on a drawn OSM footprint is outlined only; one drawn as a
+ *  shophouse form gives up its box. One building, one body. */
+const candidateFilter = (strength: string, drawn: string[]) =>
+  ["all", ["==", ["get", "candidate_strength"], strength], ["!=", ["get", "has_detail_box"], true], notIn("overture_id", drawn)] as maplibregl.FilterSpecification;
 const FORM_KIND_LABEL: Record<string, (f: { tiers: number; spires: number }) => string> = {
   hall: (f) => `Ubosot / wihan hall · ridge in ${f.tiers} step${f.tiers > 1 ? "s" : ""}`,
   sala: () => "Sala · open pavilion",
@@ -429,15 +448,17 @@ default: {
   }
 }
 
+/** "Live" resolved to one of the four times of day. */
+function effectiveTime(timeMode: string): "sunrise" | "noon" | "sunset" | "night" {
+  if (timeMode === "sunrise" || timeMode === "noon" || timeMode === "sunset" || timeMode === "night") return timeMode;
+  const hour = new Date().getHours();
+  if (hour >= 6 && hour < 8) return "sunrise";
+  if (hour >= 8 && hour < 16) return "noon";
+  return hour >= 16 && hour < 19 ? "sunset" : "night";
+}
+
 function getStylesForConfig(timeMode: string, weatherMode: string) {
-  let effTime = timeMode;
-  if (timeMode === "realtime") {
-    const hour = new Date().getHours();
-    if (hour >= 6 && hour < 8) effTime = "sunrise";
-    else if (hour >= 8 && hour < 16) effTime = "noon";
-    else if (hour >= 16 && hour < 19) effTime = "sunset";
-    else effTime = "night";
-  }
+  const effTime = effectiveTime(timeMode);
 
   let satOpacity = 0.78;
   let satBrightness = 0.96;
@@ -616,6 +637,8 @@ type RowhouseCandidate = {
   height_basis?: "overture-storeys" | "modal-storeys";
   has_detail_box?: boolean;
   detail_box_id?: string;
+  /** The shophouse form drawn at street zoom, set on click. */
+  drawn_as?: string;
 };
 
 type ArchitecturalDetail = {
@@ -860,6 +883,11 @@ export function AtlasView({ world, embedded = false, initialView, floodEdition =
   const [selectedMobility, setSelectedMobility] = useState<{ kind: "service" | "stop"; id: string } | null>(null);
   // Detail and hero ids the Thai forms replace (filled when the forms load).
   const formsReplacedRef = useRef<{ detail: string[]; hero: string[] } | null>(null);
+  /** One load per map, shared by every run of the forms effect: a toggle flipped
+   *  mid-load must wait for the same models, not leave them over their boxes. */
+  const formsLoadRef = useRef<{ map: maplibregl.Map; done: Promise<void> } | null>(null);
+  const formsLightRef = useRef<{ time: "sunrise" | "noon" | "sunset" | "night"; set?: (time: "sunrise" | "noon" | "sunset" | "night") => void }>({ time: "noon" });
+  const shopsRef = useRef<{ oldTown: string[]; candidates: string[]; styles: Map<string, string>; show: (oldTown: boolean, candidates: boolean) => void } | null>(null);
   const heritageMarkerRefs = useRef<maplibregl.Marker[]>([]);
   const [selectedWalkSlug, setSelectedWalkSlug] = useState<string | null>(null);
   const [walkGeometry, setWalkGeometry] = useState<Record<string, { line: LngLat[] }> | null>(null);
@@ -2186,16 +2214,31 @@ export function AtlasView({ world, embedded = false, initialView, floodEdition =
     const ml = maplibreModuleRef.current;
     if (!map || !ml || !mapReady || !hasHistoricContext) return;
     let cancelled = false;
-    let loading = false;
     const wanted = () => showArchitecturalDetail && !evidenceMode && map.getZoom() >= FORMS_MIN_ZOOM;
     const apply = (on: boolean) => {
       if (map.getLayer("bkkx-heritage-forms")) map.setLayoutProperty("bkkx-heritage-forms", "visibility", on ? "visible" : "none");
       if (map.getLayer("bkkx-heritage-forms-hit")) map.setLayoutProperty("bkkx-heritage-forms-hit", "visibility", on ? "visible" : "none");
       const replaced = formsReplacedRef.current;
       if (!replaced) return;
+      const shops = shopsRef.current;
+      const candidatesOn = on && showRowhouseCandidates;
+      shops?.show(on, candidatesOn);
+      for (const [layerId, strength] of CANDIDATE_MASSING) {
+        if (map.getLayer(layerId)) map.setFilter(layerId, candidateFilter(strength, candidatesOn && shops ? shops.candidates : []));
+      }
+      // The outline marks a candidate that has no body of its own; drawn over a
+      // finished building it reads as an x-ray.
+      if (map.getLayer("bkkx-rowhouse-candidates-outline")) {
+        map.setFilter("bkkx-rowhouse-candidates-outline", candidatesOn && shops
+          ? ["all", notIn("overture_id", shops.candidates), notIn("detail_box_id", shops.oldTown)] as maplibregl.FilterSpecification
+          : null);
+      }
+      if (map.getLayer("bkkx-rowhouse-candidates-hit")) {
+        map.setLayoutProperty("bkkx-rowhouse-candidates-hit", "visibility", candidatesOn && shops ? "visible" : "none");
+      }
       if (map.getLayer("bkkx-heritage-detail")) {
         map.setFilter("bkkx-heritage-detail", on
-          ? ["all", HERITAGE_DETAIL_FILTER, ["!", ["in", ["get", "id"], ["literal", replaced.detail]]]] as maplibregl.FilterSpecification
+          ? ["all", HERITAGE_DETAIL_FILTER, notIn("id", [...replaced.detail, ...(shops?.oldTown ?? [])])] as maplibregl.FilterSpecification
           : HERITAGE_DETAIL_FILTER);
       }
       // The curated landmark layer draws some of the same buildings under the
@@ -2211,22 +2254,55 @@ export function AtlasView({ world, embedded = false, initialView, floodEdition =
           : null);
       }
     };
-    const ensure = async () => {
-      if (map.getLayer("bkkx-heritage-forms") || loading) return;
-      loading = true;
+    const load = async () => {
       try {
-        const [res, mod] = await Promise.all([fetch(dataUrl("/data/bkk-heritage-forms.json")), import("./heritage-forms-layer")]);
+        const [res, shopRes, mod] = await Promise.all([
+          fetch(dataUrl("/data/bkk-heritage-forms.json")),
+          fetch(dataUrl("/data/bkk-shophouse-forms.json")).catch(() => null),
+          import("./heritage-forms-layer"),
+        ]);
         if (!res.ok) throw new Error(`forms HTTP ${res.status}`);
         const data = (await res.json()) as { forms: import("./heritage-forms").FormSpec[] };
-        if (cancelled || map.getLayer(mod.FORMS_LAYER_ID)) return;
         formsReplacedRef.current = {
           detail: data.forms.flatMap((f) => f.replaces.detail),
           hero: data.forms.flatMap((f) => f.replaces.hero),
         };
+        formsLightRef.current.set = mod.setFormsTime;
+        mod.setFormsTime(formsLightRef.current.time);
         const layer = await mod.createFormsLayer(ml, data.forms);
-        if (cancelled || map.getLayer(mod.FORMS_LAYER_ID)) return;
         const before = map.getLayer("bkkx-heritage-landmark-labels") ? "bkkx-heritage-landmark-labels" : undefined;
         map.addLayer(layer, before);
+        // The ordinary rows. If they fail, their boxes stay; the landmarks do not wait for them.
+        if (shopRes?.ok) {
+          const rows = (await shopRes.json()) as { forms: import("./shophouse-geometry").ShopForm[] };
+          const shops = mod.createShopsLayer(ml, rows.forms);
+          map.addLayer(shops.layer, mod.FORMS_LAYER_ID);
+          shopsRef.current = {
+            oldTown: rows.forms.filter((f) => f.g === 0).map((f) => f.id),
+            candidates: rows.forms.filter((f) => f.g === 1).map((f) => f.id),
+            styles: new Map(rows.forms.map((f) => [f.id, SHOP_STYLE_LABEL[f.s]])),
+            show: shops.show,
+          };
+          // An invisible footprint keeps every screened candidate clickable.
+          if (map.getSource("bkkx-rowhouse-candidates-src")) {
+            map.addLayer({
+              id: "bkkx-rowhouse-candidates-hit",
+              type: "fill",
+              source: "bkkx-rowhouse-candidates-src",
+              minzoom: FORMS_MIN_ZOOM,
+              paint: { "fill-color": "#000", "fill-opacity": 0 },
+            }, before);
+            map.on("click", "bkkx-rowhouse-candidates-hit", (event) => {
+              const p = event.features?.[0]?.properties as RowhouseCandidate | undefined;
+              if (!p) return;
+              setSelectedCandidate({ ...p, drawn_as: shopsRef.current?.styles.get(p.detail_box_id ?? p.overture_id) });
+              setSelectedPoi(null);
+              setSelectedHeritage(null);
+              setSelectedMobility(null);
+              setSelectedArchitecture(null);
+            });
+          }
+        }
         // An invisible footprint layer makes each form clickable through the
         // same inspect card as the boxes.
         map.addSource("bkkx-heritage-forms-hit-src", {
@@ -2271,10 +2347,16 @@ export function AtlasView({ world, embedded = false, initialView, floodEdition =
         map.on("mouseleave", "bkkx-heritage-forms-hit", () => { map.getCanvas().style.cursor = ""; });
       } catch (err) {
         console.warn("bkkx: heritage forms failed; the boxes stay", err);
-      } finally {
-        loading = false;
+        formsLoadRef.current = null; // the next zoom tries again
       }
-      if (!cancelled) apply(wanted());
+    };
+    const ensure = () => {
+      if (formsLoadRef.current?.map !== map) {
+        formsReplacedRef.current = null;
+        shopsRef.current = null;
+        formsLoadRef.current = { map, done: load() };
+      }
+      return formsLoadRef.current.done;
     };
     const sync = () => {
       if (wanted()) void ensure().then(() => { if (!cancelled) apply(wanted()); });
@@ -2286,7 +2368,7 @@ export function AtlasView({ world, embedded = false, initialView, floodEdition =
       cancelled = true;
       map.off("zoomend", sync);
     };
-  }, [mapReady, hasHistoricContext, showArchitecturalDetail, evidenceMode]);
+  }, [mapReady, hasHistoricContext, showArchitecturalDetail, showRowhouseCandidates, evidenceMode]);
 
   // Evidence mode: the same geometry, recoloured by how each height was
   // established. Only the paint changes — no layer is hidden and no
@@ -2392,6 +2474,9 @@ export function AtlasView({ world, embedded = false, initialView, floodEdition =
 
     const styles = getStylesForConfig(timeMode, weatherMode);
     const light = getAmbientLight(timeMode);
+
+    formsLightRef.current.time = effectiveTime(timeMode);
+    formsLightRef.current.set?.(formsLightRef.current.time);
 
     map.setLight({
       anchor: "viewport",
@@ -2683,7 +2768,7 @@ export function AtlasView({ world, embedded = false, initialView, floodEdition =
               {showArchitecturalDetail && !evidenceMode ? <span><i className="key-building key-fabric" />Old Town full footprints</span> : null}
               {showArchitecturalDetail && !evidenceMode ? <span><i className="key-building key-landmark" />Curated landmark massing</span> : null}
               {showArchitecturalDetail && !evidenceMode ? <span><i className="key-building key-hero" />Evidence-labelled hero model</span> : null}
-              {showArchitecturalDetail && showRowhouseCandidates && !evidenceMode ? <span><i className="key-building key-candidate" />Screened shophouses · statutory storeys</span> : null}
+              {showArchitecturalDetail && showRowhouseCandidates && !evidenceMode ? <span><i className="key-building key-candidate" />Screened shophouses · unverified, form by period</span> : null}
               {showPoi.oldtown ? <span><i className="key-line key-rowhouse" />Documented rowhouse</span> : null}
               {showPoi.oldtown ? <span><i className="key-line key-rowhouse key-dashed" />Interpretive corridor</span> : null}
               {showCameras ? (
@@ -3235,7 +3320,9 @@ export function AtlasView({ world, embedded = false, initialView, floodEdition =
               <div>
                 <span>Drawn as</span>
                 <strong>
-                  {selectedCandidate.has_detail_box
+                  {selectedCandidate.drawn_as
+                    ? selectedCandidate.drawn_as
+                    : selectedCandidate.has_detail_box
                     ? `outline only — OSM footprint ${selectedCandidate.detail_box_id ?? ""} is extruded here`
                     : "statutory storey height"}
                 </strong>

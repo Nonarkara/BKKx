@@ -37,6 +37,7 @@ const RUNTIME_FILES = [
   "/data/bkk-landmarks.geojson",
   "/data/bkk-hero-monuments.geojson",
   "/data/bkk-heritage-forms.json",
+  "/data/bkk-shophouse-forms.json",
   "/data/bangkok-rowhouse-footprint-candidates.geojson",
   "/data/shophouse-pressure.geojson",
   "/data/bkk-land-price.geojson",
