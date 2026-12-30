@@ -90,31 +90,6 @@ export default function DatasetsPage() {
             facts come from, what re-use must honour, and the checksum that
             says the file you fetched is the file the site argues from.
           </p>
-          <dl className="datasets-tally" aria-label="Catalogue totals">
-            <div>
-              <dt>datasets</dt>
-              <dd>{DATASETS.length}</dd>
-            </div>
-            <div>
-              <dt>features</dt>
-              <dd>{totalFeatures.toLocaleString("en-US")}</dd>
-            </div>
-            <div>
-              <dt>on the wire</dt>
-              <dd>{formatBytes(totalBytes)}</dd>
-            </div>
-            <div>
-              <dt>measured</dt>
-              <dd>every build</dd>
-            </div>
-          </dl>
-          <p className="datasets-note">
-            Checksums are SHA-256 of the served file, computed at build time —
-            the catalogue fails the build if a served dataset is missing from
-            this page or a listed file is missing from disk. OSM-derived
-            geometry is ODbL and stays ODbL; the licence line on each entry is
-            the one that binds.
-          </p>
           <nav className="datasets-index" aria-label="Jump to a dataset">
             {DATASETS.map((d) => (
               <a key={d.file} href={`#${anchorFor(d.file)}`}>
@@ -122,6 +97,15 @@ export default function DatasetsPage() {
               </a>
             ))}
           </nav>
+          <p className="datasets-note">
+            {DATASETS.length} datasets, {totalFeatures.toLocaleString("en-US")}{" "}
+            features, {formatBytes(totalBytes)}, measured at every build.
+            Checksums are SHA-256 of the served file, computed at build time —
+            the catalogue fails the build if a served dataset is missing from
+            this page or a listed file is missing from disk. OSM-derived
+            geometry is ODbL and stays ODbL; the licence line on each entry is
+            the one that binds.
+          </p>
         </article>
 
         <section className="datasets-shelf" aria-label="Dataset catalogue">

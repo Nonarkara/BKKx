@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { PlaceMasthead } from "../../PlaceMasthead";
 import { PlaceMap } from "../../PlaceMap";
 import { MonumentStatus } from "../../walks/MonumentStatus";
+import { ProtectionVerdict } from "./ProtectionVerdict";
 import { CopyCitation } from "../../datasets/CopyCitation";
 import {
   REGISTER_SITES,
@@ -33,7 +34,9 @@ import {
  * popup.
  *
  * These pages exist to make that provenance the subject rather than a
- * footnote. Every page leads with how the record was located, hands over
+ * footnote. A reader, though, arrives with three questions: what is this, is
+ * it protected, where is it. The page answers those first, in that order, and
+ * then shows its evidence: how the record was located, handing over
  * the OpenStreetMap object id when a relocation was involved so the claim
  * can be checked by someone who does not trust it, and — for the 260
  * entries that could not be located at all — renders no map and explains
@@ -129,90 +132,60 @@ export default async function RegisterEntry({ params }: Props) {
             Register entry · <span className="mrec-id">{site.id}</span>
           </p>
           <h1 lang="th">{site.name}</h1>
-          <p className="mrec-verdict">{locationVerdict(site)}</p>
-          <p className="mrec-where">
+          <p className="mrec-verdict">
             <span
               className={site.registered ? "seal is-gazetted" : "seal is-awaiting"}
               aria-hidden="true"
-            />
-            <MonumentStatus registered={site.registered} />
-            <span className="mrec-where-sep">·</span>
-            <span lang="th">{site.registerStatus}</span>
-            <span className="mrec-where-sep">·</span>
-            <span lang="th">
-              {[site.road, site.subDistrict, site.district].filter(Boolean).join(" · ")}
-            </span>
+            />{" "}
+            <ProtectionVerdict registered={site.registered} gazetteDate={site.gazette?.date} />
+          </p>
+          <p className="mrec-where" lang="th">
+            {[site.road, site.subDistrict, site.district].filter(Boolean).join(" · ")}
           </p>
         </article>
 
         <div className="register-explorer mrec-body">
-          {/* ---- the headline: how this record was located ---- */}
-          <section className="mrec-prov" aria-labelledby="mrec-prov-h">
-            <h2 id="mrec-prov-h">How this record was located</h2>
-            <p className="mrec-prov-lead">{describeLocation(site)}</p>
-
-            <dl className="register-facts mrec-facts">
-              <dt>Precision held</dt>
-              <dd>
-                {site.precision}
-                <small>{PRECISION_NOTE[site.precision]}</small>
-              </dd>
-
-              <dt>Method</dt>
-              <dd>
-                <code>{site.locatedBy}</code>
-                {method.kind === "osm" ? (
-                  <small>
-                    Match quality <b>{method.match}</b> — {MATCH_MEANING[method.match]}.{" "}
-                    <a href={method.url} target="_blank" rel="noreferrer">
-                      Check {method.osmType} {method.osmId} on OpenStreetMap ↗
-                    </a>
-                  </small>
-                ) : null}
-                {method.kind === "fine-arts" ? (
-                  <small>
-                    No relocation was performed on this row; the position is the
-                    department&apos;s own.
-                  </small>
-                ) : null}
-              </dd>
-
-              {pinned ? (
-                <>
-                  <dt>Coordinate</dt>
-                  <dd className="mrec-coord">
-                    {site.lat.toFixed(6)}, {site.lon.toFixed(6)}
-                    <small>WGS 84. Cite this position at the precision above, not beyond it.</small>
-                  </dd>
-                </>
-              ) : null}
-
-              <dt>Source dataset</dt>
-              <dd>
-                <span lang="th">{REGISTER_SOURCE.name}</span>
-                <small>
-                  {REGISTER_SOURCE.nameEn} · {REGISTER_SOURCE.licence}
-                  {REGISTER_SOURCE.retrieved ? ` · retrieved ${REGISTER_SOURCE.retrieved}` : ""} ·{" "}
-                  <a href={REGISTER_SOURCE.dataset} target="_blank" rel="noreferrer">
-                    data.go.th ↗
-                  </a>
-                </small>
-              </dd>
-
-              {method.kind === "osm" ? (
-                <>
-                  <dt>Position attribution</dt>
-                  <dd>
-                    {REGISTER_SOURCE.osmAttribution}
-                    <small>
-                      The register supplies the monument and its status; OpenStreetMap
-                      supplies where this one sits.
-                    </small>
-                  </dd>
-                </>
-              ) : null}
-            </dl>
-          </section>
+          {/* ---- where, or why not ---- */}
+          {pinned ? (
+            <section className="mrec-map-section" aria-labelledby="mrec-map-h">
+              <h2 id="mrec-map-h">Where it stands</h2>
+              <PlaceMap
+                center={[site.lon, site.lat]}
+                zoom={16}
+                markers={[
+                  {
+                    lat: site.lat,
+                    lon: site.lon,
+                    label: site.name,
+                    muted: !site.registered,
+                  },
+                ]}
+              />
+              <p className="register-caption">
+                {locationVerdict(site)} <a href="#mrec-prov-h">How this record was located</a>.
+                Base map © OpenStreetMap contributors.
+              </p>
+            </section>
+          ) : (
+            <section className="mrec-unpinned" aria-labelledby="mrec-unpinned-h">
+              <h2 id="mrec-unpinned-h">There is no map on this page</h2>
+              <p>
+                Drawing a pin here would be a guess dressed as a fact. The register publishes
+                many Bangkok coordinates to two decimal places — about 1.1 km, which is a
+                district, not a building. Rows like this one are relocated by matching the
+                monument&apos;s name against OpenStreetMap; nothing matched this name, so it
+                keeps district precision and gets no position.
+              </p>
+              <p>
+                This entry is one of {REGISTER_COUNTS.districtPrecision.toLocaleString("en-US")}{" "}
+                that stayed unpinned —{" "}
+                {Math.round((REGISTER_COUNTS.districtPrecision / REGISTER_COUNTS.total) * 100)}% of
+                the register. If you know where <span lang="th">{site.name}</span> actually stands,
+                the fastest way to fix this record is to name it in OpenStreetMap; the next build
+                of the register will find it by name and pin it here automatically.
+              </p>
+            </section>
+          )}
 
           {/* ---- legal status ---- */}
           <section className="mrec-gazette" aria-labelledby="mrec-gazette-h">
@@ -244,48 +217,6 @@ export default async function RegisterEntry({ params }: Props) {
               </p>
             )}
           </section>
-
-          {/* ---- where, or why not ---- */}
-          {pinned ? (
-            <section className="mrec-map-section" aria-labelledby="mrec-map-h">
-              <h2 id="mrec-map-h">Where it stands</h2>
-              <PlaceMap
-                center={[site.lon, site.lat]}
-                zoom={16}
-                markers={[
-                  {
-                    lat: site.lat,
-                    lon: site.lon,
-                    label: site.name,
-                    muted: !site.registered,
-                  },
-                ]}
-              />
-              <p className="register-caption">
-                One monument, at the precision this record actually holds. Base map ©
-                OpenStreetMap contributors.
-              </p>
-            </section>
-          ) : (
-            <section className="mrec-unpinned" aria-labelledby="mrec-unpinned-h">
-              <h2 id="mrec-unpinned-h">There is no map on this page</h2>
-              <p>
-                Drawing a pin here would be a guess dressed as a fact. The register publishes
-                many Bangkok coordinates to two decimal places — about 1.1 km, which is a
-                district, not a building. Rows like this one are relocated by matching the
-                monument&apos;s name against OpenStreetMap; nothing matched this name, so it
-                keeps district precision and gets no position.
-              </p>
-              <p>
-                This entry is one of {REGISTER_COUNTS.districtPrecision.toLocaleString("en-US")}{" "}
-                that stayed unpinned —{" "}
-                {Math.round((REGISTER_COUNTS.districtPrecision / REGISTER_COUNTS.total) * 100)}% of
-                the register. If you know where <span lang="th">{site.name}</span> actually stands,
-                the fastest way to fix this record is to name it in OpenStreetMap; the next build
-                of the register will find it by name and pin it here automatically.
-              </p>
-            </section>
-          )}
 
           {/* ---- what the register says about it ---- */}
           {site.history || site.blurb ? (
@@ -377,6 +308,74 @@ export default async function RegisterEntry({ params }: Props) {
               </p>
             </section>
           ) : null}
+
+          {/* ---- the evidence: how this record was located ---- */}
+          <section className="mrec-prov" aria-labelledby="mrec-prov-h">
+            <h2 id="mrec-prov-h">How this record was located</h2>
+            <p className="mrec-prov-lead">{describeLocation(site)}</p>
+
+            <dl className="register-facts mrec-facts">
+              <dt>Precision held</dt>
+              <dd>
+                {site.precision}
+                <small>{PRECISION_NOTE[site.precision]}</small>
+              </dd>
+
+              <dt>Method</dt>
+              <dd>
+                <code>{site.locatedBy}</code>
+                {method.kind === "osm" ? (
+                  <small>
+                    Match quality <b>{method.match}</b> — {MATCH_MEANING[method.match]}.{" "}
+                    <a href={method.url} target="_blank" rel="noreferrer">
+                      Check {method.osmType} {method.osmId} on OpenStreetMap ↗
+                    </a>
+                  </small>
+                ) : null}
+                {method.kind === "fine-arts" ? (
+                  <small>
+                    No relocation was performed on this row; the position is the
+                    department&apos;s own.
+                  </small>
+                ) : null}
+              </dd>
+
+              {pinned ? (
+                <>
+                  <dt>Coordinate</dt>
+                  <dd className="mrec-coord">
+                    {site.lat.toFixed(6)}, {site.lon.toFixed(6)}
+                    <small>WGS 84. Cite this position at the precision above, not beyond it.</small>
+                  </dd>
+                </>
+              ) : null}
+
+              <dt>Source dataset</dt>
+              <dd>
+                <span lang="th">{REGISTER_SOURCE.name}</span>
+                <small>
+                  {REGISTER_SOURCE.nameEn} · {REGISTER_SOURCE.licence}
+                  {REGISTER_SOURCE.retrieved ? ` · retrieved ${REGISTER_SOURCE.retrieved}` : ""} ·{" "}
+                  <a href={REGISTER_SOURCE.dataset} target="_blank" rel="noreferrer">
+                    data.go.th ↗
+                  </a>
+                </small>
+              </dd>
+
+              {method.kind === "osm" ? (
+                <>
+                  <dt>Position attribution</dt>
+                  <dd>
+                    {REGISTER_SOURCE.osmAttribution}
+                    <small>
+                      The register supplies the monument and its status; OpenStreetMap
+                      supplies where this one sits.
+                    </small>
+                  </dd>
+                </>
+              ) : null}
+            </dl>
+          </section>
 
           {/* ---- cite ---- */}
           <section className="mrec-cite" aria-labelledby="mrec-cite-h">

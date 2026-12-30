@@ -115,7 +115,7 @@ No decorative gradients, gradient text, or glass blur. No rainbow.
 | Component | File | Grid | Glance path | MSH status |
 |---|---|---|---|---|
 | Homepage masthead | `HomepageClient.tsx:90` | column | Title above map — VIOLATION (fix) | REVISE |
-| CityGlance strip | `CityGlance.tsx:108` | column (row of 5) | Readout on map edge — PASS | PASS |
+| CityGlance | `CityGlance.tsx` | column (one lead sentence, three quiet links) | Readout on map edge | Rewritten 2026-12-29 |
 | Quarter chips | `HomepageClient.tsx:173` | column | Edge instrument — PASS | REVISE (96px inflated) |
 | OldTownPicks cards | `OldTownPicks.tsx:47` | column | n/a | PASS |
 | PlaceMasthead | `PlaceMasthead.tsx:43` | column | n/a | PASS |
@@ -125,6 +125,7 @@ No decorative gradients, gradient text, or glass blur. No rainbow.
 
 ## Audit trail
 
+- 2026-12-29: **Boarding-pass rule** applied across the site: a machine reads a record, a person reads an answer. Every surface names the reader's question, gives at most three ranked answers, and lets one win. Demoted, not deleted: home readouts (one sentence, three links), register entries (protection status before coordinates), war room (live panels, then the corpus, then sources), datasets (the index before the totals), `/about` (first figure leads), rowhouses (actions before counts), masthead (Quarters, Walks and Register lead).
 - 2026-11-04: MSH audit captured in `Scars/MSH-audit-20261101.md` (atlas REVIEW 3pts, BKKx REVIEW 4pts)
 - 2026-11-04: Grand Palace throne-hall columns fixed via `mark-slender.py` + `slender.test.mjs`
 - 2026-11-04: KINETIC-GRIDS + GLANCE-PATH bibles wired into this STYLE.md

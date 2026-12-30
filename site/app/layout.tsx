@@ -75,10 +75,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    // The font variables go on <html>, not <body>. globals.css declares
+    // The font variables go on the html element, not body. globals.css declares
     // --font-body/--font-display on :root, and a custom property is
     // substituted using the element it is declared on — so a --font-* living
-    // one level down on <body> is invisible to it, the whole chain computes
+    // one level down on body is invisible to it, the whole chain computes
     // to nothing, and everything silently falls back to system-ui.
     <html lang="en" className={`${latin.variable} ${thai.variable} ${serif.variable}`}>
       <body>

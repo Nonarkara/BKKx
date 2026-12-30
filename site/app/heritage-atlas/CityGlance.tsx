@@ -2,20 +2,21 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { CAMERA_TALLY } from "../data/cctv-cameras";
 import type { RainPayload, WeatherPayload, ThaiWarningsPayload } from "../../worker/live";
 
 /* CityGlance — the landing page's first line.
  *
- * The reader glances here, then looks at the map. Four observed-or-modelled
- * Bangkok numbers plus the warning state, each labelled with the source that
- * produced it, each linking to the war room where the full panel lives with
- * its failure modes. Fetched once on mount: this is a glance, not a
- * monitor — the war room polls, this strip does not.
+ * The reader's question is "what is it like out there right now?", so the
+ * strip answers it in one sentence and lets three quieter facts follow. It
+ * used to be five equal cells, a record the reader had to assemble. Each part
+ * links to the war room, where the full panels and their failure modes live.
+ * Fetched once on mount: this is a glance, not a monitor.
  *
- * Editorial chrome, not Console: paper ground, ink rules, mono figures. No
- * panel on this strip renders a number it did not receive; a dead feed
- * reads "no feed" with the reason on hover, never a zero.
- */
+ * Nothing here renders a reading it did not receive. A feed that fails says
+ * so in words, with the exact upstream reason in title=.
+ *
+ * grid: column / accents: 0 / the one loud thing is the lead sentence */
 
 type Envelope<T> = { ok: boolean; fetchedAt: string; source: string; data?: T; reason?: string };
 
@@ -32,41 +33,6 @@ type Glance = {
   warn?: Envelope<ThaiWarningsPayload>;
 };
 
-function Item({
-  label,
-  thai,
-  value,
-  unit,
-  sub,
-  title,
-  alert,
-}: {
-  label: string;
-  thai: string;
-  value: string;
-  unit?: string;
-  sub: string;
-  title: string;
-  alert?: boolean;
-}) {
-  return (
-    <Link
-      className={`city-glance-item${alert ? " is-alert" : ""}`}
-      href="/warroom"
-      title={title}
-    >
-      <span className="city-glance-value">
-        {value}
-        {unit ? <span className="city-glance-unit">{unit}</span> : null}
-      </span>
-      <span className="city-glance-label">
-        {label} · <span lang="th">{thai}</span>
-      </span>
-      <span className="city-glance-sub">{sub}</span>
-    </Link>
-  );
-}
-
 /** The cell shows a plain state; the exact upstream reason stays in title=.
  *  "ThaiWater warning table returned HTTP 429." read as a raw server log on
  *  the front page (MSH audit 2026-11-01). Still never a zero: a failed feed
@@ -76,7 +42,72 @@ function plainReason(reason?: string): string {
   return reason.replace(/ returned HTTP \d+\.?$/, " unavailable now");
 }
 
-export function CityGlance({ timeoutMs = FEED_TIMEOUT_MS }: { timeoutMs?: number } = {}) {
+type Copy = {
+  lead: string;
+  chance: string;
+  air: string;
+  warnings: string;
+  alert: boolean;
+};
+
+/** The strip's words. `undefined` envelopes are still loading; a settled
+ *  failure is `ok: false` and is reported, never smoothed over. */
+function glanceCopy(g: Glance, th: boolean): Copy {
+  const wx = g.wx?.ok ? g.wx.data : undefined;
+  const rain = g.rain?.ok ? g.rain.data : undefined;
+  const warn = g.warn?.ok ? g.warn.data : undefined;
+  const missing = (env: Envelope<unknown> | undefined, en: string, thai: string) =>
+    env === undefined
+      ? (th ? `กำลังโหลด${thai}…` : `polling ${en}…`)
+      : (th ? `ไม่มีข้อมูล${thai}ขณะนี้` : `${en}: ${plainReason(env.reason)}`);
+
+  const temp = wx?.temperatureC == null ? null : `${Math.round(wx.temperatureC)}°C`;
+  const heaviest = rain ? [...rain.stations].sort((a, b) => b.mm - a.mm)[0] : undefined;
+  const wet = !rain
+    ? missing(g.rain, "rain gauges", "มาตรวัดฝน")
+    : rain.stationCount === 0
+      ? (th ? "ไม่มีมาตรวัดฝนรายงาน" : "no rain gauges reporting")
+      : rain.wet === 0
+        ? (th
+            ? `ไม่มีฝนที่มาตรวัดทั้ง ${rain.stationCount} จุดใน 24 ชม.`
+            : `no rain at any of ${rain.stationCount} gauges in 24 h`)
+        : (th
+            ? `ฝนตก ${rain.wet} จาก ${rain.stationCount} จุดใน 24 ชม. มากสุด ${rain.maxMm.toFixed(1)} มม.${heaviest?.district ? ` ที่${heaviest.district}` : ""}`
+            : `rain at ${rain.wet} of ${rain.stationCount} gauges in 24 h, most ${rain.maxMm.toFixed(1)} mm${heaviest?.district ? ` in ${heaviest.district}` : ""}`);
+
+  const alert = (warn?.bangkokCount ?? 0) > 0;
+  const message = warn?.bangkok[0]?.message;
+  const weather = temp ? `${temp}, ${wet}` : wet.charAt(0).toUpperCase() + wet.slice(1);
+
+  return {
+    alert,
+    lead: alert && message ? message : weather,
+    chance:
+      wx?.rainChanceNext24h == null
+        ? missing(g.wx, "forecast", "พยากรณ์อากาศ")
+        : (th
+            ? `โอกาสฝน ${Math.round(wx.rainChanceNext24h)}%${wx.rainNext24hMm != null ? ` ราว ${wx.rainNext24hMm.toFixed(1)} มม.` : ""} ใน 24 ชม. (แบบจำลอง)`
+            : `${Math.round(wx.rainChanceNext24h)}% chance of rain${wx.rainNext24hMm != null ? `, ≈${wx.rainNext24hMm.toFixed(1)} mm` : ""}, next 24 h (model, not gauges)`),
+    air:
+      wx?.pm25 == null
+        ? missing(g.wx, "air quality", "คุณภาพอากาศ")
+        : `PM2.5 ${wx.pm25.toFixed(0)} µg/m³${wx.pm25 > 37.5 ? (th ? " เกินเกณฑ์ 24 ชม." : ", above the 24 h guideline") : ""} (${th ? "แบบจำลอง CAMS" : "CAMS model"})`,
+    warnings: !warn
+      ? missing(g.warn, "warnings", "ประกาศเตือนภัย")
+      : alert
+        ? (message
+            ? weather
+            : (th ? `เตือนภัยในกรุงเทพฯ ${warn.bangkokCount} รายการ` : `${warn.bangkokCount} warnings in Bangkok`))
+        : (th
+            ? `ไม่มีเตือนภัยในกรุงเทพฯ (ทั่วประเทศ ${warn.nationalCount})`
+            : `No warnings in Bangkok (${warn.nationalCount} nationwide)`),
+  };
+}
+
+export function CityGlance({
+  timeoutMs = FEED_TIMEOUT_MS,
+  locale = "en",
+}: { timeoutMs?: number; locale?: string } = {}) {
   const [g, setG] = useState<Glance>({});
 
   useEffect(() => {
@@ -112,85 +143,44 @@ export function CityGlance({ timeoutMs = FEED_TIMEOUT_MS }: { timeoutMs?: number
     };
   }, [timeoutMs]);
 
-  const wx = g.wx?.ok ? g.wx.data : undefined;
-  const rain = g.rain?.ok ? g.rain.data : undefined;
-  const warn = g.warn?.ok ? g.warn.data : undefined;
-
-  const temp = wx?.temperatureC;
-  const heaviest = rain
-    ? [...rain.stations].sort((a, b) => b.mm - a.mm)[0]
-    : undefined;
+  const th = locale === "th";
+  const copy = glanceCopy(g, th);
+  const lang = th ? "th" : undefined;
 
   return (
-    <section className="city-glance" aria-label="Bangkok right now">
-      <Item
-        label="Now"
-        thai="ขณะนี้"
-        value={temp == null ? "—" : temp.toFixed(1)}
-        unit={temp == null ? undefined : "°C"}
-        sub={
-          g.wx === undefined
-            ? "polling the forecast…"
-            : wx
-              ? "Open-Meteo forecast · war room →"
-              : plainReason(g.wx.reason)
-        }
-        title={g.wx?.ok ? `Forecast ${wx?.observedAt ?? ""}. ${wx?.attribution ?? ""}` : (g.wx?.reason ?? "Forecast unavailable")}
-      />
-      <Item
-        label="Rain 24 h"
-        thai="ฝน 24 ชม."
-        value={rain === undefined ? "—" : rain.maxMm.toFixed(1)}
-        unit={rain === undefined ? undefined : "mm"}
-        sub={
-          g.rain === undefined
-            ? "polling the gauges…"
-            : rain
-              ? `${rain.wet}/${rain.stationCount} stations wet${heaviest?.district ? ` · heaviest ${heaviest.district}` : ""} · BMA via ThaiWater →`
-              : plainReason(g.rain.reason)
-        }
-        title={g.rain?.ok ? (rain?.agency ?? "") : (g.rain?.reason ?? "Gauge network unavailable")}
-      />
-      <Item
-        label="Rain chance"
-        thai="โอกาสฝน"
-        value={wx?.rainChanceNext24h === undefined || wx?.rainChanceNext24h === null ? "—" : String(Math.round(wx.rainChanceNext24h))}
-        unit={wx?.rainChanceNext24h == null ? undefined : "%"}
-        sub={
-          wx?.rainNext24hMm != null
-            ? `≈${wx.rainNext24hMm.toFixed(1)} mm forecast · model, not gauges →`
-            : (g.wx === undefined ? "polling the forecast…" : plainReason(g.wx?.reason))
-        }
+    <section className="city-glance" aria-label={th ? "กรุงเทพฯ ขณะนี้" : "Bangkok right now"} lang={lang}>
+      <Link
+        className={`city-glance-lead${copy.alert ? " is-alert" : ""}`}
+        href="/warroom"
+        title={g.rain?.ok ? (g.rain.data?.agency ?? "") : (g.rain?.reason ?? "Rain gauges: BMA via ThaiWater. Temperature: Open-Meteo forecast.")}
+      >
+        {copy.lead}
+      </Link>
+      <Link
+        href="/warroom"
         title="Open-Meteo hourly precipitation probability, next 24 h. When it disagrees with a gauge, the gauge is what happened."
-      />
-      <Item
-        label="PM2.5"
-        thai="ฝุ่น"
-        value={wx?.pm25 === undefined || wx?.pm25 === null ? "—" : wx.pm25.toFixed(0)}
-        unit={wx?.pm25 == null ? undefined : "µg/m³"}
-        sub={
-          wx?.pm25 != null
-            ? `${wx.pm25 > 37.5 ? "above the 24 h guideline · " : "modelled · "}CAMS →`
-            : (g.wx === undefined ? "polling…" : plainReason(g.wx?.reason))
-        }
+      >
+        {copy.chance}
+      </Link>
+      <Link
+        href="/warroom"
         title="Modelled PM2.5 (CAMS), not a roadside sensor. Air4Thai's station network is the ground truth and is not yet wired."
-      />
-      <Item
-        label="Warnings"
-        thai="เตือนภัย"
-        value={warn === undefined ? "—" : String(warn.bangkokCount)}
-        sub={
-          g.warn === undefined
-            ? "polling HII…"
-            : warn
-              ? (warn.bangkokCount > 0 && warn.bangkok[0]
-                ? `${warn.bangkok[0].message.slice(0, 64)}${warn.bangkok[0].message.length > 64 ? "…" : ""}`
-                : `none in Bangkok · ${warn.nationalCount} nationwide →`)
-              : plainReason(g.warn.reason)
-        }
-        title={g.warn?.ok ? (warn?.attribution ?? "") : (g.warn?.reason ?? "Warning table unavailable")}
-        alert={(warn?.bangkokCount ?? 0) > 0}
-      />
+      >
+        {copy.air}
+      </Link>
+      {/* The source table itself: the war room has no warnings panel. */}
+      <a
+        href="https://www.thaiwater.net/"
+        target="_blank"
+        rel="noreferrer"
+        title={g.warn?.ok ? (g.warn.data?.attribution ?? "") : (g.warn?.reason ?? "Warning table unavailable")}
+      >
+        {copy.warnings}
+      </a>
+      {/* Attribution is read on a phone, where title= cannot be. */}
+      <span className="city-glance-source">
+        ◉ {CAMERA_TALLY.located} {th ? "กล้อง" : "cameras"} · BMA via ThaiWater · Open-Meteo
+      </span>
     </section>
   );
 }

@@ -17,8 +17,8 @@
     ]
   },
   "/data/bkk-heritage-detail.geojson": {
-    "bytes": 3804173,
-    "sha256": "88a3ce2bfbdd4ce8355279c1e9eb1add733479b5371e51f630a023307ba4fd5c",
+    "bytes": 3938002,
+    "sha256": "8e2b72723aca1576da78cf94124d3dc753a88af2898f663889e347ea63d21896",
     "features": 9275,
     "kinds": [
       "Polygon"
@@ -41,8 +41,8 @@
     ]
   },
   "/data/bkk-landmarks.geojson": {
-    "bytes": 44119,
-    "sha256": "073c1f246f1bf5854157c4de64e6551c7f7ca1449bdb4f9218bce9df8448d4fa",
+    "bytes": 46411,
+    "sha256": "3caac40cf8bfb245364ee57b696fec0ddf4b969642064afd225e024b30cc4949",
     "features": 73,
     "kinds": [
       "Polygon"

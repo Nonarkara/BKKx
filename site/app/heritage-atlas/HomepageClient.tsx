@@ -8,7 +8,6 @@ import { AREA_TH } from "../data/heritage-translations-th";
 import { CityGlance } from "./CityGlance";
 import { OldTownPicks } from "./OldTownPicks";
 import { OLDTOWN_SPOTS } from "../data/oldtown-spots";
-import { LiveStrip } from "./LiveStrip";
 
 type Quarter = {
   slug: string;
@@ -98,7 +97,6 @@ export function HomepageClient({ quarters, initialQuarter }: Props) {
           <span className="register-eyebrow">
             <span lang="th">กรุงเทพมหานคร</span> · heritage atlas
           </span>
-          <LiveStrip />
         </div>
         <button
           type="button"
@@ -137,7 +135,7 @@ export function HomepageClient({ quarters, initialQuarter }: Props) {
       <div className="atlas-shell-stage">
         <div id="atlas-shell-index" className="atlas-shell-index">
           <div className="city-glance-frame">
-            <CityGlance />
+            <CityGlance locale={locale} />
           </div>
           {/* Title sits on the map's exit (Glance Path): the map is the heaviest
              visual entry on the right; the headline lives beside it in the

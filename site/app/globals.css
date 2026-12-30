@@ -970,10 +970,10 @@ button {
 .atlas-panel h2 {
   margin: 0;
   font-family: var(--font-display);
-  font-size: var(--text-body);
-  font-weight: 800;
-  letter-spacing: -0.06em;
-  line-height: 0.96;
+  font-size: 32px; /* the floor of --text-display: this is the panel's answer */
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
 }
 
 .atlas-panel-thai {
@@ -1035,9 +1035,9 @@ button {
 .atlas-chapters button {
   display: grid;
   width: 100%;
-  grid-template-columns: auto 1fr;
-  align-items: center;
-  gap: 14px;
+  grid-template-columns: 2.2em minmax(0, 1fr);
+  align-items: baseline;
+  gap: 0 12px;
   padding: 12px 0;
   border: 0;
   background: transparent;
@@ -1064,6 +1064,9 @@ button {
 }
 
 .atlas-chapters button small {
+  /* Third child of a two-column grid: unplaced, it wrapped under the number
+     and widened that column until the names floated mid-panel. */
+  grid-column: 2;
   display: block;
   color: var(--muted);
   font-size: var(--text-micro);
@@ -1110,8 +1113,10 @@ button {
   color: var(--paper);
   background: rgba(17, 18, 15, 0.84);
   cursor: pointer;
-  transform: translateY(0) rotate(45deg);
-  transition: transform 160ms ease, background 160ms ease, border-color 160ms ease, color 160ms ease;
+  /* No transform here, ever. MapLibre positions the pin by writing an inline
+     transform on this element, so a rotate() in this rule is overwritten and
+     only the label's counter-rotation survived: every number sat at 45°. */
+  transition: background 160ms ease, border-color 160ms ease, color 160ms ease;
 }
 
 .bkkx-marker span {
@@ -1122,7 +1127,6 @@ button {
   font-size: var(--text-micro);
   font-weight: 800;
   letter-spacing: 0.04em;
-  transform: rotate(-45deg);
 }
 
 .bkkx-marker:hover,
@@ -1130,7 +1134,6 @@ button {
   color: var(--ink);
   background: var(--signal);
   border-color: var(--signal);
-  transform: translateY(-3px) rotate(45deg);
 }
 
 /* Invisible hit pad. The painted box stays 28–32px; MapLibre anchors on
@@ -1916,36 +1919,23 @@ button {
   }
 }
 
-/* Branded loading screen */
-.atlas-loading {
+/* Said over the empty canvas until the first full frame is drawn. It never
+   blocks the map or its controls. */
+.atlas-drawing {
   position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 20px;
-  background: var(--ink);
+  left: 50%;
+  top: 50%;
+  z-index: 5;
+  margin: 0;
+  transform: translate(-50%, -50%);
+  width: max-content;
+  max-width: 80%;
+  padding: 8px 12px;
+  background: #0f1110;
   color: var(--paper);
-  z-index: 100;
-  font-family: var(--font-display);
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  font-size: var(--text-micro);
-}
-
-.atlas-loading-spinner {
-  width: 32px;
-  height: 32px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-top-color: var(--signal);
-  animation: spinnerRotate 0.6s linear infinite;
-}
-
-@keyframes spinnerRotate {
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
+  font-size: var(--text-body);
+  text-align: center;
+  pointer-events: none;
 }
 
 /* ==========================================================================
@@ -2565,6 +2555,12 @@ button {
   align-items: center;
   min-height: 34px;
   color: var(--quiet);
+}
+
+/* The places outrank the doorways to other surfaces. */
+.register-nav a.is-lead {
+  color: var(--ink);
+  font-weight: 700;
 }
 
 @media (max-width: 760px) {
@@ -3754,7 +3750,7 @@ button {
   color: var(--paper);
   background: var(--accent-editorial);
 }
-.city-glance-value, .atlas-status-bar, .atlas-readout {
+.atlas-status-bar, .atlas-readout {
   font-variant-numeric: tabular-nums;
 }
 /* The map needs the width, not a second row of masthead copy. The full
@@ -3763,74 +3759,47 @@ button {
   .atlas-shell-masthead-meta { display: none; }
 }
 
-/* city-glance — the landing page's first line (2026-09-16).
+/* city-glance — the landing page's first line.
  *
- * Editorial chrome: paper ground, hairline ink rules, mono figures. Five
- * links to the war room, each a number with its source. The strip must not
- * compete with the map — one row, ink only (the oxide seal keeps its one
- * meaning elsewhere; an active warning reads as an inset bar and an
- * underline, not a second accent). Horizontally
- * scrollable on narrow screens rather than wrapping into a second row. */
+ * Ranked, not tabulated: one sentence answers "what is it like out there?",
+ * and three quieter facts follow at their own width. It was five equal cells
+ * of label, number and source, which is a record, not an answer. */
 .city-glance-frame {
   display: contents;
 }
+.city-glance-source {
+  color: var(--quiet);
+  font-size: var(--text-micro);
+}
 .city-glance {
   display: flex;
-  align-items: stretch;
-  overflow-x: auto;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 22px;
+  padding: 3px var(--page-unit, 24px);
   border-bottom: 1px solid var(--ink);
   background: var(--paper);
 }
-.city-glance-item {
-  flex: 1 1 0;
-  min-width: 150px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 1px;
-  padding: 7px 16px 8px;
+.city-glance a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  color: rgba(17, 18, 15, 0.66);
+  font-size: var(--text-micro);
+  font-variant-numeric: tabular-nums;
   text-decoration: none;
-  color: var(--ink);
-  border-left: 1px solid rgba(17, 18, 15, 0.16);
 }
-.city-glance-item:first-child { border-left: 0; }
-.city-glance-item:hover { background: rgba(17, 18, 15, 0.045); }
-.city-glance-value {
-  font-family: var(--font-mono);
+.city-glance a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.city-glance a[target]::after { content: "\00a0↗"; }
+.city-glance .city-glance-lead {
+  color: var(--ink);
   font-size: var(--text-body);
   font-weight: 700;
-  line-height: 1.1;
-  letter-spacing: -0.01em;
-  white-space: nowrap;
 }
-.city-glance-unit {
-  font-size: var(--text-micro);
-  font-weight: 400;
-  margin-left: 3px;
+.city-glance .city-glance-lead.is-alert { text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 760px) {
+  .city-glance a { min-height: 44px; }
 }
-.city-glance-label {
-  font-family: var(--font-mono);
-  font-size: var(--text-micro);
-  font-weight: 700;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
-  color: rgba(17, 18, 15, 0.62);
-  white-space: nowrap;
-}
-.city-glance-sub {
-  font-family: var(--font-body);
-  font-size: var(--text-micro);
-  line-height: 1.35;
-  color: rgba(17, 18, 15, 0.62);
-  /* The source line is the provenance: "111/136 stations wet · heaviest
-     ทุ่งครุ · BMA via ThaiWater" says where the number came from. Truncating
-     it to "111/136 stations wet · heavies…" loses the district and the
-     agency — and the strip exists to say where its numbers come from. It
-     wraps inside the cell; the strip still stays one row. */
-  overflow-wrap: anywhere;
-}
-.city-glance-item.is-alert .city-glance-value { text-decoration: underline; text-underline-offset: 3px; }
-.city-glance-item.is-alert { box-shadow: inset 3px 0 0 var(--ink); }
 
 .atlas-shell-stage {
   display: grid;
@@ -4501,26 +4470,6 @@ button {
     align-items: center;
     min-height: 44px;
   }
-  /* Portrait only: the weather row is wider than the screen. Landscape
-     is wide enough that a permanent fade would dim a row that fits. */
-  @media (max-width: 760px) {
-    .atlas-shell.is-index-open .city-glance-frame {
-      display: block;
-      position: relative;
-    }
-    .atlas-shell.is-index-open .city-glance-frame::after {
-      content: "→";
-      position: absolute;
-      top: 0;
-      right: 0;
-      bottom: 0;
-      width: 28px;
-      display: grid;
-      place-items: center;
-      background: var(--paper);
-      pointer-events: none;
-    }
-  }
 
 }
 
@@ -4710,7 +4659,7 @@ body:has(.atlas-page.is-embedded.is-phone-chrome) {
   grid-column: 1 / -1;
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  margin-top: 48px;
+  margin-top: 24px;
   border-top: 1px solid var(--ink);
   border-bottom: 1px solid var(--ink);
 }
@@ -5425,6 +5374,8 @@ body:has(.atlas-page.is-embedded.is-phone-chrome) {
 }
 
 .numbers-stat-grid {
+  /* Clips the divider on whichever cell ends a row, at any column count. */
+  clip-path: inset(0 1px 0 0);
   list-style: none;
   margin: 0;
   padding: 0;
@@ -5446,8 +5397,14 @@ body:has(.atlas-page.is-embedded.is-phone-chrome) {
 .numbers-stat:hover {
   background: var(--paper-strong);
 }
-.numbers-stat:nth-child(4n) {
+/* The first figure answers the section's title; the rest are its evidence. */
+.numbers-stat:first-child {
+  grid-column: 1 / -1;
   border-right: 0;
+}
+.numbers-stat:first-child .numbers-stat-value > span {
+  font-size: var(--text-display);
+  font-weight: 700;
 }
 .numbers-stat-value {
   margin: 0;
@@ -7489,32 +7446,7 @@ body:has(.sh-figexport) { background: #fff !important; }
   max-width: 40em;
   margin: 0 0 26px;
 }
-.datasets-tally {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0;
-  margin: 0 0 20px;
-  border-top: 2px solid var(--ink);
-  border-bottom: 1px solid var(--rule);
-}
-.datasets-tally div {
-  flex: 1 1 120px;
-  padding: 12px 16px 14px 0;
-}
-.datasets-tally div + div { border-left: 1px solid var(--rule); padding-left: 16px; }
-.datasets-tally dt {
-  font-size: var(--text-micro);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--quiet);
-}
-.datasets-tally dd {
-  margin: 2px 0 0;
-  font-family: var(--font-mono);
-  font-size: var(--text-body);
-  font-variant-numeric: tabular-nums;
-}
-.datasets-note { font-size: var(--text-body); line-height: 1.6; color: var(--quiet); max-width: 44em; }
+.datasets-note { margin-top: 16px; font-size: var(--text-body); line-height: 1.6; color: var(--quiet); max-width: 44em; }
 
 .datasets-index {
   display: flex;
@@ -7683,6 +7615,7 @@ body:has(.sh-figexport) { background: #fff !important; }
   text-transform: uppercase;
   color: var(--signal);
 }
+.wr-eyebrow a { color: inherit; }
 .warroom h1 {
   margin: 0 0 8px;
   font-size: var(--text-body);
@@ -8013,10 +7946,10 @@ body:has(.sh-figexport) { background: #fff !important; }
 /* ==================================================================
    /heritage/[id] — the per-monument record
    ------------------------------------------------------------------
-   Editorial register, one entry at a time. The page's argument is
-   its provenance panel, so that panel is the only element allowed a
-   raised ground and a seal rule; everything below it is plain
-   reading matter at the house measure. No second accent is
+   Editorial register, one entry at a time. Ranked for a reader: what it
+   is, whether the law protects it, where it stands. The provenance panel
+   keeps its raised ground and seal rule, below the answer it supports;
+   everything else is reading matter at the house measure. No second accent is
    introduced — gazetted/awaiting is still carried by .seal alone.
    ================================================================== */
 
@@ -8025,13 +7958,13 @@ body:has(.sh-figexport) { background: #fff !important; }
   font-size: var(--text-display);
 }
 
-/* The evidence held, said at the top. On wide viewports it sits beside the
-   name the way an area page's tagline does, so the head fills the shell
-   instead of trailing off down the left edge. */
+/* The protection answer, directly under the name it answers for. */
 .mrec-verdict {
-  max-width: 30ch;
+  max-width: 44ch;
+  padding-left: 12px;
+  border-left: 3px solid var(--seal);
   margin: var(--baseline) 0 0;
-  color: var(--quiet);
+  color: var(--ink);
   font-family: var(--font-display);
   font-size: var(--size-up);
   font-weight: 700;
@@ -8193,17 +8126,6 @@ body:has(.sh-figexport) { background: #fff !important; }
 .mrec-cite-row .datasets-citation { flex: 1; min-width: 0; }
 
 @media (min-width: 880px) {
-  /* Name left, verdict right — the area-page head, applied to a record. */
-  .mrec-head {
-    display: grid;
-    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-    column-gap: var(--page-unit);
-    align-items: baseline;
-  }
-  .mrec-head > .register-eyebrow { grid-column: 1 / -1; }
-  .mrec-head > .mrec-where { grid-column: 1 / -1; }
-  .mrec-verdict { margin-top: 0; }
-
   /* A record reads as label-then-value, not as a stack. */
   .mrec-facts {
     display: grid;
@@ -9088,20 +9010,6 @@ body:has(.sh-why) {
    - The closed map key was a 208 px box around "Map key".
    - Rail tabs: a dense pair, 36 px, not 44. The "?" hint was 18 px.
    - Map controls sit above quarter markers and chapter labels. */
-.city-glance-item {
-  display: flex;
-  flex-direction: row; /* the base rule is column: wrapping a column put the
-                          source in a second column, clipped (round 3) */
-  flex-wrap: wrap;
-  align-items: baseline;
-  align-content: center;
-  column-gap: 8px;
-  row-gap: 1px;
-  padding: 5px 14px 6px;
-}
-/* Value and label wrap as whole units: an ellipsis cut Thai labels mid-word
-   ("ฝน …") at 1024. The source line stays whole underneath. */
-.city-glance-sub { flex-basis: 100%; }
 .atlas-embed-tools {
   max-width: calc(100% - 72px);
   overflow-x: auto;
@@ -9157,8 +9065,6 @@ body:has(.sh-why) {
      tested guard (Thai card titles), so the masthead gives the 7 px.
    - Quarter numbers sat under heritage pins (z 10): now 11 (rule above).
    - EN / ไทย were 40 x 44 px boxes around 2-3 glyphs at every width. */
-.city-glance-item { overflow: hidden; }
-.city-glance-sub { min-width: 0; max-width: 100%; }
 .lang-toggle button { min-height: 44px; min-width: 44px; }
 @media (min-width: 721px) and (pointer: fine) {
   .atlas-shell-masthead .register-wordmark { min-height: 36px; }
@@ -10078,3 +9984,30 @@ small { font-size: var(--text-micro); }
   background: var(--paper);
   border: 1px solid var(--hairline);
 }
+
+/* War-room water screening (app/cv/stillScreen.ts). The frame is letterboxed
+   to the still's own aspect so the outlined patch sits on measured pixels. */
+.wr-screen-toggle { margin-top: 0; }
+.wr-screen-toggle[aria-pressed="true"] { border-color: var(--signal); color: var(--signal); }
+.wr-cam-screen { height: 130px; display: flex; justify-content: center; background: #000; }
+.wr-cam-screen-frame { position: relative; height: 100%; max-width: 100%; aspect-ratio: 16 / 9; }
+.wr-cam-screen-frame img { width: 100%; height: 100%; object-fit: fill; }
+.wr-cam-water { position: absolute; border: 1.5px dashed var(--wr-quiet); pointer-events: none; }
+.wr-cam-water.is-possible_flooding { border: 2px solid var(--wr-crit); }
+.wr-cam-flood { font-family: var(--font-mono); font-size: var(--text-micro); line-height: 1.35; color: var(--wr-quiet); }
+.wr-cam-flood.is-checking { color: var(--wr-ink); }
+.wr-cam-flood.is-possible_flooding { color: var(--wr-crit); font-weight: 600; }
+.wr-screen-jump { padding: 0; border: 0; background: none; font: inherit; color: var(--wr-crit); font-weight: 600; text-decoration: underline; cursor: pointer; }
+.wr-screen-jump:focus-visible { outline: 1px solid var(--wr-crit); outline-offset: 2px; }
+
+/* The atlas says so when the third-party basemap cannot be reached. */
+.atlas-basemap-down {
+  margin: 0 0 6px; max-width: 300px; padding: 6px 9px;
+  border: 1px solid var(--line); background: rgba(10, 12, 9, 0.88);
+  color: var(--paper); font-size: var(--text-micro); line-height: 1.45;
+}
+
+/* War room: the reader came to ask "is the city wet right now?", so the
+   heaviest gauge is the only large figure on the page. */
+.wr-rain-row .wr-tally.is-signal .wr-tally-value { font-size: 32px; }
+.wr-corpus-title { margin: 30px 0 0; font-size: var(--text-body); font-weight: 700; }

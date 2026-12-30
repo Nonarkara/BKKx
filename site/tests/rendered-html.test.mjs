@@ -415,8 +415,10 @@ test("serves the 3D map heritage atlas as the front door", async () => {
   assert.doesNotMatch(html, /Walk Ratchathewi/);
   assert.doesNotMatch(html, /Walk Old Town/);
   assert.doesNotMatch(html, />The worlds</);
-  // Compact live strip: clock + war-room cams, not a three-line tagline.
-  assert.match(html, /atlas-live-strip/);
+  // One weather readout. The masthead once carried an unstyled second copy
+  // that printed "02:01:07ICT23°PM 24" as a single word.
+  assert.doesNotMatch(html, /atlas-live-strip/);
+  assert.equal(html.match(/class="city-glance"/g)?.length, 1);
   assert.match(html, /href="\/warroom"/);
   assert.match(html, /href="\/datasets"/);
   // Editorial register chrome (the shell) is here, the actual
@@ -2052,6 +2054,26 @@ test("a pinned entry states how it was located and offers a citation", async () 
   // The gazette volume is the citation a Thai conservation officer needs.
   assert.match(html, new RegExp(site.gazette.volume));
   assert.match(html, /Where it stands/);
+  // Ranked for a reader: protected? where? and only then the evidence.
+  const order = ["Protected by law", "Where it stands", "Legal status", "How this record was located</h2>"]
+    .map((needle) => html.indexOf(needle));
+  assert.ok(order.every((at) => at > -1), `missing section: ${order}`);
+  assert.deepEqual(order, [...order].sort((a, b) => a - b), "the answer must come before its evidence");
+});
+
+test("the war room opens on live readings, not on the size of the corpus", async () => {
+  const html = await (await render("/warroom")).text();
+  assert.ok(html.indexOf("Gauge network") < html.indexOf("Register entries"));
+});
+
+test("no stylesheet rule rotates a MapLibre marker element", async () => {
+  // MapLibre writes its own inline transform on the marker, so a rotate()
+  // there is lost while the label's counter-rotation survives.
+  const { readFileSync } = await import("node:fs");
+  const css = readFileSync(new URL("../app/globals.css", import.meta.url), "utf8");
+  for (const [, body] of css.matchAll(/\.bkkx-marker(?:\s+span|:hover[^{]*)?\s*\{([^}]*)\}/g)) {
+    assert.doesNotMatch(body.replace(/\/\*[\s\S]*?\*\//g, ""), /rotate\(/);
+  }
 });
 
 test("an unlocated entry renders no map and says why, rather than inventing a pin", async () => {
@@ -2348,4 +2370,13 @@ test("the atlas camera layer is opt-in and loads no third-party player up front"
   assert.doesNotMatch(html, /youtube-nocookie\.com\/embed/);
   // The control exists, though, or the layer would be unreachable.
   assert.match(html, /Live cams/);
+});
+
+test("no page prints markup as text", async () => {
+  // A photographer's name and the Chinese typology title once carried a
+  // literal span tag inside a string, and readers saw the tag.
+  for (const path of ["/shophouses/global", "/shophouses/typology"]) {
+    const html = await (await render(path)).text();
+    assert.doesNotMatch(html, /&lt;span/, `${path} prints an escaped tag`);
+  }
 });

@@ -142,7 +142,7 @@ const CHROME: Record<
     },
   },
   zh: {
-    title: "<span lang=\"zh-Hans\">店屋类型</span>",
+    title: "店屋类型",
     essay: "文章",
     why: "为何",
     language: "语言",

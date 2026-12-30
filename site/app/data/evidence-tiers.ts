@@ -95,10 +95,10 @@ export const EVIDENCE_TIERS: readonly EvidenceTierSpec[] = [
   },
   {
     tier: "inferred",
-    label: "Inferred from a building tag",
+    label: "Inferred, no height recorded",
     meaning:
-      "No height was recorded anywhere. The model took a default for the tag — house, commercial, terrace — so the silhouette is plausible and the number is not evidence.",
-    detailSources: ["type-default", "clamped"],
+      "No height was recorded anywhere. The model took a default — by tag, or the flat 9 m the original extract gave every building without one — so the silhouette is plausible and the number is not evidence.",
+    detailSources: ["type-default", "clamped", "flat-default"],
     heroConfidences: ["interpretive-envelope"],
     // The two-storey default the fabric takes where Overture records no
     // floor count: the modal known value, not a fact about this building.

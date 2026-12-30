@@ -279,6 +279,9 @@ export function normaliseThaiwaterWarnings(raw: unknown): { bangkok: ThaiWarning
   return { bangkok, national: rows.length };
 }
 
+/** How long one data centre may share a warning table. */
+const THAIWATER_WARNINGS_SHARED_SECONDS = 300;
+
 export async function handleLiveThaiwaterWarnings(): Promise<Response> {
   const now = Date.now();
   const fetchedAt = new Date(now).toISOString();
@@ -297,10 +300,21 @@ export async function handleLiveThaiwaterWarnings(): Promise<Response> {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), UPSTREAM_TIMEOUT_MS);
   try {
+    // The cooldown above lives in one isolate, so a busy edge still asked
+    // ThaiWater once per isolate and earned the 429 for everybody. Caching the
+    // upstream answer lets a data centre share one request. Failures are never
+    // cached here: a refusal must not outlive the cooldown it asked for.
     const res = await fetch(THAIWATER_WARNINGS_UPSTREAM, {
       signal: ctrl.signal,
       headers: { accept: "application/json", "user-agent": "BKKx/1.0 (+https://bkk.nonarkara.org)" },
-    });
+      cf: {
+        cacheEverything: true,
+        cacheTtlByStatus: { "200-299": THAIWATER_WARNINGS_SHARED_SECONDS, "300-599": -1 },
+      },
+    } as RequestInit);
+    // A shared copy is as old as its Age header says, and is dated that way.
+    const age = Number(res.headers.get("age") ?? 0);
+    if (Number.isFinite(age) && age > 0) base.fetchedAt = new Date(now - age * 1000).toISOString();
     if (res.status === 429) {
       const retryAfter = res.headers.get("retry-after")?.trim() ?? "";
       const observedAt = Date.now();
