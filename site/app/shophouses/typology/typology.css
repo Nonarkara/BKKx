@@ -504,7 +504,7 @@
   .typo-intro {
     max-height: 7.5rem;
     overflow: auto;
-    flex: 0 1 auto;
+    flex: 0 0 auto;
   }
 
   .typo-switch {

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { CAMERA_TALLY } from "../data/cctv-cameras";
 import type { RainPayload, WeatherPayload, ThaiWarningsPayload } from "../../worker/live";
 
 /* CityGlance — the landing page's first line.
@@ -85,8 +86,8 @@ function glanceCopy(g: Glance, th: boolean): Copy {
       wx?.rainChanceNext24h == null
         ? missing(g.wx, "forecast", "พยากรณ์อากาศ")
         : (th
-            ? `โอกาสฝน ${Math.round(wx.rainChanceNext24h)}% ใน 24 ชม. (แบบจำลอง)`
-            : `${Math.round(wx.rainChanceNext24h)}% chance of rain, next 24 h (model, not gauges)`),
+            ? `โอกาสฝน ${Math.round(wx.rainChanceNext24h)}%${wx.rainNext24hMm != null ? ` ราว ${wx.rainNext24hMm.toFixed(1)} มม.` : ""} ใน 24 ชม. (แบบจำลอง)`
+            : `${Math.round(wx.rainChanceNext24h)}% chance of rain${wx.rainNext24hMm != null ? `, ≈${wx.rainNext24hMm.toFixed(1)} mm` : ""}, next 24 h (model, not gauges)`),
     air:
       wx?.pm25 == null
         ? missing(g.wx, "air quality", "คุณภาพอากาศ")
@@ -167,12 +168,19 @@ export function CityGlance({
       >
         {copy.air}
       </Link>
-      <Link
-        href="/warroom"
+      {/* The source table itself: the war room has no warnings panel. */}
+      <a
+        href="https://www.thaiwater.net/"
+        target="_blank"
+        rel="noreferrer"
         title={g.warn?.ok ? (g.warn.data?.attribution ?? "") : (g.warn?.reason ?? "Warning table unavailable")}
       >
         {copy.warnings}
-      </Link>
+      </a>
+      {/* Attribution is read on a phone, where title= cannot be. */}
+      <span className="city-glance-source">
+        ◉ {CAMERA_TALLY.located} {th ? "กล้อง" : "cameras"} · BMA via ThaiWater · Open-Meteo
+      </span>
     </section>
   );
 }

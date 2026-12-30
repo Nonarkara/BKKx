@@ -17,6 +17,7 @@ function component(fetch, props) {
     if(name==='react')return {useState:initial=>[started?state:initial,next=>{state=next;writes++;}],useEffect:effect=>{if(!started)effects.push(effect);}};
     if(name==='react/jsx-runtime')return {jsx,jsxs:jsx};
     if(name==='next/link')return {__esModule:true,default:props=>({type:'a',props})};
+    if(name==='../data/cctv-cameras')return {CAMERA_TALLY:{located:3}};
     throw Error(`Unexpected component import: ${name}`);
   };
   vm.runInNewContext(code,{exports:mod.exports,require,fetch,console,Date,AbortController,AbortSignal});

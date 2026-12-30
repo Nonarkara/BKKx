@@ -1928,6 +1928,10 @@ button {
   z-index: 5;
   margin: 0;
   transform: translate(-50%, -50%);
+  width: max-content;
+  max-width: 80%;
+  padding: 8px 12px;
+  background: #0f1110;
   color: var(--paper);
   font-size: var(--text-body);
   text-align: center;
@@ -3763,12 +3767,16 @@ button {
 .city-glance-frame {
   display: contents;
 }
+.city-glance-source {
+  color: var(--quiet);
+  font-size: var(--text-micro);
+}
 .city-glance {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 2px 22px;
-  padding: 9px var(--page-unit, 24px);
+  gap: 0 22px;
+  padding: 3px var(--page-unit, 24px);
   border-bottom: 1px solid var(--ink);
   background: var(--paper);
 }
@@ -3788,6 +3796,9 @@ button {
   font-weight: 700;
 }
 .city-glance .city-glance-lead.is-alert { text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 760px) {
+  .city-glance a { min-height: 44px; }
+}
 
 .atlas-shell-stage {
   display: grid;
@@ -4457,26 +4468,6 @@ button {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
-  }
-  /* Portrait only: the weather row is wider than the screen. Landscape
-     is wide enough that a permanent fade would dim a row that fits. */
-  @media (max-width: 760px) {
-    .atlas-shell.is-index-open .city-glance-frame {
-      display: block;
-      position: relative;
-    }
-    .atlas-shell.is-index-open .city-glance-frame::after {
-      content: "→";
-      position: absolute;
-      top: 0;
-      right: 0;
-      bottom: 0;
-      width: 28px;
-      display: grid;
-      place-items: center;
-      background: var(--paper);
-      pointer-events: none;
-    }
   }
 
 }
@@ -5382,6 +5373,8 @@ body:has(.atlas-page.is-embedded.is-phone-chrome) {
 }
 
 .numbers-stat-grid {
+  /* Clips the divider on whichever cell ends a row, at any column count. */
+  clip-path: inset(0 1px 0 0);
   list-style: none;
   margin: 0;
   padding: 0;
@@ -5411,9 +5404,6 @@ body:has(.atlas-page.is-embedded.is-phone-chrome) {
 .numbers-stat:first-child .numbers-stat-value > span {
   font-size: var(--text-display);
   font-weight: 700;
-}
-.numbers-stat:nth-child(4n + 1) {
-  border-right: 0;
 }
 .numbers-stat-value {
   margin: 0;
@@ -7455,7 +7445,7 @@ body:has(.sh-figexport) { background: #fff !important; }
   max-width: 40em;
   margin: 0 0 26px;
 }
-.datasets-note { font-size: var(--text-body); line-height: 1.6; color: var(--quiet); max-width: 44em; }
+.datasets-note { margin-top: 16px; font-size: var(--text-body); line-height: 1.6; color: var(--quiet); max-width: 44em; }
 
 .datasets-index {
   display: flex;
@@ -7967,11 +7957,11 @@ body:has(.sh-figexport) { background: #fff !important; }
   font-size: var(--text-display);
 }
 
-/* The evidence held, said at the top. On wide viewports it sits beside the
-   name the way an area page's tagline does, so the head fills the shell
-   instead of trailing off down the left edge. */
+/* The protection answer, directly under the name it answers for. */
 .mrec-verdict {
-  max-width: 34ch;
+  max-width: 44ch;
+  padding-left: 12px;
+  border-left: 3px solid var(--seal);
   margin: var(--baseline) 0 0;
   color: var(--ink);
   font-family: var(--font-display);
@@ -8135,17 +8125,6 @@ body:has(.sh-figexport) { background: #fff !important; }
 .mrec-cite-row .datasets-citation { flex: 1; min-width: 0; }
 
 @media (min-width: 880px) {
-  /* Name left, verdict right — the area-page head, applied to a record. */
-  .mrec-head {
-    display: grid;
-    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-    column-gap: var(--page-unit);
-    align-items: baseline;
-  }
-  .mrec-head > .register-eyebrow { grid-column: 1 / -1; }
-  .mrec-head > .mrec-where { grid-column: 1 / -1; }
-  .mrec-verdict { margin-top: 0; }
-
   /* A record reads as label-then-value, not as a stack. */
   .mrec-facts {
     display: grid;

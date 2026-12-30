@@ -1212,10 +1212,8 @@ export function AtlasView({ world, embedded = false, initialView, floodEdition =
       // A running tour or a slow tile host can keep the map from ever going
       // idle, so the note also leaves by itself: it must not outstay the map.
       const painted = () => { if (active) setMapPainted(true); };
-      map.once("load", () => {
-        map.once("idle", painted);
-        window.setTimeout(painted, 20_000);
-      });
+      map.once("load", () => map.once("idle", painted));
+      window.setTimeout(painted, 20_000);
       map.on("idle", foldCredits);
 
       // Pause tour on map manipulation
